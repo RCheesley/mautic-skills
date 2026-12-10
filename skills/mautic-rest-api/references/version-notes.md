@@ -72,9 +72,11 @@ Authoritative behaviour is 7.x (the 7.x snapshot pinned in SOURCES.md). 8.x is u
 Branch topology: 7.2.2 and the 7.x work up to mid-November 2026 are merged into 8.x, so `POST /api/companies/batch/addcontacts` (now a
 `#[Route]` attribute) and the legacy `/api/projects` routes exist on 8.x. [PR #18036] [PR #18236]
 [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127-129 @8.x] [code: app/bundles/ProjectBundle/Config/config.php:11-12 @8.x]
-Releases 7.2.3, 7.2.4 and 7.3.0 are not merged into 8.x at the 8.x snapshot: 8.x still has the unanchored `^/api` access rule,
-`processForm()` there stops only on a `Response` from `preSaveEntity()`, `oAuth2\Client` has no declared `deletedId`, and the
-Forms field-type check and Asset `trackDownloads` handling are missing. [PR #18058] [PR #18163] [code: app/config/security.php:177 @8.x]
+Releases 7.2.3, 7.2.4 and 7.3.0 are part of 8.x but not on the 8.x snapshot yet (forward merge pending; the Project Lead
+confirmed on 2026-12-10 that all of this work will be ported), so treat the anchored `^/api(?:/|$)` access rule, the batch
+`preSaveEntity` fix, the declared `oAuth2\Client::$deletedId`, the Forms field-type check and Asset `trackDownloads` handling
+as 8.x behaviour. At the snapshot itself the 8.x checkout still carries `^/api`, and its `processForm()` stops only on a
+`Response` from `preSaveEntity()`. [PR #18058] [PR #18163] [PR #18085] [PR #17987] [code: app/config/security.php:177 @8.x]
 [code: app/bundles/ApiBundle/Controller/CommonApiController.php:547-551 @8.x]
 
 Between the two 8.x snapshots (2026-11-22 to 2026-12-09) no `#[Route]` attribute on an API controller and no API Platform

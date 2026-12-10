@@ -345,7 +345,6 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 - [PR #16350]: the PR description names the search `source:`; the code and the 7.3 docs use `segment_source:` [code: app/bundles/LeadBundle/Translations/en_US/messages.ini:641 @7.x]. Code wins.
 - [PR #18214]: the Manually removed count runs as a second query on every `segmentStats` call, after review of [PR #16350] had asked for a single aggregate query; no reviewer raised it.
 - [PR #17924] hardens a constructor on the 7.2 patch branch; a plugin that instantiates `SegmentDependencyTreeFactory` itself with two arguments breaks on 7.2.3. The PR description still says the two-argument contract is preserved, which the merged code does not do [code: app/bundles/LeadBundle/Services/SegmentDependencyTreeFactory.php:22-27 @7.x].
-- None of the 7.x Segment changes merged after 2026-11-16, nor [PR #17924], is on the 8.x head of 2026-12-09.
 
 ## 8. Coverage
 The inputs cover 204 PRs in 3 chunks: 104 (2015-03 to 2020-04, plus the late merges #8125 and #8238), 80 (2020-05 to 2025-08) and 20 (2025-09 to 2026-10). The 2026-12-10 delta adds the 3 PRs of the segments bucket (#17924, #18214, #18215) and 3 Segment PRs filed under contacts and core (#18273, #18231, #17916).

@@ -34,7 +34,7 @@ Enabling and authentication
   [code: app/config/security.php:62-79 @7.x]
 - The access rule is `^/api(?:/|$)` since 7.2.3 (also in 7.3.0): it covers `/api` and `/api/...` only. Up to 7.2.2 the
   unanchored `^/api` also matched non-API paths such as `/api-keys`, so an anonymous request there got 401 "Full
-  authentication is required" instead of normal routing (404). 8.x still has the old rule.
+  authentication is required" instead of normal routing (404). The anchored rule is part of 8.x but not on the 8.x snapshot yet (forward merge pending).
   [code: app/config/security.php:171 @7.x] [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:104-117 @7.x] [PR #18058]
 - No rate limiting exists in 7.x; `api_rate_limiter_cache` is gone. [code: app/config/security.php:118-121 @7.x]
   [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#api-rate-limiter-cache]
@@ -182,8 +182,9 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
   - API Platform goes to 4.3 and the OAuth server bundle to 6.0. [PR #17355] [PR #17342]
   - `formType` leaves the Forms API. [PR #17082]
   - Those two 7.3.0 endpoints are on 8.x too: `POST /api/companies/batch/addcontacts` (as a `#[Route]` attribute) and legacy
-    `/api/projects`. Releases 7.2.3, 7.2.4 and 7.3.0 are not merged into 8.x at the 8.x snapshot, so the `^/api` anchoring,
-    the batch `preSaveEntity` fix and the Forms field-type check are not on 8.x yet. No `/api` route or API Platform resource
+    `/api/projects`. Releases 7.2.3, 7.2.4 and 7.3.0 are part of 8.x but not on the 8.x snapshot yet (forward merge
+    pending), so treat the `^/api` anchoring, the batch `preSaveEntity` fix and the Forms field-type check as 8.x behaviour;
+    the snapshot checkout does not carry them yet. No `/api` route or API Platform resource
     changed on 8.x between its two snapshots. [PR #18236] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127-129 @8.x] [code: app/bundles/ProjectBundle/Config/config.php:11-12 @8.x] [code: app/config/security.php:177 @8.x]
 - Full detail: `references/version-notes.md`.
 

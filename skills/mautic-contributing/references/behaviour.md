@@ -109,9 +109,10 @@ A.12 There are no `UPGRADE-7.1.md` or `UPGRADE-7.2.md` files; BC notes for a maj
 [code: UPGRADE-8.0.md @8.x]
 
 A.13 Branch topology: `7.x` is not an ancestor of `8.x`. Forward merges so far: 7.2.0 → 8.x ([PR #17253], 138
-conflicting files), 7.2.2 → 8.x on 2026-11-03 [PR #18036], and 7.x up to #15680 → 8.x on 2026-11-17 [PR #18236]. Nothing
-newer has been merged forward: 7.2.3, 7.2.4 and 7.3.0 are not on 8.x at the 8.x snapshot (for example its core-lib
-manifest lacks the 7.2.3 `symfony/error-handler` conflict). [code: app/composer.json:118-120 @8.x] The 2026-11-17 merge
+conflicting files), 7.2.2 → 8.x on 2026-11-03 [PR #18036], and 7.x up to #15680 → 8.x on 2026-11-17 [PR #18236]. The
+next forward merge is pending: 7.2.3, 7.2.4 and 7.3.0 will all be ported and count as part of 8.x, but are not on the
+8.x snapshot yet (for example its core-lib manifest does not yet carry the 7.2.3 `symfony/error-handler` conflict).
+[code: app/composer.json:118-120 @8.x] The 2026-11-17 merge
 was squash-merged, so git ancestry still does not show which 7.x commits are on 8.x; compare content. Each merge adapts
 the 7.x change to 8.x structure (route attributes, `#[AsEventListener]`, class dispatch). A 7.x fix is not on 8.x until
 the next forward merge, so maintainers open `[8.x]` "Backport of #N" PRs for fixes 8.x needs sooner. [PR #18135] [PR #18136]

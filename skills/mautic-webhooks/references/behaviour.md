@@ -64,7 +64,7 @@ Every item ends with its source. Where docs and code disagree, the code wins and
 
 2.17 The list's quick filters are grouped: Status (Active / Inactive, mutually exclusive), **Event type** (Company, Contact, Email, Form, Page, Text message; each inserts `event:company`, `event:lead`, `event:email`, `event:form`, `event:page`, `event:text-message`), Ownership (`is:mine`) and Others (`is:uncategorized`). The Event type group is not a conflict group, so several can be selected, which ANDs them. The search box placeholder is "Search webhooks". [code: app/bundles/WebhookBundle/Resources/views/Webhook/list.html.twig:23-115 @7.x] [code: app/bundles/WebhookBundle/Translations/en_US/messages.ini:66-87 @7.x] [docs: github.com/mautic/user-documentation/blob/7.3/docs/search/search_operators.rst]
 
-2.18 The event filters are not on 8.x at the 8.x snapshot (7.3.0 is not merged into 8.x yet): `WebhookRepository` there has no `event` command, although the 8.0 user docs describe the filter. [code: app/bundles/WebhookBundle/Entity/WebhookRepository.php:43-49 @8.x] [docs: https://docs.mautic.org/en/8.0/search/search_operators.html#filter-webhooks-by-event-type]
+2.18 The event filters are part of 8.x but not on the 8.x snapshot yet (forward merge pending): `WebhookRepository` at that snapshot does not carry the `event` command yet. The 8.0 user docs already document the filter, and the code arrives with the pending forward merge. [PR #18074] [code: app/bundles/WebhookBundle/Entity/WebhookRepository.php:43-49 @8.x] [docs: https://docs.mautic.org/en/8.0/search/search_operators.html#filter-webhooks-by-event-type]
 
 ## 3. Subscribable event types
 
@@ -377,8 +377,6 @@ Docs say the payload equals `email_on_send`; the code sends only `stat` (§10). 
 10.7 Doc samples compare signatures with `===` and the PHP sample uses `json_decode($rawData)` then array access. Use `hash_equals` / `timingSafeEqual` and `json_decode($raw, true)`. [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/example_scripts.html]
 
 10.8 `page_on_hit` docs list `dateHit` twice (string, and "always null for webhooks"). Not resolved against code. [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/page_on_hit.html#page-visit-properties]
-
-10.10 The 8.0 user docs describe the Webhooks **Event type** quick filters and `event:` search filter, which the 8.x snapshot does not have (see 2.18); on 7.x they exist from 7.3.0. [docs: https://docs.mautic.org/en/8.0/search/search_operators.html#filter-webhooks-by-event-type] [code: app/bundles/WebhookBundle/Entity/WebhookRepository.php:43-49 @8.x]
 
 10.9 Docs say nothing about timeouts, retries, success codes, logs or auto-disable; §6–§8 come from code. [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/getting_started.html]
 

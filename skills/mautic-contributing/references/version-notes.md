@@ -54,7 +54,8 @@
 Notes:
 - `app/release_metadata.json@8.x` still says 7.2.2, minimum PHP 8.4.0; treat 8.x as unreleased development.
   [code: app/release_metadata.json @8.x]
-- 7.2.3, 7.2.4 and 7.3.0 are not on 8.x at the 8.x snapshot; no forward merge has happened since [PR #18236]. 8.x did
+- 7.2.3, 7.2.4 and 7.3.0 are not on the 8.x snapshot yet (forward merge pending): the last forward merge was
+  [PR #18236], the next one has not been opened, and all of that work will be ported, so treat it as part of 8.x. 8.x did
   take two repository-file PRs of its own on 2026-12-09: the bug form's 7.3.x series and the README analytics image.
   [PR #18565] [PR #18567] [code: app/composer.json:118-120 @8.x]
 - 8.x PRs since the previous snapshot are mostly type-hardening, Rector and test-speed sweeps, nearly all with milestone

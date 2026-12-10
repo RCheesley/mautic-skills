@@ -45,7 +45,8 @@ to bool when the configuration is saved. [code: app/bundles/ApiBundle/EventListe
 R6. `/api/*` requires `IS_AUTHENTICATED_FULLY`. Since 7.2.3 (and in 7.3.0) the rule is `^/api(?:/|$)`: an anonymous
 `GET /api/users` gets 401 and an anonymous `GET /api-keys` gets the normal 404. Up to 7.2.2 the rule was the unanchored
 regex `^/api`, which also caught public paths that merely start with `api` (for example `/api-keys`); those are served by
-the `public` firewall and returned 401 to anonymous callers instead of 404. 8.x still has the unanchored rule.
+the `public` firewall and returned 401 to anonymous callers instead of 404. The anchored rule is part of 8.x but not on the 8.x snapshot yet (forward
+merge pending); the snapshot checkout still carries `^/api`.
 [code: app/config/security.php:171 @7.x] [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:104-117 @7.x]
 [code: app/config/security.php:177 @8.x] [PR #18058]
 

@@ -26,6 +26,16 @@ contact-to-company assignment and "any associated company" Segment filters, and 
 `7.3.0`, is `7.3.0-prs.md` in the mautic-upgrades-and-versions skill. Both docs repositories have a `7.3` branch.
 When `7.x` moves ahead of the latest tag again, skills label that behaviour "unreleased on 7.x".
 
+### 7.3 work that is not on the 8.x snapshot yet
+
+The 8.x snapshot (`9e45eae9f`) contains 7.x only up to the forward merge of 2026-11-16 [PR #18236]. The 7.2.3 and
+7.2.4 patch releases and the 7.3.0 work merged to `7.x` after that date are not in it. The Mautic Project Lead
+confirmed on 2026-12-10 that all of it will be ported to `8.x` and that the forward-merge pull request had simply not
+been opened yet. The skills therefore treat that work as part of 8.x and label it "not on the 8.x snapshot yet
+(forward merge pending)". It is never described as removed, dropped or absent in 8, and the 8.0 docs describing it
+are not recorded as a docs-versus-code discrepancy. `[code: ... @8.x]` citations still describe the snapshot as it
+is. When the forward merge lands, re-check these labels at the next snapshot.
+
 A citation tagged with a commit instead of `@7.x` or `@8.x` (for example `@419a08a9b35`) points at the code that was
 checked at that commit. It is left that way when the cited lines changed in a later snapshot and the claim has not
 been re-checked yet; `scripts/remap-code-citations.py` produces these and moves every unchanged citation forward.

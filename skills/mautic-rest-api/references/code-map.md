@@ -106,7 +106,7 @@ and `RESPONSE`, `ConfigEvents::CONFIG_ON_GENERATE`/`CONFIG_PRE_SAVE`, `CoreEvent
 | `v2api` firewall (stateful, shared `mautic` context) | `app/config/security.php:51-59` [code: app/config/security.php:62-70 @7.x] |
 | `api` firewall (stateless) | `app/config/security.php:71-79` [code: app/config/security.php:71-79 @7.x] |
 | `main` UI firewall also enables `fos_oauth` | `app/config/security.php:103` [code: app/config/security.php:116 @7.x] |
-| access control `^/api(?:/|$)` → `IS_AUTHENTICATED_FULLY` (anchored since 7.2.3, [PR #18058]; unanchored `^/api` up to 7.2.2 and on 8.x) | `app/config/security.php:171` [code: app/config/security.php:171 @7.x] |
+| access control `^/api(?:/|$)` → `IS_AUTHENTICATED_FULLY` (anchored since 7.2.3, [PR #18058]; unanchored `^/api` up to 7.2.2; the anchored rule is not on the 8.x snapshot yet, forward merge pending) | `app/config/security.php:171` [code: app/config/security.php:171 @7.x] |
 | Views | `app/bundles/ApiBundle/Resources/views/Client/{list,form,authorized}.html.twig`, `Authorize/oAuth2/authorize.html.twig`, `Security/login.html.twig` [code: app/bundles/ApiBundle/Controller/oAuth2/AuthorizeController.php:36-44 @7.x] |
 
 ## 7. Configuration parameters

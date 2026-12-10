@@ -433,7 +433,6 @@ Rows describe contracts still true in 7.x. Seeds for tests.
 - PR #5424 removed the ConnectWise company from the push while PR #5333 added company lookup; current precedence unchecked. [PR #5424] [PR #5333]
 - PR #16132 deletes an in-use tag without rewriting segment or campaign references, unlike PR #15331 merge. [PR #16132] [PR #15331]
 - PR #17341: whether duplicate tag matching is case-sensitive. [PR #17341]
-- PR #18479, PR #18480 and PR #18483 were merged to 7.x only. At the 8.x snapshot the Plugins grid and Marketplace header are still the old ones; whether they reach 8.x by a forward merge or separate PRs is not stated. [PR #18479] [PR #18483] [code: app/bundles/PluginBundle/Resources/views/Integration/grid.html.twig:60-84 @8.x]
 - PR #18483: Mautic renders `banner_url` only if the registry returns it; whether marketplace.mautic.org already serves that field for all package types was not checked. [PR #18483]
 - PR #4063 broke a third-party SSO plugin; never resolved whether that was a core BC break. [PR #4063]
 

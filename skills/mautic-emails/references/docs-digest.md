@@ -136,7 +136,7 @@ Version status of KB articles: k-10things and k-sesrate describe the pre-5 spool
 - Unsubscribe/resubscribe confirm-address page and "Require email validation for unsubscribe" (on by default). [docs: https://docs.mautic.org/en/8.0/channels/emails.html#unsubscribing] [docs: https://docs.mautic.org/en/8.0/configuration/settings.html#unsubscribe-settings]
 - `mautic:disable-tracking` removed in 8.0. [docs: https://docs.mautic.org/en/8.0/channels/emails.html#tracking-links-in-emails]
 - Event classes `EmailOnBuildEvent`, `EmailSendEvent`, `EmailDisplayEvent`; `EMAIL_ON_BUILD`/`EMAIL_ON_DISPLAY` removed; `EMAIL_ON_SEND` kept but not dispatched; `PreFetchEmailEvent`; `EmailOnTogglePublishEvent`; custom search commands. [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/emails.html]
-- Added by 2026-12-04: the 8.0 pages carry the same new sections as 7.3 (section 16): **Send tests to me**, the Preference Centre tracking choice and `{trackingpreference}`. The 8.x code snapshot has neither feature yet. [docs: https://docs.mautic.org/en/8.0/channels/emails.html] [docs: https://docs.mautic.org/en/8.0/contacts/preference_center.html] [code: app/bundles/EmailBundle/Controller/EmailController.php @8.x]
+- Added by 2026-12-04: the 8.0 pages carry the same new sections as 7.3 (section 16): **Send tests to me**, the Preference Centre tracking choice and `{trackingpreference}`. The 8.0 docs already document both features; the code is not on the 8.x snapshot yet and arrives with the pending forward merge. [docs: https://docs.mautic.org/en/8.0/channels/emails.html] [docs: https://docs.mautic.org/en/8.0/contacts/preference_center.html] [code: app/bundles/EmailBundle/Controller/EmailController.php @8.x]
 - Dev docs 8.0: to react to an Email being saved or deleted, subscribe to the generic entity events and return early unless the entity is an `Email` [PR #17824]. [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/emails.html]
 
 ## 15. Discrepancies with code
@@ -144,9 +144,9 @@ See references/behaviour.md section 16. Summary: `sendToDnc` vs bounced, transac
 later Segment members and unpublish date, `mautic:disable:tracking` spelling, `/mailer/{transport}/callback`,
 Swiftmailer-era transport docs, the legacy Queue page (`mautic:queue:process`, `mautic:email:send`), the 7.3.0
 unsubscribe validation feature documented on the 8.0 and 7.3 branches only, the one-click KB article saying every marketing email
-carries the List-Unsubscribe headers, the 7.3 and 8.0 pages still saying the A/B test audience is split evenly although 7.3.0
-honours each variant's Traffic Weight [PR #18417], and the 8.0 pages describing **Send tests to me** and the Preference Centre
-tracking choice, which the 8.x snapshot does not contain yet.
+carries the List-Unsubscribe headers, and the 7.3 and 8.0 pages still saying the A/B test audience is split evenly although 7.3.0
+honours each variant's Traffic Weight [PR #18417]. Not a discrepancy: the 8.0 pages already document **Send tests to me** and the
+Preference Centre tracking choice, whose code is not on the 8.x snapshot yet (forward merge pending).
 
 The 7.2 docs pages this digest cites were unchanged for Emails between `4ad1d85` and the 7.2 branch head on 2026-11-23 (only CORS,
 Campaign reactivation wording and the Support menu item changed in settings.rst) [docs: https://docs.mautic.org/en/7.2/configuration/settings.html].

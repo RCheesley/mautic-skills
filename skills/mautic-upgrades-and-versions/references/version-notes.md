@@ -41,7 +41,7 @@ Branches at the snapshot:
 | `7.3` | Bug fixes for 7.3.x | Same commit as the 7.3.0 tag | [code: git rev-parse upstream/7.3 7.3.0 @7.x] |
 | `7.2` | Bug fixes for 7.2.x | Head is the 7.2.4 tag; 7.2.3 and 7.2.4 are merged into `7.x` | [code: git log --first-parent 7.2.2..upstream/7.2 @7.2.4] [PR #18382] [PR #18559] |
 | `7.0`, `7.1` | Former bug-fix branches | "not supported" in the bug template | [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:24-41 @7.x] |
-| `8.x` | Next major, BC breaks | Unreleased; has 7.x up to 2026-11-16 only; see section 5 | [code: app/release_metadata.json @8.x] [PR #18236] |
+| `8.x` | Next major, BC breaks | Unreleased; the snapshot has 7.x up to the forward merge of 2026-11-16 and the rest of 7.3.0 is pending; see section 5 | [code: app/release_metadata.json @8.x] [PR #18236] |
 
 
 ## 2. Upgrade paths between majors
@@ -144,11 +144,11 @@ From the PR list ([7.3.0-prs.md](7.3.0-prs.md)) and the 7.3.0 tree. 7.3.0 is `1,
 
 ## 5. 8.x (in development)
 
-- Snapshot pinned in SOURCES.md (2026-12-09, 69 first-parent PRs after the previous one). 7.2.2 is merged in [PR #18036]; 7.x was squash-merged up to 2026-11-16 [PR #18236], so compare trees rather than ancestry. 7.2.3, 7.2.4 and the part of 7.3.0 merged after 2026-11-16 are not on 8.x yet. `release_metadata.json` says 7.2.2 with minimum PHP 8.4.0 [code: app/release_metadata.json:2-4 @8.x] [code: git log --first-parent --since=2026-11-23 upstream/8.x @8.x].
+- Snapshot pinned in SOURCES.md (2026-12-09, 69 first-parent PRs after the previous one). 7.2.2 is merged in [PR #18036]; 7.x was squash-merged up to 2026-11-16 [PR #18236], so compare trees rather than ancestry. 7.2.3, 7.2.4 and the part of 7.3.0 merged after 2026-11-16 are not on the 8.x snapshot yet (forward merge pending): the Mautic Project Lead confirmed on 2026-12-10 that all of it will be ported, so treat it as part of 8.x (policy in SOURCES.md). `release_metadata.json` says 7.2.2 with minimum PHP 8.4.0 [code: app/release_metadata.json:2-4 @8.x] [code: git log --first-parent --since=2026-11-23 upstream/8.x @8.x].
 - PHP 8.4, Symfony 8.1, Doctrine ORM 3.7 / DBAL 4.4, PHPUnit 13 [PR #16993] [PR #17392] [PR #17361] [PR #17004].
 - Events dispatched by class; 280 constants removed; most core listeners are `#[AsEventListener]` methods; legacy campaign actions and `CampaignExecutionEvent` removed [PR #17157] [PR #17988] [PR #17097] [PR #18159].
 - New since 2026-11-22: save and delete of most entities dispatch four generic events (`EntityPreSave`, `EntityPostSave`, `EntityPreDelete`, `EntityPostDelete`), and the per-entity event classes and 54 more constants are removed, with `CategoryEvents` and `PointGroupEvents` [PR #17824] [PR #18346] [PR #18347] [PR #18416]; Bootstrap Vertical Tabs, custom typography utilities and the old category templates removed [PR #18255] [PR #18261] [PR #18274]; Category colours must be hex [PR #18274]; more native types and explicit `null` returns [PR #18365] [PR #18386]; the test suite runs in parallel with paratest [PR #18432].
 - Doctrine mappings moved to attributes; native parameter and return types across plugin extension points [PR #17532] [PR #18230].
 - Removed: the social bundle (`mautic/plugin-social`), Clearbit, form types, Form field `leadField`, `AbstractSso*Integration`; EmailMarketing, Outlook and OneSignal moved to `BasicIntegration` [PR #17473] [PR #17785] [PR #17082] [PR #18158] [PR #18118] [PR #18139] [PR #18135] [PR #18113].
-- Three 8.x-only migrations: `Version20260814141635` (drop `forms.form_type`), `Version20261109120000` (OneSignal settings), `Version20261111164904` (drop `form_fields.lead_field`); no migration was added on 8.x between 2026-11-22 and 2026-12-09, and three 7.3.0 migrations are still missing there [code: app/migrations/ @7.x vs @8.x] [code: git diff --name-status 7.3.0 upstream/8.x -- app/migrations @8.x].
+- Three 8.x-only migrations: `Version20260814141635` (drop `forms.form_type`), `Version20261109120000` (OneSignal settings), `Version20261111164904` (drop `form_fields.lead_field`); no migration was added on 8.x between 2026-11-22 and 2026-12-09, and the three 7.3.0 migrations `Version20261028145757`, `Version20261113100000` and `Version20261119000000` are not on the 8.x snapshot yet (forward merge pending) [code: app/migrations/ @7.x vs @8.x] [code: git diff --name-status 7.3.0 upstream/8.x -- app/migrations @8.x].
 - Full guide: [upgrade-to-8.md](upgrade-to-8.md); event mapping: [event-map-7-to-8.md](event-map-7-to-8.md).

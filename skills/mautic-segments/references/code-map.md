@@ -59,7 +59,7 @@ LB = `app/bundles/LeadBundle/` in the tables below. Citations use full paths.
 
 [code: app/bundles/LeadBundle/Config/config.php:23-240 @7.x]
 
-The `mautic_segment_contacts` route (`/s/segment/view/{objectId}/contact/{page}`, `ListController::contactsAction`) exists up to 7.2.x and was removed in 7.3.0 with the Contacts tab [PR #18216]. It is still present on the 8.x head [code: app/bundles/LeadBundle/Controller/ListController.php:955 @8.x].
+The `mautic_segment_contacts` route (`/s/segment/view/{objectId}/contact/{page}`, `ListController::contactsAction`) exists up to 7.2.x and was removed in 7.3.0 with the Contacts tab [PR #18216]. The removal is not on the 8.x snapshot yet (forward merge pending), so the route is still present there [code: app/bundles/LeadBundle/Controller/ListController.php:955 @8.x].
 
 AJAX actions [code: app/bundles/LeadBundle/Controller/AjaxController.php:176-880 @7.x]:
 - `loadSegmentFilterForm`

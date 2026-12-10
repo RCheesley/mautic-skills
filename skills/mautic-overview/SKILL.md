@@ -32,6 +32,7 @@ map lives in `mautic-architecture/references/bundle-map.md`.
 - 8.x also removes the Social bundle (Facebook, Twitter/X, Instagram, Foursquare, Social Monitoring), maps every core entity with Doctrine attributes, registers most core listeners with `#[AsEventListener]` and adds native types to plugin extension points. [PR #17473] [PR #17532] [PR #17988] [code: UPGRADE-8.0.md "Native parameter and return types for plugin extension points" @8.x]
 - 8.x also replaces most per-entity save and delete events with four generic events, `EntityPreSave`, `EntityPostSave`, `EntityPreDelete` and `EntityPostDelete`; a listener must check the entity class itself. [code: app/bundles/CoreBundle/Model/FormModel.php:393-420 @8.x] [code: UPGRADE-8.0.md:524 @8.x] [PR #17824] [PR #18346] [PR #18347] [PR #18416]
 - 8.x is unreleased (snapshot `9e45eae9f`, 2026-12-09): `app/release_metadata.json@8.x` still says 7.2.2, the last release merged into it, with minimum PHP 8.4.0. [code: app/release_metadata.json:2-4 @8.x] [PR #18036]
+- The 8.x snapshot holds 7.x only up to the forward merge of 2026-11-16; 7.2.3, 7.2.4 and the 7.3.0 work merged to `7.x` after that date will all be ported (confirmed by the Mautic Project Lead on 2026-12-10; the forward-merge pull request was not open yet). [PR #18236] [SOURCES.md](../../SOURCES.md), "7.3 work that is not on the 8.x snapshot yet".
 - 5.x replaced Swift Mailer with Symfony Mailer (one `mailer_dsn`) and the old queue with Symfony Messenger; `mautic:emails:send` and `mautic:queue:process` no longer exist. [code: UPGRADE-5.0.md:16,104-109 @7.x]
 - 6.x moved to Symfony 6, removed the legacy builder and Froala, and removed `MauticFactory` getters in favour of DI. [code: UPGRADE-6.0.md @7.x] [code: UPGRADE-6.0.md:27-33 @7.x]
 - Any version ≥ 5.0.0 can update to 7.x once PHP ≥ 8.2 and MySQL ≥ 8.4.0 / MariaDB ≥ 10.11.0 are in place. [code: app/bundles/CoreBundle/Helper/UpdateHelper.php:166-196 @7.x]
@@ -48,6 +49,7 @@ map lives in `mautic-architecture/references/bundle-map.md`.
 8. A Decision's "yes" path runs in real time for a tracked, identified Contact, never from cron. [code: app/bundles/CampaignBundle/Executioner/EventExecutioner.php:258-263 @7.x] [docs: https://docs.mautic.org/en/7.2/campaigns/campaign_builder.html#green-paths] → mautic-campaigns
 9. Table names are stored unprefixed; `db_table_prefix` is prepended at runtime, and tests use the `test_` prefix. [code: app/bundles/CoreBundle/EventListener/DoctrineEventsSubscriber.php:30-109 @7.x] → mautic-architecture, mautic-testing
 10. Inside a Mautic checkout, also load upstream `AGENTS.md` and `.agents/skills/mautic-dev/SKILL.md`; they cover development commands and time-wasting pitfalls, and this repository covers behaviour. [code: AGENTS.md @7.x] [code: .agents/skills/mautic-dev/SKILL.md @7.x]
+11. When targeting 8.x, treat 7.2.3, 7.2.4 and 7.3.0 behaviour as part of 8.x. Where a skill says "not on the 8.x snapshot yet (forward merge pending)", the code is only waiting for that merge; it is not an 8.x difference or removal, and `@8.x` citations still describe the snapshot as it is. [PR #18236] → mautic-upgrades-and-versions
 
 ### Glossary (short form)
 UI term → code name → main table → owning skill. Definitions and citations for every term: [references/glossary.md](references/glossary.md).
@@ -133,7 +135,7 @@ To find the owner of a table, route, permission or event, follow "How to find th
 - Black-box QA of a running instance: mautic-testing, then mautic-troubleshooting for the symptom-to-cause playbooks.
 
 ## Version notes
-- 7.x (release 7.3.0) is authoritative; every skill states 5.x/6.x differences, the 7.2.3, 7.2.4 and 7.3.0 changes and the 8.x delta in its own `references/version-notes.md`.
+- 7.x (release 7.3.0) is authoritative; every skill states 5.x/6.x differences, the 7.2.3, 7.2.4 and 7.3.0 changes and the 8.x delta in its own `references/version-notes.md`. The 8.x delta lists only what 8.x itself changes; 7.3 work awaiting the forward merge is not part of it (rule 11).
 - The compact history above is from `mautic-upgrades-and-versions/references/version-notes.md`; open that skill for release dates, updater rules, migrations and `references/upgrade-to-8.md`.
 
 ## Pitfalls

@@ -120,6 +120,7 @@ Start with the first check; the full cause list for each symptom is in reference
 - Fixed in 7.2.4 (2026-12-09): an explicit `images_root` or `translations_root` is honoured again when `local_root` is
   set (§11); the release also updates the Symfony 7.4 packages. [PR #17954] [PR #18394]
 - 7.3.0 (tagged 2026-12-09) contains every 7.2.3 and 7.2.4 fix. [PR #18382] [PR #18559]
+- The 7.2.3, 7.2.4 and 7.3.0 fixes and changes are part of 8.x too, but those merged to `7.x` after 2026-11-16 are not on the 8.x snapshot yet (forward merge pending). A symptom they fixed may still reproduce on an 8.x checkout until that merge lands; it is not an 8.x regression. [PR #18236]
 - New in 7.3.0: privacy work stops tracking DNT/GPC/bot visitors and kiosk or untrackable form submitters,
   and skips opens for Contacts who turned tracking off; Segment Emails without a schedule show "Ready to send".
   [PR #18013] [PR #17868] [PR #17847] [PR #18006] [PR #18011]

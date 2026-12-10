@@ -70,7 +70,7 @@ where the docs differ; each difference is marked **Code differs** with the behav
 
 ## 8.0 user docs changes
 - The Social Monitoring, Social Login and Twitter plugin pages, the Social settings section and the social monitoring cron job were removed from the 8.0 branch, and Marketing Messages no longer lists Tweets, in line with the removal of MauticSocialBundle [docs: https://docs.mautic.org/en/8.0/channels/marketing_messages.html#what-are-marketing-messages] [docs: https://docs.mautic.org/en/8.0/configuration/cron_jobs.html] [PR #17473].
-- **Code differs:** the 8.0 search page documents the focus `style:` filters, but the 8.x snapshot does not have them yet (7.x work after 2026-11-16 is not merged into 8.x) [docs: https://docs.mautic.org/en/8.0/search/search_operators.html] [code: plugins/MauticFocusBundle/Entity/FocusRepository.php @8.x].
+- The 8.0 search page already documents the focus `style:` filters [PR #15370]; the code is not on the 8.x snapshot yet and arrives with the pending forward merge [docs: https://docs.mautic.org/en/8.0/search/search_operators.html] [code: plugins/MauticFocusBundle/Entity/FocusRepository.php @8.x].
 
 ## Documentation gaps
 No docs cover Twilio character encoding or segment counting, resubscribing an SMS Contact, the web notification UI and stats, the mobile push stat JSON schema, the Focus snippet format, or the full custom-channel contract (preference and Marketing Message hookup) [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/channels.html].

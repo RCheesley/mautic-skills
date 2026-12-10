@@ -39,7 +39,9 @@ Branches and releases
   [kb: https://kb.mautic.org/article/how-do-i-test-bug-fixes-and-new-features-in-mautic.html]
 - `7.x` is not an ancestor of `8.x`; fixes reach 8.x only through periodic forward merges: 7.2.0 [PR #17253], 7.2.2
   (2026-11-03) [PR #18036], and 7.x up to #15680, squash-merged on 2026-11-17 [PR #18236]. A fix needed sooner gets
-  its own `[8.x]` PR. [PR #18135] [PR #18136] 7.2.3, 7.2.4 and 7.3.0 are not on 8.x at the 8.x snapshot.
+  its own `[8.x]` PR. [PR #18135] [PR #18136] The forward merge of 7.2.3, 7.2.4 and 7.3.0 is pending (the last
+  one was [PR #18236]); all of that work will be ported, so treat it as part of 8.x although it is not on the 8.x
+  snapshot yet.
   [code: app/composer.json:118-120 @8.x] [code: app/release_metadata.json:2 @8.x]
 - Release notes are grouped by PR label: `bc-break`, `refactoring`, `security`, `feature`/`enhancement`,
   `bug`/`regression`; `chore` is excluded. [code: .github/release.yml @7.x]

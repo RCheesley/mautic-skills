@@ -116,8 +116,11 @@
   social monitoring cron job or list the `social:monitor:twitter:*` commands
   [code: UPGRADE-8.0.md:9-21 @8.x] [PR #17473] [docs: https://docs.mautic.org/en/8.0/configuration/cron_jobs.html]
   [docs: https://docs.mautic.org/en/8.0/configuration/command_line_interface.html].
-- `mautic:forms:delete-submissions-of-deleted-contacts` (7.3.0) is not on 8.x at the snapshot: 8.x `FormBundle/Command/`
-  holds only the two orphan-cleanup commands [code: app/bundles/FormBundle/Command @8.x] [PR #18232].
+- `mautic:forms:delete-submissions-of-deleted-contacts` (7.3.0) is part of 8.x but not on the 8.x snapshot yet (forward
+  merge pending): at the snapshot 8.x `FormBundle/Command/` holds only the two orphan-cleanup commands
+  [code: app/bundles/FormBundle/Command @8.x] [PR #18232]. The 7.3.0 code records the deleted Contact on
+  `LeadEvents::LEAD_PRE_DELETE`, which 8.x replaces with the generic `EntityPreDelete` event, so the port will have to
+  adapt to that [code: app/bundles/FormBundle/EventListener/LeadSubscriber.php:32 @7.x] [code: UPGRADE-8.0.md:154 @8.x].
 - Between the 2026-11-22 and 2026-12-09 8.x snapshots no command name, option or exit code changed; the command files
   only received coding-style edits (explicit `if (!defined(...))`, quote style) [PR #18457] [PR #18387]
   [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php @8.x].

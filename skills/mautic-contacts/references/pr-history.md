@@ -452,7 +452,6 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - After [PR #17573] the loser's stage-change history is still deleted with the loser; does the survivor's timeline need it?
 - [PR #18009]: the tracking choice is offered only in the public preference centre; whether an admin can see or change a contact's choice inside Mautic is not covered, and the code has no such UI.
 - [PR #17908]: the installer writes `form_track_submitters = false`, but an install created by other means (for example a restored `local.php`) keeps the code default true; intended?
-- The 7.2.3 fixes ([PR #17573], [PR #18090], [PR #18189]) and the 7.3.0 changes merged after 2026-11-16 are not on the 8.x head of 2026-12-09; no merge-up PR existed at the snapshot.
 
 ## Coverage
 The contacts area has about 1,260 merged PRs in 15 chunks (2015-03 to 2026-10), summarised in two digests. About 1,030 are substantive; the rest are refactors, test-only changes, merge-ups or cosmetic fixes that contribute only norms. Segment, campaign, email, form, report and integration items found in these chunks are routed to their skills and left out here. A further 869 noise PRs across all areas were excluded upstream before chunking. The 2026-12-10 delta read the 10 PRs of the contacts bucket plus the contact-related PRs of the forms and core buckets (merged 2026-11-23 to 2026-12-09).
