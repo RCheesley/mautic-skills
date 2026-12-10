@@ -71,16 +71,16 @@ final class ExampleControllerFunctionalTest extends MauticMysqlTestCase
     }
 }
 ```
-Notes: `followRedirects(true)` is set by the base class [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:111-128 @7.x].
+Notes: `followRedirects(true)` is set by the base class [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:101-118 @7.x].
 For a user without admin rights use `UserEntityTrait::createUserWithPermission()` and `$this->loginUser($user)`
 [code: app/bundles/CoreBundle/Tests/Functional/UserEntityTrait.php @7.x].
 
 ## 2. REST API test
 
 v1, adapted from `app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:32-66, 685-710`
-[code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:32-66, 685-710 @7.x].
+[code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:35-69,738-763 @7.x].
 That test relies on the admin session created by `setUp()`; set `$authenticateApi = true` to send HTTP basic credentials
-instead [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-50, 117 @7.x].
+instead [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-50,107 @7.x].
 
 ```php
 <?php
@@ -185,7 +185,7 @@ final class DeleteWebhookLogsCommandTest extends MauticMysqlTestCase
 }
 ```
 Do not build `Application`, `ArrayInput` or `BufferedOutput` by hand; `--bypass-locking` is added for you
-[code: .github/prompts/write-test.prompt.md:33-37 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:200-223 @7.x].
+[code: .github/prompts/write-test.prompt.md:33-37 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:190-213 @7.x].
 
 ## 4. Event listener test (functional side effect)
 

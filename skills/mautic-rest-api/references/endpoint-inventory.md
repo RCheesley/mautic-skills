@@ -29,7 +29,7 @@ that the endpoint exists, which permission gates it, and where it is declared.
 - `<base>` is the controller's `$permissionBase`, which defaults to the model's `getPermissionBase()`.
   [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:143-145 @7.x]
 - Every request also needs `api_enabled = true` and a fully authenticated caller.
-  [code: app/bundles/ApiBundle/EventListener/ApiSubscriber.php:49-68 @7.x] [code: app/config/security.php:171 @7.x]
+  [code: app/bundles/ApiBundle/EventListener/ApiSubscriber.php:49-68 @7.x] [code: app/config/security.php:171 @838c9c772ec]
 - "Owning skill" is where the resource's behaviour is specified. `mautic-rest-api` means this skill owns it.
 
 ## 2. OAuth2 and credentials endpoints
@@ -538,16 +538,16 @@ returns report data rows, not the report definition (see mautic-reports-and-dash
 
 | Method | Path | Permission | Owning skill | Citation |
 |---|---|---|---|---|
-| GET | `/api/focus` | `focus:items:view` (own-only filter without `viewother`) | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
-| GET | `/api/focus/{id}` | `focus:items:viewown`/`viewother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
-| POST | `/api/focus/new` | `focus:items:create` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
-| POST | `/api/focus/batch/new` | `focus:items:create` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
-| PUT | `/api/focus/batch/edit` | `focus:items:editown`/`editother` (+`create` for missing ids) | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
-| PATCH | `/api/focus/batch/edit` | `focus:items:editown`/`editother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
-| PUT | `/api/focus/{id}/edit` | `focus:items:editown`/`editother` (+`create` if id missing) | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
-| PATCH | `/api/focus/{id}/edit` | `focus:items:editown`/`editother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
-| DELETE | `/api/focus/batch/delete?ids=` | `focus:items:deleteown`/`deleteother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
-| DELETE | `/api/focus/{id}/delete` | `focus:items:deleteown`/`deleteother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:32 @7.x] |
+| GET | `/api/focus` | `focus:items:view` (own-only filter without `viewother`) | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
+| GET | `/api/focus/{id}` | `focus:items:viewown`/`viewother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
+| POST | `/api/focus/new` | `focus:items:create` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
+| POST | `/api/focus/batch/new` | `focus:items:create` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
+| PUT | `/api/focus/batch/edit` | `focus:items:editown`/`editother` (+`create` for missing ids) | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
+| PATCH | `/api/focus/batch/edit` | `focus:items:editown`/`editother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
+| PUT | `/api/focus/{id}/edit` | `focus:items:editown`/`editother` (+`create` if id missing) | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
+| PATCH | `/api/focus/{id}/edit` | `focus:items:editown`/`editother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
+| DELETE | `/api/focus/batch/delete?ids=` | `focus:items:deleteown`/`deleteother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
+| DELETE | `/api/focus/{id}/delete` | `focus:items:deleteown`/`deleteother` | mautic-channels | [code: plugins/MauticFocusBundle/Config/config.php:36 @7.x] |
 
 #### Tweets (plugin) — `/api/tweets` (keys `tweet/tweets`)
 

@@ -62,7 +62,7 @@ Authoritative behaviour is 7.x (the 7.x snapshot pinned in SOURCES.md). 8.x is u
 Branch topology: 7.2.2 and the unreleased 7.x work are merged into 8.x, so `POST /api/companies/batch/addcontacts` (now a
 `#[Route]` attribute) and the legacy `/api/projects` routes exist on 8.x. [PR #18036] [PR #18236]
 [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127-129 @8.x] [code: app/bundles/ProjectBundle/Config/config.php:11-12 @8.x]
-The 7.2-branch fixes after 7.2.2 are not: 8.x still has the unanchored `^/api` access rule. [PR #18058] [code: app/config/security.php:172 @8.x]
+The 7.2-branch fixes after 7.2.2 are not: 8.x still has the unanchored `^/api` access rule. [PR #18058] [code: app/config/security.php:177 @8.x]
 
 | Change | Impact on API code | Source |
 |---|---|---|

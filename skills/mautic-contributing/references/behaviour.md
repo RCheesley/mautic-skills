@@ -196,7 +196,7 @@ PHPStan fails. After adding a plugin entity, clear `var/cache/prod` and `var/php
 C.11 CodeRabbit reviews every PR on every base branch, with path instructions for PHP (BC, DI, queries, permissions),
 `**/Tests/**` (prefer `MauticMysqlTestCase` for DB behaviour, flag mock-only assertions, order- or time-dependent tests),
 Codeception tests (no fixed delays, `AcceptanceTester::TIMEOUT`, no shared data, no JS clicks), migrations,
-translations, Twig, JS, workflows and `UPGRADE-*.md`. [code: .coderabbit.yaml:3-16,136-235 @7.x] The Codeception
+translations, Twig, JS, workflows and `UPGRADE-*.md`. [code: .coderabbit.yaml:3-16,136-235 @838c9c772ec] The Codeception
 instruction is on `7.2` and `7.x`. [PR #18063] [PR #18064]
 
 C.12 SonarCloud is not a project check on 7.x any more: [PR #17923] (7.x, unreleased 7.3) removed `.sonarcloud.properties`
@@ -210,8 +210,8 @@ C.14 On 7.x (unreleased, 7.3) CodeRabbit also applies labels from the existing s
 `enhancement`, `feature`, `refactoring`, `chore`) per PR [PR #18198], and runs a "PR template" pre-merge check in
 warning mode: the five Q/A rows answered with exactly one of ✔️ or ❌, a Description with text, and at least one test
 step beyond the Codespaces step. Merge-up PRs always pass. Title, description and issue checks are off.
-[code: .coderabbit.yaml:35-135,247-284 @7.x] [PR #18240] For issues it posts duplicates, related work, labels
-(type, one of T1/T2/T3, triage state, area) and an implementation plan. [code: .coderabbit.yaml:289-330 @7.x]
+[code: .coderabbit.yaml:35-135,268-305 @7.x] [PR #18240] For issues it posts duplicates, related work, labels
+(type, one of T1/T2/T3, triage state, area) and an implementation plan. [code: .coderabbit.yaml:310-351 @7.x]
 
 ## D. Coding standards
 
@@ -288,7 +288,7 @@ F.2 `withTypeGuardedClasses` protects the signatures of the common controllers, 
 `AbstractIntegration` and `CrmAbstractIntegration`, because plugins extend them. [code: rector.php:27-41 @7.x]
 
 F.3 `reportUnusedSkips()` is on: a skip entry that no longer matches fails. Add skips sparingly.
-[code: rector.php:55-129 @7.x] Skips also protect BC where `withTypeGuardedClasses` does not reach: `UserProvider` is
+[code: rector.php:55-129 @838c9c772ec] Skips also protect BC where `withTypeGuardedClasses` does not reach: `UserProvider` is
 skipped for `ReturnTypeFromStrictTypedCallRector` so `saveUser()` stays compatible with authentication plugins that
 override its untyped return. [code: rector.php:58-61 @7.x] [PR #18117]
 
@@ -315,16 +315,16 @@ G.4 Every console command has `#[AsCommand(name: ..., description: ...)]`; every
 G.5 New 7.x code should already avoid what 8.x removes: `*Events::CONST` as subscriber keys or as the second
 `dispatch()` argument, `CacheStorageHelper`, `Core\Controller\FormController`, `services`/`menus`/`models` arrays in
 `config.php`, string service ids, `Request::get()`, `$this->_em` in repositories, constraint option arrays.
-[code: UPGRADE-8.0.md:205,243,295,386 @8.x] [code: UPGRADE-8.0.md:596-1000 @8.x]
+[code: UPGRADE-8.0.md:211,249,301,392 @8.x] [code: UPGRADE-8.0.md:596-1000 @c79cf37a57b]
 
 ## H. Schema changes (entity metadata AND migration)
 
 H.1 Fresh installs and functional tests build the schema from ORM metadata (`SchemaTool`) and mark every migration as
 executed without running it; existing installs change only through migrations. Every schema change must therefore exist
 twice, with identical names and types: in the entity's `loadMetadata()` and in a migration.
-[code: app/bundles/InstallBundle/Install/InstallService.php:528-547 @7.x]
+[code: app/bundles/InstallBundle/Install/InstallService.php:531-550 @7.x]
 [code: app/bundles/InstallBundle/Helper/SchemaHelper.php:142 @7.x]
-[code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x]
+[code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x]
 
 H.2 Entity side: `public const TABLE_NAME`, `loadMetadata()` with `ClassMetadataBuilder` (`setTable(self::TABLE_NAME)`,
 `createField()->columnName()`, `addIndex()`, `addNullableField`, `addUuid`, `addVersionField`).
@@ -415,7 +415,7 @@ after the GrapesJS plugin `ddev gjs-build`. Generated files are gitignored and m
 
 J.2 Root scaffolded files (`.env`, `.gitignore`, `webpack.config.js`, `importmap.php`, `package.json`,
 `package-lock.json`, `tsconfig.json`, `index.php`, `.htaccess`, `robots.txt`, `bin/console`, `patches/*`) change together
-with their twin in `app/assets/scaffold/files/`. [code: app/composer.json:116-137 @7.x]
+with their twin in `app/assets/scaffold/files/`. [code: app/composer.json:116-137 @838c9c772ec]
 [code: .github/workflows/tests.yml:265-277 @7.x]
 
 ## K. Documentation expectations
@@ -554,7 +554,7 @@ https://mautic.org/security/reporting-a-security-issue/. All require private rep
 
 P.6 Stale governance: `README.md` links to the `6.x` branch; `RELEASE_LEADS.md` has no 7.1/7.2 schedule and wrong 7.0 dates;
 `.github/CODEOWNERS` assigns EmailBundle to @mabumusa1, who is on the maintainers' honor roll, not the current list;
-`MAINTAINERS.md` links `CONTRIBUTING.md` at the root, which lives in `.github/`. [code: README.md:17,120,416 @7.x]
+`MAINTAINERS.md` links `CONTRIBUTING.md` at the root, which lives in `.github/`. [code: README.md:17,120,418 @7.x]
 [code: RELEASE_LEADS.md @7.x] [code: .github/CODEOWNERS @7.x] [code: MAINTAINERS.md @7.x]
 
 P.7 Open: whether e2e tests are required for every UI PR or only "for UI changes" (AGENTS.md wording). [unverified]

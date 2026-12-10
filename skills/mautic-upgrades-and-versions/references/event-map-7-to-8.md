@@ -47,7 +47,7 @@ class instead. Every constant below is dispatched under its string name somewher
 | `ReportEvents::REPORT_ON_BUILD` / `REPORT_ON_GENERATE` / `REPORT_QUERY_PRE_EXECUTE` / `REPORT_ON_DISPLAY` / `REPORT_ON_GRAPH_GENERATE` / `REPORT_SCHEDULE_SEND` / `REPORT_ON_COLUMN_COLLECT` / `REPORT_PERMANENT_FILE_CREATED` | `mautic.report_on_build` … | `ReportBuilderEvent` / `ReportGeneratorEvent` / `ReportQueryEvent` / `ReportDataEvent` / `ReportGraphEvent` / `ReportScheduleSendEvent` / `ColumnCollectEvent` / `PermanentReportFileCreatedEvent` |
 | `EmailEvents::EMAIL_ON_SEND` / `EMAIL_ON_OPEN` (both also webhook type ids) | `mautic.email_on_send` / `mautic.email_on_open` | `EmailSendEvent` / `EmailOpenEvent` [code: app/bundles/EmailBundle/EventListener/BuilderSubscriber.php:97-99 @8.x] |
 | `PointEvents::POINT_ON_ACTION`; `PointGroupEvents::SCORE_CHANGE` | | `PointActionEvent`; `GroupScoreChangeEvent` |
-| `PointEvents::POINT_ON_BUILD` / `TRIGGER_ON_BUILD` | `mautic.point_on_build` / `mautic.trigger_on_build` | `PointBuilderEvent` / `TriggerBuilderEvent` [code: app/bundles/PointBundle/PointEvents.php:45,87 @8.x] [code: app/bundles/EmailBundle/EventListener/PointSubscriber.php:29-31 @8.x] |
+| `PointEvents::POINT_ON_BUILD` / `TRIGGER_ON_BUILD` | `mautic.point_on_build` / `mautic.trigger_on_build` | `PointBuilderEvent` / `TriggerBuilderEvent` [code: app/bundles/PointBundle/PointEvents.php:17,31 @8.x] [code: app/bundles/EmailBundle/EventListener/PointSubscriber.php:29-31 @8.x] |
 | `CategoryEvents::CATEGORY_ON_BUNDLE_LIST_BUILD` | | `CategoryTypesEvent` |
 | `NotificationEvents::NOTIFICATION_ON_SEND` | `mautic.notification_on_send` | `NotificationSendEvent` |
 | `StageEvents::STAGE_ON_BUILD` | `mautic.stage_on_build` | `StageBuilderEvent` |
@@ -59,7 +59,7 @@ class instead. Every constant below is dispatched under its string name somewher
 Kept constants with a core listener but **no dispatcher on either branch**: `EmailEvents::EMAIL_FAILED` and `EMAIL_RESEND`
 (listeners at `EmailSubscriber.php:135-136` and `:158-159`) and `LeadEvents::LEAD_ON_SEGMENTS_CHANGE` (listener at
 `LeadBundle/EventListener/FormSubscriber.php:332-333`). No non-test code dispatches them on 7.x or 8.x, so their behaviour does
-not change between versions [code: app/bundles/EmailBundle/EventListener/EmailSubscriber.php:135-159 @8.x]
+not change between versions [code: app/bundles/EmailBundle/EventListener/EmailSubscriber.php:140-164 @8.x]
 [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:332-333 @8.x]. `LeadEvents::FILTER_CHOICE_FIELDS`,
 `NotificationEvents::NOTIFICATION_ON_FORM_ACTION_SEND`, `StageEvents::STAGE_ON_ACTION` and
 `WebhookEvents::WEBHOOK_PRE_EXECUTE` / `WEBHOOK_POST_EXECUTE` are referenced nowhere outside their own class on either branch
@@ -69,10 +69,10 @@ not change between versions [code: app/bundles/EmailBundle/EventListener/EmailSu
 
 Outside tests, these are the only `dispatch()` calls on 8.x that pass a name [code: app/bundles/*/*Events.php @7.x vs @8.x; non-test `dispatch()` scan @8.x]:
 
-- `CampaignEvents::ON_EVENT_DECISION_EVALUATION` and `ON_EVENT_CONDITION_EVALUATION` [code: app/bundles/CampaignBundle/Executioner/Dispatcher/DecisionDispatcher.php:36 @8.x] [code: app/bundles/CampaignBundle/Executioner/Dispatcher/ConditionDispatcher.php:22 @8.x]. Both constants hold the same string, `mautic.campaign_on_event_decision_evaluation`, on 7.x and 8.x, so a listener on either receives both decision and condition evaluations [code: app/bundles/CampaignBundle/CampaignEvents.php:14,21 @8.x].
-- `NotificationEvents::TOKEN_REPLACEMENT` and `SmsEvents::TOKEN_REPLACEMENT` (shared `TokenReplacementEvent`) [code: app/bundles/NotificationBundle/EventListener/CampaignSubscriber.php:214-221 @8.x] [code: app/bundles/SmsBundle/Model/SmsModel.php:291-305 @8.x].
-- `PluginEvents::PLUGIN_ON_INTEGRATION_KEYS_MERGE` / `_ENCRYPT` / `_DECRYPT`, through `AbstractIntegration::dispatchIntegrationKeyEvent()` [code: app/bundles/PluginBundle/Integration/AbstractIntegration.php:385-446,2100-2106 @8.x].
-- Variable names: the CRUD groups in `ReportModel`, `MessageModel`, `DynamicContentModel`, `PointGroupModel`, `TriggerModel`, `PointModel`, `StageModel`, `Form\FormModel`, `Form\FieldModel`, `NotificationModel`, `CategoryModel`, `PageModel`, `FocusModel`; the campaign action, decision and condition names a plugin registers in `CampaignBuilderEvent` (`batchEventName`, `eventName`) [code: app/bundles/CampaignBundle/Executioner/Dispatcher/ActionDispatcher.php:41 @8.x]; Form submit-action and validator `eventName` [code: app/bundles/FormBundle/Model/SubmissionModel.php:942,1236 @8.x]; Point trigger `eventName` [code: app/bundles/PointBundle/Model/TriggerModel.php:343 @8.x]; A/B-test winner `event` [code: app/bundles/CoreBundle/Model/AbTest/AbTestResultService.php:39 @8.x].
+- `CampaignEvents::ON_EVENT_DECISION_EVALUATION` and `ON_EVENT_CONDITION_EVALUATION` [code: app/bundles/CampaignBundle/Executioner/Dispatcher/DecisionDispatcher.php:33 @8.x] [code: app/bundles/CampaignBundle/Executioner/Dispatcher/ConditionDispatcher.php:22 @8.x]. Both constants hold the same string, `mautic.campaign_on_event_decision_evaluation`, on 7.x and 8.x, so a listener on either receives both decision and condition evaluations [code: app/bundles/CampaignBundle/CampaignEvents.php:14,21 @8.x].
+- `NotificationEvents::TOKEN_REPLACEMENT` and `SmsEvents::TOKEN_REPLACEMENT` (shared `TokenReplacementEvent`) [code: app/bundles/NotificationBundle/EventListener/CampaignSubscriber.php:214-221 @8.x] [code: app/bundles/SmsBundle/Model/SmsModel.php:286-300 @8.x].
+- `PluginEvents::PLUGIN_ON_INTEGRATION_KEYS_MERGE` / `_ENCRYPT` / `_DECRYPT`, through `AbstractIntegration::dispatchIntegrationKeyEvent()` [code: app/bundles/PluginBundle/Integration/AbstractIntegration.php:385-446,2094-2100 @8.x].
+- Variable names: the CRUD groups in `ReportModel`, `MessageModel`, `DynamicContentModel`, `PointGroupModel`, `TriggerModel`, `PointModel`, `StageModel`, `Form\FormModel`, `Form\FieldModel`, `NotificationModel`, `CategoryModel`, `PageModel`, `FocusModel`; the campaign action, decision and condition names a plugin registers in `CampaignBuilderEvent` (`batchEventName`, `eventName`) [code: app/bundles/CampaignBundle/Executioner/Dispatcher/ActionDispatcher.php:41 @8.x]; Form submit-action and validator `eventName` [code: app/bundles/FormBundle/Model/SubmissionModel.php:942,1236 @8.x]; Point trigger `eventName` [code: app/bundles/PointBundle/Model/TriggerModel.php:300 @8.x]; A/B-test winner `event` [code: app/bundles/CoreBundle/Model/AbTest/AbTestResultService.php:39 @8.x].
 
 So string constants remain meaningful on 8.x only for: those CRUD groups, campaign, Form-action and Point-trigger registration
 names (`*::ON_CAMPAIGN_BATCH_ACTION`, `ON_CAMPAIGN_TRIGGER_DECISION`, `ON_CAMPAIGN_TRIGGER_CONDITION`, `FormEvents::ON_EXECUTE_SUBMIT_ACTION`, `PointEvents::TRIGGER_ON_EVENT_EXECUTE`, …),
@@ -81,7 +81,7 @@ A/B-winner `ON_DETERMINE_*` names, the integration key events, and webhook type 
 
 Publish toggling is not a CRUD-group name any more: `FormModel::togglePublishStatus()` dispatches
 `Mautic\CoreBundle\Event\EntityTogglePublishEvent` for every entity and no longer calls `dispatchEvent('on_toggle_publish', …)`,
-so a model override that handled that action stops running [code: app/bundles/CoreBundle/Model/FormModel.php:234 @8.x] [PR #18137].
+so a model override that handled that action stops running [code: app/bundles/CoreBundle/Model/FormModel.php:239 @8.x] [PR #18137].
 
 `CampaignEvents` keeps only `ON_EVENT_DECISION_EVALUATION`, `ON_EVENT_CONDITION_EVALUATION`, `ON_EVENT_JUMP_TO_EVENT`,
 `ON_CAMPAIGN_ACTION_CHANGE_MEMBERSHIP` [code: app/bundles/CampaignBundle/CampaignEvents.php:14-35 @8.x].

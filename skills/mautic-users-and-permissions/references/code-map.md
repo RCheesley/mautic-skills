@@ -54,7 +54,7 @@ Deprecated since 7.2: service aliases `mautic.security.logout_handler` and `maut
 
 | Piece | Where | Source |
 |---|---|---|
-| Firewalls `login`, `open_id` (7.3.0-rc), `sso_login`, `api`, `v2api`, `main`; providers `user_provider` and `open_id_provider`; form login, logout, remember-me, login throttling, access control | `app/config/security.php` | [code: app/config/security.php:17-177 @7.x] |
+| Firewalls `login`, `open_id` (7.3.0-rc), `sso_login`, `api`, `v2api`, `main`; providers `user_provider` and `open_id_provider`; form login, logout, remember-me, login throttling, access control | `app/config/security.php` | [code: app/config/security.php:17-177 @838c9c772ec] |
 | OAuth2 token lifetimes (env `MAUTIC_API_OAUTH2_ACCESS_TOKEN_LIFETIME`, `_REFRESH_TOKEN_LIFETIME`) | `app/config/security_api.php` | [code: app/config/security_api.php:13-14 @7.x] |
 | Test env: md5 hasher, HTTP Basic on `main` | `app/config/security_test.php` | [code: app/config/security_test.php:8-25 @7.x] |
 | `TimingSafeFormLoginAuthenticator` (decorates `security.authenticator.form_login.main`) | `app/bundles/UserBundle/Security/TimingSafeFormLoginAuthenticator.php` | [code: app/bundles/UserBundle/Security/TimingSafeFormLoginAuthenticator.php:69-84 @7.x] |

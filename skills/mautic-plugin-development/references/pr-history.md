@@ -76,10 +76,10 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - PluginBundle controllers get `PluginModel` by typed injection instead of `getModel('plugin')` [PR #16625] (~v7.2).
 - Re-thrown exceptions in MarketplaceBundle and the IntegrationsBundle pass the original as `previous` [PR #16488] (~v7.2).
 - 7.3 (unreleased on 7.x) moves core markup to Bootstrap 5 class names and attributes and native Bootstrap 5 JS APIs, in a numbered series of PRs [PR #17826] [PR #17827] [PR #17829] [PR #17830]. Only Bootstrap's own `data-toggle` uses were renamed; Mautic's custom data attributes were left alone [PR #17829].
-- `SearchHelpEvent` is deprecated in 7.3 because list toolbars no longer show search help; plugins supply quick filters through the `quickFilters` toolbar option instead [PR #18069] [code: UPGRADE-7.0.md:69 @7.x]. 8.x removes the class [code: UPGRADE-8.0.md:233 @8.x].
+- `SearchHelpEvent` is deprecated in 7.3 because list toolbars no longer show search help; plugins supply quick filters through the `quickFilters` toolbar option instead [PR #18069] [code: UPGRADE-7.0.md:71 @7.x]. 8.x removes the class [code: UPGRADE-8.0.md:239 @8.x].
 
 ### Front-end hooks
-- Mautic's AJAX page loader triggers the jQuery events `mautic:onPageLoad:before` and `mautic:onPageLoad:after` on the container with `(container, response, inModal)` [PR #15789] (v7.1.0). A reviewer praised them as an extension point that avoids overriding core JS [PR #15789]. They are in 7.x `1a.content.js` [code: app/bundles/CoreBundle/Assets/js/1a.content.js:321,736 @7.x].
+- Mautic's AJAX page loader triggers the jQuery events `mautic:onPageLoad:before` and `mautic:onPageLoad:after` on the container with `(container, response, inModal)` [PR #15789] (v7.1.0). A reviewer praised them as an extension point that avoids overriding core JS [PR #15789]. They are in 7.x `1a.content.js` [code: app/bundles/CoreBundle/Assets/js/1a.content.js:321,738 @7.x].
 - A blocked JS popup shows a "popup blocker" alert instead of a JS error [PR #2326] (~v2.1.1).
 
 ### Marketplace installation mechanics

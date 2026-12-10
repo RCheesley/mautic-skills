@@ -12,7 +12,7 @@ The general harness (test DB, fixtures, Codeception, CI) is in mautic-testing.
 | Class | Use for | Notes |
 |---|---|---|
 | `PHPUnit\Framework\TestCase` | Pure unit tests (`Tests/Unit/`) | Mock the model's eight constructor dependencies [code: app/bundles/CoreBundle/Tests/Unit/Model/FormModelTest.php:22-75 @7.x] |
-| `Mautic\CoreBundle\Test\AbstractMauticTestCase` | Kernel-booted tests without DB isolation | `$this->client`, `loginUser(User)`, `logoutUser()`, `loadFixtures()`, `applyMigrations()`, `setCsrfHeader($intention = 'mautic_ajax_post')`, `getCsrfToken()`, `createAjaxHeaders()`, `testSymfonyCommand()` [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:111-200 @7.x] |
+| `Mautic\CoreBundle\Test\AbstractMauticTestCase` | Kernel-booted tests without DB isolation | `$this->client`, `loginUser(User)`, `logoutUser()`, `loadFixtures()`, `applyMigrations()`, `setCsrfHeader($intention = 'mautic_ajax_post')`, `getCsrfToken()`, `createAjaxHeaders()`, `testSymfonyCommand()` [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:101-190 @7.x] |
 | `Mautic\CoreBundle\Test\MauticMysqlTestCase` | Functional tests against MySQL | Installs schema once, logs in `admin`, rolls back each test when `$useCleanupRollback = true` (set false for schema-changing or fulltext tests), `$this->em`, `$this->connection`, `truncateTables()`, `resetAutoincrement()` [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:24-152 @7.x] |
 | `AbstractContainerSmokeTestCase` | Container wiring | Asserts every command/subscriber/controller can be built [code: app/bundles/CoreBundle/Tests/Functional/DependencyInjection/ @7.x] |
 
@@ -95,7 +95,7 @@ final class MyAjaxActionTest extends \Mautic\CoreBundle\Test\MauticMysqlTestCase
     }
 }
 ```
-[code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:172-198 @7.x] [code: app/bundles/CoreBundle/Controller/AjaxController.php:220-300 @7.x]
+[code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:162-188 @7.x] [code: app/bundles/CoreBundle/Controller/AjaxController.php:220-300 @7.x]
 
 ### Functional: search command on a repository
 ```php

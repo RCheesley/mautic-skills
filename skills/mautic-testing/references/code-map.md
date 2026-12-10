@@ -82,7 +82,7 @@ Scripts [code: composer.json:164-212 @7.x]:
 
 ## 4. Base classes and helpers (`app/bundles/CoreBundle/Test/`)
 
-`AbstractMauticTestCase` (extends Symfony `WebTestCase`) [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:32-223 @7.x]:
+`AbstractMauticTestCase` (extends Symfony `WebTestCase`) [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:32-223 @838c9c772ec]:
 
 | Member | Lines | Purpose |
 |---|---|---|
@@ -218,7 +218,7 @@ Project-wide `ignoreErrors` (`phpstan.neon:66-262`) tolerate, among others, `mis
 
 ## 9. Rector and coding standard
 
-- `rector.php`: paths `app/bundles`, `plugins`; sets listed in behaviour.md 6.9; extra rules `AssertClassToThisAssertRector`, `MergePhpstanDocTagIntoNativeRector`, `FlipNegatedTernaryInstanceofRector`, `NarrowArrayCollectionUnionReturnDocblockRector`, `Utils\Rector\UnserializeToSerializerDecodeRector`, `Utils\Rector\ModelGetRepositoryToRepositoryServiceRector`; `withTypeGuardedClasses` protects common controllers, `CommonRepository`, `AbstractPermissions`, `AbstractIntegration`, `CrmAbstractIntegration`; cache `var/cache/rector`; `withParallel(timeoutSeconds: 300)`; `ReturnTypeFromStrictTypedCallRector` is skipped for `UserBundle/Security/Provider/UserProvider.php` so authentication plugins that override the untyped `saveUser()` keep working [code: rector.php:10-129 @7.x] [PR #18117].
+- `rector.php`: paths `app/bundles`, `plugins`; sets listed in behaviour.md 6.9; extra rules `AssertClassToThisAssertRector`, `MergePhpstanDocTagIntoNativeRector`, `FlipNegatedTernaryInstanceofRector`, `NarrowArrayCollectionUnionReturnDocblockRector`, `Utils\Rector\UnserializeToSerializerDecodeRector`, `Utils\Rector\ModelGetRepositoryToRepositoryServiceRector`; `withTypeGuardedClasses` protects common controllers, `CommonRepository`, `AbstractPermissions`, `AbstractIntegration`, `CrmAbstractIntegration`; cache `var/cache/rector`; `withParallel(timeoutSeconds: 300)`; `ReturnTypeFromStrictTypedCallRector` is skipped for `UserBundle/Security/Provider/UserProvider.php` so authentication plugins that override the untyped `saveUser()` keep working [code: rector.php:10-129 @838c9c772ec] [PR #18117].
 - Custom rectors: `utils/rector/src/`, fixture tests in `utils/rector/tests/` (`*.php.inc`) [code: rector.php:42-54 @7.x].
 - `.php-cs-fixer.php`: finder over `app/bundles`, `app/config`, `app/middlewares`, `app/migrations`, `plugins`, `tests`, `utils` and root PHP files [code: .php-cs-fixer.php:5-57 @7.x].
 - `ecs.php`: sets `comments`, `docblocks`, `namespaces`, `cleanup`, `controlStructures`, `standaloneLine`, with skips; run only by `composer fixcs` [code: ecs.php:7-43 @7.x].

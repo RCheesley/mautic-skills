@@ -9,7 +9,7 @@ are linked from the repo but were not digested; treat their content as unverifie
 | Topic | URL | Linked from |
 |---|---|---|
 | Community Handbook (how to contribute) | https://contribute.mautic.org/contributing-to-mautic | [code: .github/CONTRIBUTING.md:11 @7.x] |
-| Contributing code | https://contribute.mautic.org/contributing-to-mautic/developer | [code: README.md:417 @7.x] |
+| Contributing code | https://contribute.mautic.org/contributing-to-mautic/developer | [code: README.md:417 @838c9c772ec] |
 | Working on a pull request | https://contribute.mautic.org/contributing-to-mautic/developer/code/pull-requests#work-on-your-pull-request | [code: .github/PULL_REQUEST_TEMPLATE.md:31 @7.x] |
 | Testing PRs | https://contribute.mautic.org/contributing-to-mautic/tester | [code: .github/PULL_REQUEST_TEMPLATE.md:59 @7.x] |
 | Reviewing Promptless documentation PRs | https://contribute.mautic.org/en/latest/contributing/developer.html#reviewing-documentation-prs-from-promptless | [code: .github/PULL_REQUEST_TEMPLATE.md:17 @7.x] |

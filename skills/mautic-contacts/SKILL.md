@@ -26,8 +26,8 @@ Identification and tracking
 Duplicates and merge
 - Duplicate lookup uses published unique-identifier fields (email by default) combined with OR by default (`contact_unique_identifiers_operator`); the newest match wins. [code: app/bundles/LeadBundle/Config/config.php:356-357 @7.x] [code: app/bundles/LeadBundle/Entity/LeadRepository.php:252-263 @7.x]
 - Unique identifiers are not DB unique constraints; duplicates exist until `mautic:contacts:deduplicate` merges them. [code: app/bundles/LeadBundle/Command/DeduplicateCommand.php:30-115 @7.x]
-- In a merge the loser is deleted and its id resolves to the winner forever (merge records), including through the API. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:46-78 @7.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:303-355 @7.x]
-- Merged field values come from the most recently modified contact, not from the winner; points sum, tags union, owner and primary company kept unless empty. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:119-271 @7.x]
+- In a merge the loser is deleted and its id resolves to the winner forever (merge records), including through the API. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:46-78 @838c9c772ec] [code: app/bundles/LeadBundle/Model/LeadModel.php:303-355 @7.x]
+- Merged field values come from the most recently modified contact, not from the winner; points sum, tags union, owner and primary company kept unless empty. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:119-271 @838c9c772ec]
 - The loser's DNC rows, frequency rules, UTM tags, stage and categories are not merged; SMS and push stats are not moved. On the 7.2 branch after 7.2.2 (not in the 7.x snapshot) a winner without a stage inherits the loser's stage. [code: app/bundles/LeadBundle/Entity/Lead.php:341-348 @7.x] [code: app/bundles/SmsBundle/Entity/StatRepository.php:169 @7.x] [PR #17573]
 - The winner depends on the caller: UI = viewed contact, API edit = URL contact, clickthrough = tracked contact, form = identified contact, dedupe command = newest. [code: app/bundles/LeadBundle/Controller/LeadController.php:1064 @7.x] [code: app/bundles/LeadBundle/Deduplicate/ContactDeduper.php:93-131 @7.x]
 
@@ -35,7 +35,7 @@ Field values
 - Every write passes `addUpdatedField()`: trims strings, turns '' into null, joins arrays with `|`, records only real changes. [code: app/bundles/LeadBundle/Entity/CustomFieldEntityTrait.php:106-157 @7.x]
 - A `select` value outside its option list is reset to null on every save. [code: app/bundles/LeadBundle/Model/LeadModel.php:2518-2544 @7.x]
 - New contacts receive field default values for empty fields. [code: app/bundles/LeadBundle/Model/LeadModel.php:501 @7.x]
-- Points are changed by atomic SQL after save; never write `points` as a plain field. [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1482-1547 @7.x]
+- Points are changed by atomic SQL after save; never write `points` as a plain field. [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1492-1557 @7.x]
 
 Companies
 - One primary company per contact; `leads.company` mirrors its name; adding companies makes the first new one primary. [code: app/bundles/LeadBundle/Entity/CompanyLeadRepository.php:22-52 @7.x]
@@ -83,7 +83,7 @@ Custom fields and import
 
 ## How to change or extend it
 - React to contact changes with a `LEAD_POST_SAVE` listener and `$event->getChanges()`; do not add logic to `LeadModel::saveEntity`. [code: app/bundles/LeadBundle/EventListener/LeadSubscriber.php:87 @7.x]
-- Any plugin table keyed by contact id needs a `LEAD_POST_MERGE` listener that moves rows from `getLoser()` to `getVictor()`, or the data is orphaned. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:72 @7.x]
+- Any plugin table keyed by contact id needs a `LEAD_POST_MERGE` listener that moves rows from `getLoser()` to `getVictor()`, or the data is orphaned. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:90 @7.x]
 - Change DNC through the `DoNotContact` model or `DoNotContactAddEvent`/`DoNotContactRemoveEvent`, never by writing `lead_donotcontact` directly, so the channel-subscription event and audit log fire. [code: app/bundles/LeadBundle/Model/DoNotContact.php:31-227 @7.x]
 - Change points with `adjustPoints()`/`setPoints()`; change tags with `modifyTags()` when additive semantics are wanted. [code: app/bundles/LeadBundle/Entity/Lead.php:832-895 @7.x]
 - Write custom-field values via `addUpdatedField()`/`setFieldValues()`; dynamic columns are written by DBAL after flush. [code: app/bundles/LeadBundle/Entity/CustomFieldRepositoryTrait.php:263-289 @7.x]
@@ -100,7 +100,7 @@ Custom fields and import
 
 ## Version notes
 - 5.0 locked default values of identifying fields; 5.1 added `mautic:fields:analyse` and custom country/region lists. [docs: https://docs.mautic.org/en/7.2/contacts/custom_fields.html#custom-fields]
-- 7.2 deprecated `AjaxController::addLeadUtmTagsAction`. [code: app/bundles/LeadBundle/Controller/AjaxController.php:638 @7.x]
+- 7.2 deprecated `AjaxController::addLeadUtmTagsAction`. [code: app/bundles/LeadBundle/Controller/AjaxController.php:655 @7.x]
 - Unreleased on 7.x (7.3.0-rc), not in 7.2.2: `POST /api/companies/batch/addcontacts` [PR #16512], "Any associated company" filters [PR #15800] and Quick Add "Save & New" [PR #16849]; they are documented in the 8.0 docs and are also on the 8.x branch. [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:121-153 @7.x] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:133 @8.x]
 - Also unreleased on 7.x (7.3.0-rc): email opens are not recorded for contacts who turned tracking off, untracked form submitters store no IP or device, `is:unsegmented` and `segment_source:` contact searches, custom-field Origin quick filters, a `leadIds` timeline filter, plugin-defined primary-identifier order and company view hooks. [PR #18006] [PR #17847] [PR #17868] [PR #18076] [PR #16350] [PR #18072] [PR #18182] [PR #17687] [PR #18106]
 - Fixed on the 7.2 branch after 7.2.2 (milestone 7.2.3, not in the 7.x snapshot): stage kept on merge, edit-permission checks on six contact AJAX actions, company import queue/cancel. [PR #17573] [PR #18090] [PR #18189]
@@ -118,7 +118,7 @@ Full detail: references/version-notes.md.
 
 ## Pitfalls
 - The docs say the default duplicate operator is AND; the code default is OR for contacts and companies. [code: app/bundles/LeadBundle/Config/config.php:356-357 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#managing-duplicates]
-- The docs say merging only fills empty fields; the code takes the most recently modified contact's non-empty values. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:119-172 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
+- The docs say merging only fills empty fields; the code takes the most recently modified contact's non-empty values. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:137-190 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
 - The docs say the most recently attached company becomes primary after a company delete; the code takes the first row of an unordered query. [code: app/bundles/LeadBundle/Entity/CompanyLeadRepository.php:54-76 @7.x] [docs: https://docs.mautic.org/en/7.2/companies/companies_overview.html#deleting-companies]
 - "Own" differs: entity access uses owner or creator, the UI `is:mine` list uses owner only, the API list uses owner or (no owner and creator). [code: app/bundles/LeadBundle/Entity/Lead.php:667-670 @7.x] [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:137-164 @7.x]
 - Setting `owner` through the API does not check permissions on the target user. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:645-649 @7.x]
@@ -127,7 +127,7 @@ Full detail: references/version-notes.md.
 - Campaign "change owner" bypasses `LeadModel::saveEntity` extras. [code: app/bundles/LeadBundle/Model/LeadModel.php:2375-2381 @7.x]
 - `LEAD_IDENTIFIED`, `LEAD_UTMTAGS_ADD`, batch-save and column events have no core listener; a missing side effect there is expected. [code: app/bundles/LeadBundle/LeadEvents.php:50-140 @7.x]
 - Marking a field unique silently changes its column to varchar and adds an index. [code: app/bundles/LeadBundle/Field/SchemaDefinition.php:17-23 @7.x]
-- Suspected bugs to verify before relying on them: `analyzePermissions()` uses `==` where `!=` looks intended; `addDncForContact()` return value with an unsubscribe and no override; `removeBounceStatusAction` lacks a permission check (fixed on the 7.2 branch after 7.2.2 [PR #18090]); `setFrequencyRules(persist: false)` deletes all rules. [code: app/bundles/LeadBundle/Model/DoNotContact.php:105-130 @7.x] [code: app/bundles/LeadBundle/Controller/AjaxController.php:427-454 @7.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:1180-1183 @7.x]
+- Suspected bugs to verify before relying on them: `analyzePermissions()` uses `==` where `!=` looks intended; `addDncForContact()` return value with an unsubscribe and no override; `removeBounceStatusAction` lacks a permission check (fixed on the 7.2 branch after 7.2.2 [PR #18090]); `setFrequencyRules(persist: false)` deletes all rules. [code: app/bundles/LeadBundle/Model/DoNotContact.php:105-130 @7.x] [code: app/bundles/LeadBundle/Controller/AjaxController.php:427-454 @838c9c772ec] [code: app/bundles/LeadBundle/Model/LeadModel.php:1180-1183 @7.x]
 - An unsubscribe (reason 1) is protected only against being overwritten by another reason; every remove path deletes it: profile toggle, API `dnc/{channel}/remove`, API reason 0, import `doNotEmail` false, campaign and form Remove DNC, and the resubscribe URL. [code: app/bundles/LeadBundle/Model/DoNotContact.php:32-62 @7.x] [PR #7567] [PR #3905]
 - DNC-only changes do not update `date_modified` or `modified_by` on purpose (deadlock avoidance), so `date_modified` cannot detect DNC changes. [code: app/bundles/LeadBundle/Entity/Lead.php:1948-1960 @7.x] [PR #13994]
 - Editing an existing contact does not move `date_modified` forward: `setModifiedData()` writes it only when it is empty, and every contact has one since 6.0; `modified_by` is still updated. Do not use `date_modified` as a "changed since" marker. [code: app/bundles/CoreBundle/Model/FormModel.php:269-293 @7.x] [PR #14433]

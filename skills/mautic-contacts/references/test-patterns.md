@@ -4,8 +4,8 @@
 
 - Functional tests extend `Mautic\CoreBundle\Test\MauticMysqlTestCase`. It logs in the `admin` user (from `$clientServer['PHP_AUTH_USER']`) and wraps each test in a transaction that is rolled back. [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:35-64 @7.x]
 - Set `protected $useCleanupRollback = false;` when a test changes the schema (creating a custom field runs `ALTER TABLE`, which commits the open transaction) or relies on full-text search. [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:22-30 @7.x]
-- Override configuration by writing to `$this->configParams` before `parent::setUp()` (for example `api_enabled`, `create_custom_field_in_background`, `contact_unique_identifiers_operator`). [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:38-55 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:52 @7.x]
-- `$this->client` is a Symfony test client authenticated with Basic auth for API calls. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-50 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:117 @7.x]
+- Override configuration by writing to `$this->configParams` before `parent::setUp()` (for example `api_enabled`, `create_custom_field_in_background`, `contact_unique_identifiers_operator`). [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:41-58 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:52 @7.x]
+- `$this->client` is a Symfony test client authenticated with Basic auth for API calls. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-50 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:107 @7.x]
 - Unit tests extend PHPUnit `TestCase` and mock repositories and models. [code: app/bundles/LeadBundle/Tests/Model/LeadModelTest.php @7.x]
 - In 8.x, PHPUnit 13 is used, many classes are `final` (use the `dg/bypass-finals` bootstrap), and `Request`/`InputBag`/`Router` must not be mocked. See version-notes.md.
 
@@ -16,10 +16,10 @@
 | `TestEntityCreationTrait` | `createContact()`, `createCompany()`, `attachContactToCompany()`, `updateCompanyName()`, `softDeleteCompany()` | [code: app/bundles/LeadBundle/Tests/TestEntityCreationTrait.php:9-56 @7.x] |
 | `StandardImportTestHelper` | import mocks (extends `CommonMocks`) | [code: app/bundles/LeadBundle/Tests/StandardImportTestHelper.php @7.x] |
 | `LeadFieldTestTrait` | create custom fields in tests | [code: app/bundles/LeadBundle/Tests/Traits/LeadFieldTestTrait.php @7.x] |
-| `ApiTestUserTrait`, `CreateTestEntitiesTrait` | API users and entities | [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:34-35 @7.x] |
+| `ApiTestUserTrait`, `CreateTestEntitiesTrait` | API users and entities | [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:37-38 @7.x] |
 | `Tests/Fixtures`, `Tests/DataFixtures` | CSV and data fixtures | [code: app/bundles/LeadBundle/Tests/Fixtures @7.x] |
 
-Get services from the container by class: `self::getContainer()->get(LeadModel::class)`. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:21-27 @7.x]
+Get services from the container by class: `self::getContainer()->get(LeadModel::class)`. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:22-28 @7.x]
 
 ## Representative tests to copy from
 
@@ -42,8 +42,8 @@ Get services from the container by class: `self::getContainer()->get(LeadModel::
 
 ## What a good regression test asserts
 
-- The observable outcome in the database or API response, not only the absence of an exception: for example `doNotContact[0].reason === 3` after a DNC add, and the `lead.donotcontact` activity event. [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:1232-1272 @7.x]
-- For merges: the surviving id, the merged id resolving to the winner, and each field/points/tag/company rule. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:19-75 @7.x]
+- The observable outcome in the database or API response, not only the absence of an exception: for example `doNotContact[0].reason === 3` after a DNC add, and the `lead.donotcontact` activity event. [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:1285-1325 @7.x]
+- For merges: the surviving id, the merged id resolving to the winner, and each field/points/tag/company rule. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:20-76 @7.x]
 - For API create: 201 versus 200 depending on a unique-identifier match, and that no duplicate row was created.
 - For identification: `date_identified` set once, `LEAD_IDENTIFIED` dispatched, and the webhook `_new` versus `_update` choice.
 - For custom fields: column presence (`SHOW COLUMNS`) and the background-mode 202 path; disable rollback.

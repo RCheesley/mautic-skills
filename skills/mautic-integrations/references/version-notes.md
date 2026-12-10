@@ -8,7 +8,7 @@
 ## Marketplace and Composer (4.x → 7.x)
 - 4.0 introduced a read-only Marketplace. Since 4.2, install/update/remove requires the Composer setting. [docs: https://docs.mautic.org/en/7.2/marketplace/marketplace.html#using-the-mautic-marketplace]
 - Composer install is available since Mautic 4 and is the default install/update method since 5. [docs: https://docs.mautic.org/en/7.2/getting_started/switching_composer.html]
-- `marketplace_registry_url` replaced the older `marketplace_api_base`. [code: app/bundles/MarketplaceBundle/Service/Config.php:32-38 @7.x]
+- `marketplace_registry_url` replaced the older `marketplace_api_base`. [code: app/bundles/MarketplaceBundle/Service/Config.php:34-40 @7.x]
 - `mautic-resource` packages (campaign ZIPs) install without Composer. [code: app/bundles/MarketplaceBundle/Service/ResourceInstaller.php:57-121 @7.x]
 
 ## 5.x / 6.x differences
@@ -65,7 +65,7 @@
   - `makeRequest()`/`prepareRequest()` take `array $parameters`.
   - About 18 methods gain `array` return types.
   - `IntegrationEntityModel::logDataSync()` is removed.
-  - `AbstractSsoFormIntegration` and `AbstractSsoServiceIntegration` are both removed (no core or bundled integration extended them). The SSO hook is unchanged (`sso_service`/`sso_form` features, `/s/sso_login/{integration}`, `PreAuthenticationEvent`/`FormAuthenticationEvent`); `AuthenticationEvent` types integrations as `UnifiedIntegrationInterface`. A plugin still on `AbstractIntegration` must reproduce the overrides UPGRADE-8.0.md lists. [PR #18118] [code: UPGRADE-8.0.md:501 @8.x]
+  - `AbstractSsoFormIntegration` and `AbstractSsoServiceIntegration` are both removed (no core or bundled integration extended them). The SSO hook is unchanged (`sso_service`/`sso_form` features, `/s/sso_login/{integration}`, `PreAuthenticationEvent`/`FormAuthenticationEvent`); `AuthenticationEvent` types integrations as `UnifiedIntegrationInterface`. A plugin still on `AbstractIntegration` must reproduce the overrides UPGRADE-8.0.md lists. [PR #18118] [code: UPGRADE-8.0.md:507 @8.x]
   [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
 - IntegrationsBundle API:
   - `DefaultConfigFormTrait` is removed.
@@ -81,13 +81,13 @@
   - `ConnectwiseIntegration`, `HubspotIntegration`, `SalesforceIntegration` and `VtigerIntegration` are `final`, and `CrmAbstractIntegration` gains array return types.
   - `HubspotApi::createLead()` validates email itself.
   - The dead route `mautic_integration_companies` is removed. [PR #17231]
-  - Mailchimp, Constant Contact and iContact (`MauticEmailMarketingBundle`) move to the IntegrationsBundle: each extends `BasicIntegration` and implements the new `PushContactInterface` (`getPushContactConfigFormName()`, `pushContact(Lead, array)`); `EmailAbstractIntegration` and the `Api\*Api` classes are replaced by `Client\{Mailchimp,ConstantContact,Icontact}Client`. [PR #18139] [code: app/bundles/IntegrationsBundle/Integration/Interfaces/PushContactInterface.php:15-29 @8.x] [code: plugins/MauticEmailMarketingBundle/Integration/MailchimpIntegration.php:19 @8.x] [code: UPGRADE-8.0.md:503-511 @8.x]
-  - The "Push contact to integration" form, campaign and point actions also list IntegrationsBundle integrations that implement `PushContactInterface` and offer the `push_lead` feature; unpublished integrations are skipped. [PR #18139] [code: UPGRADE-8.0.md:609 @8.x]
+  - Mailchimp, Constant Contact and iContact (`MauticEmailMarketingBundle`) move to the IntegrationsBundle: each extends `BasicIntegration` and implements the new `PushContactInterface` (`getPushContactConfigFormName()`, `pushContact(Lead, array)`); `EmailAbstractIntegration` and the `Api\*Api` classes are replaced by `Client\{Mailchimp,ConstantContact,Icontact}Client`. [PR #18139] [code: app/bundles/IntegrationsBundle/Integration/Interfaces/PushContactInterface.php:15-29 @8.x] [code: plugins/MauticEmailMarketingBundle/Integration/MailchimpIntegration.php:19 @8.x] [code: UPGRADE-8.0.md:509-517 @8.x]
+  - The "Push contact to integration" form, campaign and point actions also list IntegrationsBundle integrations that implement `PushContactInterface` and offer the `push_lead` feature; unpublished integrations are skipped. [PR #18139] [code: UPGRADE-8.0.md:791 @8.x]
   - Outlook extends `BasicIntegration` with its own `ConfigSupport` and `OutlookKeysType` (only the alias `mautic.integration.outlook`), as on unreleased 7.x. [PR #18135] [code: plugins/MauticOutlookBundle/Integration/OutlookIntegration.php:10 @8.x]
-  - OneSignal (core NotificationBundle) extends `BasicIntegration`; its feature settings move under `featureSettings['integration']` by migration. [PR #18113] [code: app/bundles/NotificationBundle/Integration/OneSignalIntegration.php:10 @8.x] [code: UPGRADE-8.0.md:598-608 @8.x]
+  - OneSignal (core NotificationBundle) extends `BasicIntegration`; its feature settings move under `featureSettings['integration']` by migration. [PR #18113] [code: app/bundles/NotificationBundle/Integration/OneSignalIntegration.php:10 @8.x] [code: UPGRADE-8.0.md:780-790 @8.x]
   - `MauticSocialBundle` (Facebook, Twitter/X, Instagram, Foursquare, Social Monitoring) is removed. [PR #17473] [code: UPGRADE-8.0.md "Social media integrations" @8.x]
   - `FullContact_Base` becomes abstract.
   [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
 - Plugin routes stay in `Config/config.php` `routes`; only core moves to `#[Route]` attributes. [PR #17169] [PR #17222]
-- 7.2.2 and the unreleased 7.x work are merged into 8.x. [PR #18036] [PR #18236] UPGRADE-8.0.md contradicts itself about `IntegrationEvents`: one entry says the class is removed entirely, another that its constants "are kept for backwards compatibility". The code shows `IntegrationEvents.php` deleted; follow the code. [code: UPGRADE-8.0.md:102 @8.x] [code: UPGRADE-8.0.md:680 @8.x]
+- 7.2.2 and the unreleased 7.x work are merged into 8.x. [PR #18036] [PR #18236] UPGRADE-8.0.md contradicts itself about `IntegrationEvents`: one entry says the class is removed entirely, another that its constants "are kept for backwards compatibility". The code shows `IntegrationEvents.php` deleted; follow the code. [code: UPGRADE-8.0.md:102 @8.x] [code: UPGRADE-8.0.md:862 @8.x]
 - Porting rule for plugins that target both 7.x and 8.x: never reference `IntegrationEvents::` unguarded; check with `defined()`/`class_exists()`. [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]

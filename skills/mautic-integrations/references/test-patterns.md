@@ -3,7 +3,7 @@
 ## Base classes and helpers
 | Use | Class | Source |
 |---|---|---|
-| DB-backed functional (HTTP client, `$this->em`, `testSymfonyCommand()`) | `Mautic\CoreBundle\Test\MauticMysqlTestCase` | [code: plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php:21-80 @7.x] |
+| DB-backed functional (HTTP client, `$this->em`, `testSymfonyCommand()`) | `Mautic\CoreBundle\Test\MauticMysqlTestCase` | [code: plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php:21-80 @838c9c772ec] |
 | Kernel without DB reset (Marketplace commands/services) | `Mautic\CoreBundle\Test\AbstractMauticTestCase` | [code: app/bundles/MarketplaceBundle/Tests/Functional/Command/InstallCommandTest.php @7.x] |
 | Legacy integration unit tests (16 mocked collaborators: dispatcher, cache, em, session, request, router, translator, logger, encryptionHelper, leadModel, companyModel, pathsHelper, notificationModel, fieldModel, integrationEntityModel, doNotContact...) | `Mautic\PluginBundle\Tests\Integration\AbstractIntegrationTestCase` | [code: app/bundles/PluginBundle/Tests/Integration/AbstractIntegrationTestCase.php:31-56 @7.x] |
 | Iterate every legacy integration (form settings, OAuth headers) | `KernelTestCase` | [code: app/bundles/PluginBundle/Tests/ConfigFormTest.php:55-111 @7.x] |
@@ -67,7 +67,7 @@ final class MyIntegrationConfigTest extends MauticMysqlTestCase
     }
 }
 ```
-This pattern follows the Clearbit config test, which also shows that the reloaded form re-displays the decrypted key (`#integration_config_apiKeys_apikey`). [code: plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php:20-80 @7.x]
+This pattern follows the Clearbit config test, which also shows that the reloaded form re-displays the decrypted key (`#integration_config_apiKeys_apikey`). [code: plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php:20-80 @838c9c772ec]
 
 ## Skeleton: sync field direction (unit)
 Build an `ObjectMappingDAO` with `addFieldMapping('email', 'Email', ObjectMappingDAO::SYNC_BIDIRECTIONALLY, true)`, feed a `ReportObjectDAO` to the internal `ObjectChangeGenerator`, and assert the resulting `ObjectChangeDAO` fields. Copy the setup from `ObjectChangeGeneratorTest`. [code: app/bundles/IntegrationsBundle/Tests/Unit/Sync/SyncProcess/Direction/Internal/ObjectChangeGeneratorTest.php @7.x] [code: app/bundles/IntegrationsBundle/Sync/DAO/Mapping/MappingManualDAO.php:159-183 @7.x]
@@ -76,7 +76,7 @@ Build an `ObjectMappingDAO` with `addFieldMapping('email', 'Email', ObjectMappin
 - **Tracking**: the exact `sync_object_field_change_report` rows (column name, type, encoded value) after a Contact save, and no rows for anonymous Contacts or during a sync. [code: app/bundles/IntegrationsBundle/EventListener/LeadSubscriber.php:53-197 @7.x]
 - **Mapping**: a `sync_object_mapping` row is created on match, `is_deleted` is honoured, and `last_sync_date` advances. [code: app/bundles/IntegrationsBundle/Sync/Helper/MappingHelper.php:40-234 @7.x]
 - **Legacy**: `integration_entity` markers (`lead-error`, `lead-deleted`) and the `failed`/`reason` campaign log metadata from `plugin.leadpush`. [code: app/bundles/PluginBundle/EventListener/PushToIntegrationTrait.php:44-81 @7.x]
-- **Config**: encrypted `api_keys`, validity only enforced when published, and that unpublished saves still succeed. [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:48-262 @7.x]
+- **Config**: encrypted `api_keys`, validity only enforced when published, and that unpublished saves still succeed. [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:48-262 @838c9c772ec]
 - **Marketplace**: HTTP status codes (400/403/500), no Composer call when `composer_updates` is false, and resource rollback. [code: app/bundles/MarketplaceBundle/Controller/AjaxController.php:52-225 @7.x]
 - **8.x note**: CRM integration classes become `final`; mock through interfaces or use `dg/bypass-finals`. [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
 

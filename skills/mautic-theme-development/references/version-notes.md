@@ -2,7 +2,7 @@
 
 ## History before 5.x (context only)
 - GrapesJS arrived in Mautic 3 (opt-in from 3.3-RC1) and became the default in Mautic 4; the `builder` key changed from a string to an array between 3.3 and 4 [docs: https://docs.mautic.org/en/7.2/builders/email_landing_page.html#enabling-the-builder] [docs: https://docs.mautic.org/en/7.2/builders/email_landing_page.html#templates].
-- `PageBundle\Controller\PublicController` still carries comments that the `content`-based (v1) rendering was "BC support to be removed in 3.0" and `'public' => true` "Remove in 2.0" [code: app/bundles/PageBundle/Controller/PublicController.php:252-254,374 @7.x].
+- `PageBundle\Controller\PublicController` still carries comments that the `content`-based (v1) rendering was "BC support to be removed in 3.0" and `'public' => true` "Remove in 2.0" [code: app/bundles/PageBundle/Controller/PublicController.php:254-256,376 @7.x].
 
 ## 5.x
 - 5.0: `html/email.mjml.twig` deprecated; put MJML directly in `email.html.twig` [code: plugins/GrapesJsBuilderBundle/Controller/GrapesJsController.php:157-161,229-239 @7.x].
@@ -60,11 +60,11 @@
 - `EmojiHelper` removed; emoji stored as UTF-8 — `GrapesJsController::builderAction`'s `EmojiHelper::toEmoji` call goes away with it [PR #17026].
 - `TwigPass` and the `services` group in `Config/config.php` removed; helpers previously wired by `TwigPass` (such as `Mautic.getActiveBuilderName()` injection) move to service config [PR #17117] [PR #17470].
 - Twig functions/filters registered via `#[AsTwigFunction]` / `#[AsTwigFilter]` [PR #17015] [PR #17042].
-- `ThemeHelperInterface` and `BuilderEvent::getTokens()` get native `array` return types; `BuilderEvent::addTokensFromHelper()` / `getTokensFromHelper()` removed — build tokens with `BuilderTokenHelper` and pass them to `addTokens()` [code: UPGRADE-8.0.md:355 @8.x] [code: app/bundles/CoreBundle/Event/BuilderEvent.php:110,129 @8.x].
+- `ThemeHelperInterface` and `BuilderEvent::getTokens()` get native `array` return types; `BuilderEvent::addTokensFromHelper()` / `getTokensFromHelper()` removed — build tokens with `BuilderTokenHelper` and pass them to `addTokens()` [code: UPGRADE-8.0.md:361 @8.x] [code: app/bundles/CoreBundle/Event/BuilderEvent.php:110,129 @8.x].
 - Builder events dispatched by class name: subscribe to `EmailBuilderEvent::class` / `PageBuilderEvent::class` (`PAGE_ON_BUILD` → `PageBuilderEvent`, `PAGE_ON_DISPLAY` → final `PageDisplayEvent`) [PR #17097] [PR #17203].
 - From the 7.x merge, now on 8.x: `email-validation.html.twig` (core `@MauticCore/Theme/email-validation.html.twig` and `themes/blank/html/email-validation.html.twig`) [PR #16870]; `twbs/bootstrap` 5.3.8 with `1.bootstrap-compatibility.js` and `_bootstrap-3-compatibility.scss` [PR #17767]; favourite themes via `ThemeFavoritesHelper` [PR #18138]; the 7.2.2 `ThemeSandboxPolicy` allow-list, with typed constants [PR #17620] [code: app/composer.json:114 @8.x] [code: app/bundles/CoreBundle/Resources/views/Theme/email-validation.html.twig @8.x] [code: app/bundles/CoreBundle/Helper/ThemeFavoritesHelper.php @8.x] [code: app/bundles/CoreBundle/Twig/Sandbox/ThemeSandboxPolicy.php @8.x]. The 7.3 devdocs say Mautic 8 removes the Bootstrap 3 compatibility layer.
 - Root, the ten bundled plugins and all bundled themes require `mautic/core-lib ^8.0` (eight themes previously allowed `>=7.0`); a custom theme for 8 should require `^8.0` [code: themes/blank/composer.json @8.x] [PR #18199].
-- `GrapesJsBuilderBundle\Helper\FileManager::getFullUrl(string $fileName, string $separator = '/')` has native types; passing `null` throws `TypeError` [code: plugins/GrapesJsBuilderBundle/Helper/FileManager.php:74 @8.x] [code: UPGRADE-8.0.md:624 @8.x] [PR #18192].
-- Width utilities follow the spacer pixel scale, Glyphicons and the `$icon-font-*` SCSS variables are removed, and unused BS3 compatibility styles and `.pager` are removed; check theme or builder CSS that relied on them [PR #18277] [PR #18254] [PR #18266] [code: UPGRADE-8.0.md:288,570-594 @8.x].
+- `GrapesJsBuilderBundle\Helper\FileManager::getFullUrl(string $fileName, string $separator = '/')` has native types; passing `null` throws `TypeError` [code: plugins/GrapesJsBuilderBundle/Helper/FileManager.php:74 @8.x] [code: UPGRADE-8.0.md:806 @8.x] [PR #18192].
+- Width utilities follow the spacer pixel scale, Glyphicons and the `$icon-font-*` SCSS variables are removed, and unused BS3 compatibility styles and `.pager` are removed; check theme or builder CSS that relied on them [PR #18277] [PR #18254] [PR #18266] [code: UPGRADE-8.0.md:294,710-734 @8.x].
 
 Unreleased 7.x changes (merged after 7.2.1, not in any release yet): see [unreleased-7.x-prs.md](../../mautic-upgrades-and-versions/references/unreleased-7.x-prs.md).

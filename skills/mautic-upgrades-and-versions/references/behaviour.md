@@ -21,9 +21,9 @@ UB-A2. There are two supported update methods: the non-Composer CLI updater (`ma
 
 UB-A3. The Configuration setting "Update Mautic through Composer [BETA]" stores `composer_updates` (default `false`) [code: app/bundles/CoreBundle/Config/config.php:807 @7.x] [code: app/bundles/CoreBundle/Form/Type/ConfigType.php:160-171 @7.x].
 
-UB-A4. When `composer_updates` is `true`, `mautic:update:apply` prints "You have Composer updates enabled. This means that you can only update Mautic through the 'composer update' command…" and returns FAILURE. The check runs before the `--finish` branch, so `--finish` is refused too [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:84-88 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:136 @7.x].
+UB-A4. When `composer_updates` is `true`, `mautic:update:apply` prints "You have Composer updates enabled. This means that you can only update Mautic through the 'composer update' command…" and returns FAILURE. The check runs before the `--finish` branch, so `--finish` is refused too [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:84-88 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:143 @7.x].
 
-UB-A5. `composer_updates = true` is a prerequisite for installing and updating Plugins through the Marketplace; the Marketplace is not compatible with ZIP installs [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:235 @7.x] [docs: https://docs.mautic.org/en/7.2/getting_started/switching_composer.html].
+UB-A5. `composer_updates = true` is a prerequisite for installing and updating Plugins through the Marketplace; the Marketplace is not compatible with ZIP installs [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:242 @7.x] [docs: https://docs.mautic.org/en/7.2/getting_started/switching_composer.html].
 
 UB-A6. Admin users get an in-app "update available" notification. It is checked at most once per session per hour and shown at most once per session per version [code: app/bundles/CoreBundle/Model/NotificationModel.php:168-203 @7.x].
 
@@ -31,7 +31,7 @@ UB-A6. Admin users get an in-app "update available" notification. It is checked 
 
 UB-B1. `mautic:update:apply` runs in two invocations. Without `--finish` it runs the initial steps (orders 0–30); with `--finish` it runs the final steps (orders 40–60) [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:90-108 @7.x] [code: app/bundles/CoreBundle/Update/StepProvider.php:33-60 @7.x].
 
-UB-B2. Phase 1 ends with `exit($returnCode)`, a hard process exit, so the old kernel never runs against the new files. It prints "IMPORTANT: Run the same command again with --finish. For example 'php bin/console mautic:update:apply --finish'" [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:92-99 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:137 @7.x].
+UB-B2. Phase 1 ends with `exit($returnCode)`, a hard process exit, so the old kernel never runs against the new files. It prints "IMPORTANT: Run the same command again with --finish. For example 'php bin/console mautic:update:apply --finish'" [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:92-99 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:144 @7.x].
 
 UB-B3. Without `--force`, phase 1 asks for confirmation with default No; declining throws `mautic.core.update.aborted` [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:117-125 @7.x].
 
@@ -45,9 +45,9 @@ UB-B7. Step 30 `DeleteCacheStep` (initial) nukes the cache via `CacheHelper::nuk
 
 UB-B8. Step 40 `UpdateTranslationsStep` (final) re-downloads each installed non-en_US language pack when more than one language is installed. Errors are only logged; en_US is never re-downloaded [code: app/bundles/CoreBundle/Update/Step/UpdateTranslationsStep.php:36-80 @7.x].
 
-UB-B9. Step 50 `UpdateSchemaStep` (final) runs `doctrine:migrations:migrate --quiet --no-interaction` in a fresh console Application. A non-zero exit throws `UpdateFailedException` with "An error occurred while updating the database. Check log for more details." [code: app/bundles/CoreBundle/Update/Step/UpdateSchemaStep.php:41-54 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:667 @7.x].
+UB-B9. Step 50 `UpdateSchemaStep` (final) runs `doctrine:migrations:migrate --quiet --no-interaction` in a fresh console Application. A non-zero exit throws `UpdateFailedException` with "An error occurred while updating the database. Check log for more details." [code: app/bundles/CoreBundle/Update/Step/UpdateSchemaStep.php:41-54 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:691 @7.x].
 
-UB-B10. Step 60 `FinalizeUpdateStep` (final) deletes `upgrade.php` and `lastUpdateCheck.txt` and prints "Success! You are now running version %version% of Mautic." [code: app/bundles/CoreBundle/Update/Step/FinalizeUpdateStep.php:34-56 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:674 @7.x].
+UB-B10. Step 60 `FinalizeUpdateStep` (final) deletes `upgrade.php` and `lastUpdateCheck.txt` and prints "Success! You are now running version %version% of Mautic." [code: app/bundles/CoreBundle/Update/Step/FinalizeUpdateStep.php:34-56 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:698 @7.x].
 
 UB-B11. Any `UpdateFailedException` prints its message and the command returns FAILURE [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:100-108 @7.x].
 
@@ -85,7 +85,7 @@ UB-D3. Two names force ordering: `Version020230615115326` sorts first ("must run
 
 UB-D4. A `PreUpAssertionMigration` is skipped ("Schema includes this migration") only when **all** its assertions are true. One false assertion runs the whole `up()`, so `up()` must tolerate partially applied state [code: app/bundles/CoreBundle/Doctrine/PreUpAssertionMigration.php:26-45 @7.x].
 
-UB-D5. Fresh installs and functional tests never execute migrations: they build the schema from entity metadata and mark every migration executed (`doctrine:migrations:version --add --all`). An entity change without a migration breaks upgrades; a migration without the entity change breaks fresh installs [code: app/bundles/InstallBundle/Install/InstallService.php:528-547 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x].
+UB-D5. Fresh installs and functional tests never execute migrations: they build the schema from entity metadata and mark every migration executed (`doctrine:migrations:version --add --all`). An entity change without a migration breaks upgrades; a migration without the entity change breaks fresh installs [code: app/bundles/InstallBundle/Install/InstallService.php:531-550 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x].
 
 UB-D6. After `doctrine:migrations:migrate` finishes, missing generated columns and their indexes are added automatically, or a warning is printed if the DB cannot support them [code: app/bundles/CoreBundle/EventListener/MigrationCommandSubscriber.php:28-75 @7.x].
 
@@ -137,7 +137,7 @@ UB-F4. `minimum_mautic_version` defines the oldest version that can update direc
 
 UB-F5. The release workflow requires the pushed tag to equal `version` in `release_metadata.json`, so bump `version` and `announcement_url` before tagging [code: .github/workflows/release.yml:38-47 @7.x].
 
-UB-F6. A plugin bundle class may declare `const MINIMUM_MAUTIC_VERSION`; the kernel skips loading the plugin when the running version is lower [code: app/AppKernel.php:175-181 @7.x].
+UB-F6. A plugin bundle class may declare `const MINIMUM_MAUTIC_VERSION`; the kernel skips loading the plugin when the running version is lower [code: app/AppKernel.php:187-193 @7.x].
 
 UB-F7. On the 8.x snapshot the metadata says `"version": "7.2.2"` (carried in by the 7.2.2 merge) while `minimum_php_version` is 8.4.0; it is not bumped until an 8.0 release [code: app/release_metadata.json:2-4 @8.x] [PR #18036].
 

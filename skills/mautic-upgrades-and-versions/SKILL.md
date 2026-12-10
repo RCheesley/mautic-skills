@@ -38,13 +38,13 @@ The updater
 Migrations and recovery
 - Phase 2 runs `doctrine:migrations:migrate`; Doctrine executes every unrecorded migration regardless of its date, so migrations must be idempotent [code: app/bundles/CoreBundle/Update/Step/UpdateSchemaStep.php:41-54 @7.x] [code: app/migrations/ @7.x].
 - A `PreUpAssertionMigration` is skipped only if all its assertions are true [code: app/bundles/CoreBundle/Doctrine/PreUpAssertionMigration.php:26-45 @7.x].
-- Fresh installs and functional tests never run migrations; they build schema from entity metadata and mark migrations executed [code: app/bundles/InstallBundle/Install/InstallService.php:528-547 @7.x].
+- Fresh installs and functional tests never run migrations; they build schema from entity metadata and mark migrations executed [code: app/bundles/InstallBundle/Install/InstallService.php:531-550 @7.x].
 - There is no rollback: files are replaced and cache nuked before the schema step [code: app/bundles/CoreBundle/Update/StepProvider.php @7.x].
 - A failed migration step hides Doctrine's output (NullOutput); re-run `php bin/console doctrine:migrations:migrate` to see the error [code: app/bundles/CoreBundle/Update/Step/UpdateSchemaStep.php:41-54 @7.x].
 - Some 7.2 migrations write data or files: `Version20260709103000` writes to `config/local.php` and throws if it is not writable [code: app/migrations/Version20260709103000.php @7.x].
 - `--dry-run` does not protect a migration that writes with `executeStatement()`; such a migration must check `--dry-run` itself, as the unreleased 7.x data migrations `Version20260715144000` and `Version20261015121426` do [code: app/migrations/Version20260715144000.php:31-38 @7.x] [PR #18164].
 - Deleted-file and language-pack failures are only logged; the update continues [code: app/bundles/CoreBundle/Update/Step/RemoveDeletedFilesStep.php:34-77 @7.x] [code: app/bundles/CoreBundle/Update/Step/UpdateTranslationsStep.php:36-80 @7.x].
-- A Plugin bundle with `MINIMUM_MAUTIC_VERSION` above the running version is not loaded [code: app/AppKernel.php:175-181 @7.x].
+- A Plugin bundle with `MINIMUM_MAUTIC_VERSION` above the running version is not loaded [code: app/AppKernel.php:187-193 @7.x].
 
 7.x → 8.x
 - 8.x dispatches events by class (`dispatch($event)`); subscribe to `LeadPostSaveEvent::class`, not `LeadEvents::LEAD_POST_SAVE`. Most core listeners are `#[AsEventListener]` methods; a plugin subclass of a core subscriber must be autoconfigured and must re-declare the attribute on an overridden method [code: UPGRADE-8.0.md "Changed code" @8.x] [PR #17157] [PR #17625] [PR #17988].
@@ -79,7 +79,7 @@ Sources: [code: app/bundles/CoreBundle/ @7.x] [code: app/release_metadata.json @
 - Add a pre-update check by extending `AbstractPreUpdateCheck` and tagging `mautic.update_check` [code: app/bundles/CoreBundle/Helper/PreUpdateCheckHelper.php:20-27 @7.x].
 - Bump `version` and `announcement_url` in `app/release_metadata.json` before tagging; the release workflow rejects a tag that differs [code: .github/workflows/release.yml:38-47 @7.x].
 - Raise `minimum_php_version` / `minimum_mysql_version` / `minimum_mariadb_version` only in a major, and write the change into that major's `UPGRADE-X.0.md` under "Platform requirements" [code: UPGRADE-7.0.md:3-6 @7.x] [kb: https://kb.mautic.org/article/understanding-migrations-and-schema-update-with-doctrine-in-mautic.html].
-- Every schema change needs both the entity mapping (fresh installs) and an idempotent migration (upgrades) [code: app/bundles/InstallBundle/Install/InstallService.php:528-547 @7.x]. Migration rules are in mautic-contributing.
+- Every schema change needs both the entity mapping (fresh installs) and an idempotent migration (upgrades) [code: app/bundles/InstallBundle/Install/InstallService.php:531-550 @7.x]. Migration rules are in mautic-contributing.
 - BC breaks go to the next-major branch (`8.x`) with an `UPGRADE-8.0.md` entry and the `bc-break` label [code: .github/PULL_REQUEST_TEMPLATE.md @7.x] [code: .github/release.yml @7.x].
 - In new 7.x code, avoid everything 8.x removes: string event keys, `ON_CAMPAIGN_TRIGGER_ACTION`, `CacheStorageHelper`, `FormController`, `definePermissions()`, `config.php` `services`, string service ids, `Request::get()` (full list in references/upgrade-to-8.md §15) [code: UPGRADE-8.0.md @8.x].
 - For code that must run on 7.x and 8.x: subscribe with both the class key and the guarded constant key; use `batchEventName` + `PendingEvent`; add native types to every override now (references/upgrade-to-8.md §12) [code: UPGRADE-8.0.md @8.x] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html].
@@ -88,7 +88,7 @@ Sources: [code: app/bundles/CoreBundle/ @7.x] [code: app/release_metadata.json @
 
 - Updater: unit tests in `app/bundles/CoreBundle/Tests/Unit/Update/` (base `Update/Step/AbstractStepTestCase.php`), `Tests/Unit/Helper/UpdateHelperTest.php`, `Tests/Unit/Helper/Update/Github/ReleaseParserTest.php`, `Tests/Unit/Helper/Update/PreUpdateChecks/*` [code: app/bundles/CoreBundle/Tests/Unit/ @7.x].
 - Copy from: `StepProviderTest.php` (ordering), `PreUpdateChecksStepTest.php` (skip with `--update-package`), `ReleaseParserTest.php:58-122` (release selection), `UpdateHelperTest.php:826,851` (platform failures), `Release/MetadataTest.php` [code: app/bundles/CoreBundle/Tests/Unit/ @7.x].
-- Migrations: functional tests do not execute migrations, so unit-test a migration against a built `Schema` as in `Tests/Unit/Doctrine/CampaignLeadEventLogIndexMigrationTest.php` [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x].
+- Migrations: functional tests do not execute migrations, so unit-test a migration against a built `Schema` as in `Tests/Unit/Doctrine/CampaignLeadEventLogIndexMigrationTest.php` [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x].
 - A good updater regression test asserts the observable outcome: which release is chosen for a given stability and running version, which messages print, and that no file step runs after a failed check.
 - Manual end-to-end: clone production to staging (crons off, change `site_url`, capture mail), run the update there, then check System Info > Error Log [kb: https://kb.mautic.org/article/how-to-set-up-a-staging-server-to-test-new-mautic-releases.html].
 - Testing a plugin on 7.x and 8.x: references/upgrade-to-8.md §14. Test base classes are in mautic-testing.

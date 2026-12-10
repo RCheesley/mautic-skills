@@ -30,7 +30,7 @@
 [code: app/bundles/AssetBundle/Tests/Controller/PublicControllerFunctionalTest.php:19-232 @7.x] [code: app/bundles/CategoryBundle/Tests/Controller/CategoryControllerFunctionalTest.php:59-270 @7.x]
 
 ## Conventions observed
-- Log out before testing public downloads. Tracking ignores logged-in Users, so a download made while logged in writes no `asset_downloads` row. [code: app/bundles/AssetBundle/Tests/Controller/PublicControllerFunctionalTest.php:79 @7.x] [code: app/bundles/AssetBundle/Model/AssetModel.php:104-116 @7.x]
+- Log out before testing public downloads. Tracking ignores logged-in Users, so a download made while logged in writes no `asset_downloads` row. [code: app/bundles/AssetBundle/Tests/Controller/PublicControllerFunctionalTest.php:79 @7.x] [code: app/bundles/AssetBundle/Model/AssetModel.php:115-127 @7.x]
 - To read a streamed or binary body, call `$response->sendContent()` inside `ob_start()` / `ob_get_contents()`. [code: app/bundles/AssetBundle/Tests/Controller/PublicControllerFunctionalTest.php:83-87 @7.x]
 - For remote redirects, call `$this->client->followRedirects(false)` and then `assertResponseRedirects($remotePath)`. [code: app/bundles/AssetBundle/Tests/Controller/PublicControllerFunctionalTest.php:175-179 @7.x]
 - AJAX category actions post with `HTTP_X-Requested-With: XMLHttpRequest` and `HTTP_X-CSRF-Token` from `getCsrfToken('mautic_ajax_post')`, then assert on the JSON `flashes`. [code: app/bundles/CategoryBundle/Tests/Controller/CategoryControllerFunctionalTest.php:198-209 @7.x]
@@ -76,7 +76,7 @@ This skeleton follows `AssetProjectSearchFunctionalTest`. [code: app/bundles/Ass
   - the `asset_downloads` row's `code`, `lead_id`, `source` and utm fields;
   - `download_count` and `unique_download_count` after repeated requests with the same tracking cookie.
 
-  [code: app/bundles/AssetBundle/Model/AssetModel.php:234-257 @7.x]
+  [code: app/bundles/AssetBundle/Model/AssetModel.php:234-257 @838c9c772ec]
 - Uploads: post to the Dropzone endpoint and assert the JSON `error`, then post the Asset form and check the validator messages. [code: app/bundles/AssetBundle/EventListener/UploadSubscriber.php:60-92 @7.x]
 - Categories: test both an in-use delete (flash, row still present) and a delete of an unused Category. For bundle-specific permission checks, use a non-admin User. [code: app/bundles/CategoryBundle/Tests/Controller/CategoryControllerFunctionalTest.php:178-270 @7.x]
 - Projects: test as a non-admin with and without `project:project:associate`, and with entity-level `viewown` only. An admin hides permission bugs; for example, `ProjectApiV2ControllerTest` runs as admin. [code: app/bundles/ProjectBundle/Service/ProjectEntityLoaderService.php:153-176 @7.x]

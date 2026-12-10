@@ -42,8 +42,8 @@ The inputs do not map these migrations to release numbers; dates come from the m
 - Webhook user docs, getting started, example scripts and event pages are unchanged in 8.0. [devdocs: https://devdocs.mautic.org/en/8.0/webhooks/getting_started.html]
 - Devdocs list `WebhookEvent` as `final`; 8.x code has it `abstract` — trust the code. `WebhookBuilderEvent` and `WebhookNotificationEvent` are listed as `final`. [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
 - 7.2.2 and the unreleased 7.x work are merged into 8.x; no webhook PR targeted 8.x between the two 8.x snapshots. [PR #18036] [PR #18236]
-- On 8.x the core webhook listeners carry `#[AsEventListener]` instead of `getSubscribedEvents()`; a Plugin subscriber with `getSubscribedEvents()` (below) still works. [PR #17988] [code: UPGRADE-8.0.md:635-638 @8.x]
-- Discrepancy: UPGRADE-8.0.md removes `WEBHOOK_PRE_SAVE`, `WEBHOOK_POST_SAVE`, `WEBHOOK_PRE_DELETE`, `WEBHOOK_POST_DELETE` and `WEBHOOK_KILL` in one entry but says in another that they "keep their string names"; the 8.x class has none of them, so follow the code. [code: UPGRADE-8.0.md:112 @8.x] [code: UPGRADE-8.0.md:805 @8.x] [code: app/bundles/WebhookBundle/WebhookEvents.php:17-53 @8.x]
+- On 8.x the core webhook listeners carry `#[AsEventListener]` instead of `getSubscribedEvents()`; a Plugin subscriber with `getSubscribedEvents()` (below) still works. [PR #17988] [code: UPGRADE-8.0.md:817-820 @8.x]
+- Discrepancy: UPGRADE-8.0.md removes `WEBHOOK_PRE_SAVE`, `WEBHOOK_POST_SAVE`, `WEBHOOK_PRE_DELETE`, `WEBHOOK_POST_DELETE` and `WEBHOOK_KILL` in one entry but says in another that they "keep their string names"; the 8.x class has none of them, so follow the code. [code: UPGRADE-8.0.md:112 @c79cf37a57b] [code: UPGRADE-8.0.md:805 @c79cf37a57b] [code: app/bundles/WebhookBundle/WebhookEvents.php:17-53 @8.x]
 
 Plugin porting snippet for 8.x:
 

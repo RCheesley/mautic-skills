@@ -25,7 +25,7 @@ All paths are relative to the Mautic root. The citation tag `@7.x` applies throu
 | `LeadTriggerLog` | `.../Entity/LeadTriggerLog.php` | `point_lead_event_log` | PK (event_id, lead_id) [code: app/bundles/PointBundle/Entity/LeadTriggerLog.php:30-42 @7.x] |
 | `Group` | `.../Entity/Group.php` | `point_groups` | name, description; API prefix `pointGroup` [code: app/bundles/PointBundle/Entity/Group.php:18-63 @7.x] |
 | `GroupContactScore` | `.../Entity/GroupContactScore.php` | `point_group_contact_score` | PK (contact_id, group_id); `score` int; inverse `Lead::$groupScores` [code: app/bundles/PointBundle/Entity/GroupContactScore.php:22-45 @7.x] |
-| `PointInsight` | `.../Entity/PointInsight.php` | `point_insights` | `insight_type`, `insight_action`, `custom_field`, `point_groups` JSON; migration `Version20260616075543` [code: app/bundles/PointBundle/Entity/PointInsight.php:16-79 @7.x] [code: app/migrations/Version20260616075543.php:22 @7.x] |
+| `PointInsight` | `.../Entity/PointInsight.php` | `point_insights` | `insight_type`, `insight_action`, `custom_field`, `point_groups` JSON; migration `Version20260616075543` [code: app/bundles/PointBundle/Entity/PointInsight.php:16-79 @7.x] [code: app/migrations/Version20260616075543.php:22 @838c9c772ec] |
 | `PointsChangeLog` | `app/bundles/LeadBundle/Entity/PointsChangeLog.php` | `lead_points_change_log` | `type`, `event_name`, `action_name`, `delta`, `group_id`, `ip_id`, `date_added` (indexed) [code: app/bundles/LeadBundle/Entity/PointsChangeLog.php:38-62 @7.x] |
 | `Stage` | `app/bundles/StageBundle/Entity/Stage.php` | `stages` | `weight` int, unique validation; publish dates; category; UUID; projects xref `stage_projects_xref` [code: app/bundles/StageBundle/Entity/Stage.php:60-117 @7.x] |
 | `LeadStageLog` | `app/bundles/StageBundle/Entity/LeadStageLog.php` | `stage_lead_action_log` | PK (stage_id, lead_id); never written by core [code: app/bundles/StageBundle/Entity/LeadStageLog.php:30-42 @7.x] |
@@ -49,7 +49,7 @@ Repositories of note:
 - `PointRepository::getPublishedByType`, `getCompletedLeadActions` [code: app/bundles/PointBundle/Entity/PointRepository.php:45-89 @7.x].
 - `TriggerEventRepository::getPublishedByPointTotal`, `getPublishedByGroupScore`, `getLeadTriggeredEvents`, `getLeadsForEvent` [code: app/bundles/PointBundle/Entity/TriggerEventRepository.php:11-119 @7.x].
 - `GroupContactScoreRepository::compareScore` [code: app/bundles/PointBundle/Entity/GroupContactScoreRepository.php:11-29 @7.x].
-- `StageRepository::getStageWeights`, `getStages`, `getStageByName`, `findByIdOrName` [code: app/bundles/StageBundle/Entity/StageRepository.php:40-189 @7.x].
+- `StageRepository::getStageWeights`, `getStages`, `getStageByName`, `findByIdOrName` [code: app/bundles/StageBundle/Entity/StageRepository.php:40-189 @838c9c772ec].
 
 There are no console commands and no `parameters` in either bundle's config [code: app/bundles/PointBundle/Config/config.php:6-137 @7.x].
 
@@ -122,7 +122,7 @@ Events consumed from other bundles:
 
 Campaign and form handlers that live in LeadBundle:
 - `lead.changepoints` action and the `lead.points` and `lead.stages` conditions [code: app/bundles/LeadBundle/EventListener/CampaignSubscriber.php:107-112,216-315,522-523,693-708 @7.x].
-- Form submit action `lead.pointschange` [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:52-53,69-77,163-205 @7.x].
+- Form submit action `lead.pointschange` [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:54-55,71-79,165-207 @7.x].
 
 ## 6. Routes
 
@@ -175,16 +175,16 @@ Trigger events are edited in the session under `mautic.point.<id>.triggerevents.
 - Levels `stages` and `categories`.
 - Merge needs both edit and delete.
 - The API add and remove-contact endpoints need edit on the Contact plus `stage:stages:view`.
-[code: app/bundles/StageBundle/Security/Permissions/StagePermissions.php:10-25 @7.x] [code: app/bundles/StageBundle/Controller/StageController.php:430-433 @7.x] [code: app/bundles/StageBundle/Controller/Api/StageApiController.php:59-95 @7.x]
+[code: app/bundles/StageBundle/Security/Permissions/StagePermissions.php:10-25 @7.x] [code: app/bundles/StageBundle/Controller/StageController.php:437-440 @7.x] [code: app/bundles/StageBundle/Controller/Api/StageApiController.php:59-95 @7.x]
 
 ## 8. Forms, views, translations
 
 Form types:
-- `PointType`: `repeatable` defaults to No [code: app/bundles/PointBundle/Form/Type/PointType.php:111-150 @7.x].
-- `TriggerType`: points, color and trigger_existing_leads [code: app/bundles/PointBundle/Form/Type/TriggerType.php:66-127 @7.x].
+- `PointType`: `repeatable` defaults to No [code: app/bundles/PointBundle/Form/Type/PointType.php:115-154 @7.x].
+- `TriggerType`: points, color and trigger_existing_leads [code: app/bundles/PointBundle/Form/Type/TriggerType.php:66-127 @838c9c772ec].
 - `GroupListType`: `return_entity` defaults to true [code: app/bundles/PointBundle/Form/Type/GroupListType.php:23-49 @7.x].
 - `PointInsightType`.
-- `StageType` [code: app/bundles/StageBundle/Form/Type/StageType.php:47-56 @7.x].
+- `StageType` [code: app/bundles/StageBundle/Form/Type/StageType.php:47-56 @838c9c772ec].
 - `StageListType`: published stages only [code: app/bundles/StageBundle/Form/Type/StageListType.php:44-54 @7.x].
 - `StageActionListType`.
 - LeadBundle `PointActionType` (campaign) and `CampaignEventPointType` (condition).

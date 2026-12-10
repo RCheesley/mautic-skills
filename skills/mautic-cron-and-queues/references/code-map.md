@@ -105,7 +105,7 @@ Tables: `messenger_messages` for `doctrine://` (created by Symfony, not by a Mau
 
 Events: no Mautic event constants; `EmailEvents::EMAIL_ON_OPEN` and `PageEvents::PAGE_ON_HIT` are dispatched inside the
 handlers; no listener for Symfony `WorkerMessageFailedEvent` exists [code: app/bundles/EmailBundle/Model/EmailModel.php:505-508 @7.x]
-[code: app/bundles/PageBundle/Model/PageModel.php:708-711 @7.x].
+[code: app/bundles/PageBundle/Model/PageModel.php:706-709 @7.x].
 
 Permissions: none of its own; the config tab uses ConfigBundle permissions; the test AJAX needs only
 `IS_AUTHENTICATED_REMEMBERED` [code: app/bundles/CoreBundle/Controller/AjaxController.php:77 @7.x].

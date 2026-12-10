@@ -14,7 +14,7 @@ execution mechanics are in mautic-campaigns.
 Maintenance status (7.x: 7.2.2 and the 7.x branch). Maintained and tested: ChannelBundle, SmsBundle with Twilio, MauticFocusBundle
 [code: app/bundles/ChannelBundle/Tests/EventListener/CampaignSubscriberTest.php:157 @7.x]
 [code: app/bundles/SmsBundle/Tests/Functional/SmsModelFunctionalTest.php:75 @7.x]
-[code: plugins/MauticFocusBundle/Tests/Controller/FocusPublicControllerFunctionalTest.php:18-60 @7.x]. Working but
+[code: plugins/MauticFocusBundle/Tests/Controller/FocusPublicControllerFunctionalTest.php:18-60 @838c9c772ec]. Working but
 partly dead: NotificationBundle (campaign sending works; segment push, `/notification/receive`, read/click stats and the
 `notification_*` parameters are dead) [code: app/bundles/NotificationBundle/Config/config.php:34-37,112-125 @7.x].
 Legacy, treat as unmaintained: MauticSocialBundle (Twitter API v1.1, Instagram v1, Foursquare 2014 API, LinkedIn has
@@ -62,9 +62,9 @@ Push notifications (OneSignal)
 - A non-200 OneSignal response fails the log (the campaign retries it); a 200 writes a stat and increments `sent_count` [code: app/bundles/NotificationBundle/EventListener/CampaignSubscriber.php:260-282 @7.x].
 
 Focus items
-- `/focus/{id}.js` returns JS for a published item (404 otherwise), personalised for the tracked Contact on every request [code: plugins/MauticFocusBundle/Controller/PublicController.php:27-44 @7.x].
-- Frequency is client-side via cookie `mautic_focus_{id}` (last engagement time; `-1` after conversion). `once` never shows again; `stop_after_close` uses `mautic_focus_{id}_closed` [code: plugins/MauticFocusBundle/Resources/views/Builder/generate.js.twig:324-419,492-497 @7.x].
-- Views, clicks and submissions are recorded only when a tracked Contact exists. A view comes from the view pixel, a click from a `focus`-sourced redirect hit, and a submission from a form post carrying `mauticform[focusId]` [code: plugins/MauticFocusBundle/Model/FocusModel.php:277-316 @7.x] [code: plugins/MauticFocusBundle/EventListener/StatSubscriber.php:30-65 @7.x].
+- `/focus/{id}.js` returns JS for a published item (404 otherwise), personalised for the tracked Contact on every request [code: plugins/MauticFocusBundle/Controller/PublicController.php:27-44 @838c9c772ec].
+- Frequency is client-side via cookie `mautic_focus_{id}` (last engagement time; `-1` after conversion). `once` never shows again; `stop_after_close` uses `mautic_focus_{id}_closed` [code: plugins/MauticFocusBundle/Resources/views/Builder/generate.js.twig:324-419,492-497 @838c9c772ec].
+- Views, clicks and submissions are recorded only when a tracked Contact exists. A view comes from the view pixel, a click from a `focus`-sourced redirect hit, and a submission from a form post carrying `mauticform[focusId]` [code: plugins/MauticFocusBundle/Model/FocusModel.php:350-389 @7.x] [code: plugins/MauticFocusBundle/EventListener/StatSubscriber.php:30-65 @7.x].
 - The campaign action "Show focus item" works only after a "Visits a page" decision. It is delivered on the Contact's next `mtc.js` event call through a 1-day tracking cache [code: plugins/MauticFocusBundle/EventListener/CampaignSubscriber.php:33-69 @7.x] [docs: https://docs.mautic.org/en/7.2/channels/focus_items.html#deploying-through-a-campaign].
 
 Social
@@ -108,7 +108,7 @@ Full detail: references/test-patterns.md.
 ## Version notes
 - 7.2 deprecated the `mautic.channel.helper.channel_list` alias [code: app/bundles/ChannelBundle/Config/services.php:33-34 @7.x].
 - 8.x: channel, SMS, notification and focus events are dispatched by class; 10 `SmsEvents` constants are removed; `SmsEvent` becomes abstract with `SmsPre/PostSave/DeleteEvent` [PR #17216] [PR #17622] [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/sms.html#sms-event-constants].
-- 8.x: `/sms/receive` and `mautic_receive_notification` are removed, so point Twilio at `/sms/twilio/callback`; `NotificationHelper::unsubscribe()` is removed [code: UPGRADE-8.0.md:323,368,422 @8.x] [PR #17231].
+- 8.x: `/sms/receive` and `mautic_receive_notification` are removed, so point Twilio at `/sms/twilio/callback`; `NotificationHelper::unsubscribe()` is removed [code: UPGRADE-8.0.md:329,374,428 @8.x] [PR #17231].
 - 8.x: Focus campaign actions move to `ON_CAMPAIGN_BATCH_ACTION`; legacy `eventName`/`callback` campaign actions no longer run [PR #17097] [PR #17223].
 - 8.x removes MauticSocialBundle: Social Monitoring, Tweets, the `tweet` channel and the `twitter.tweet` action are gone; social tables are kept and saved campaigns are not rewritten [PR #17473] [code: UPGRADE-8.0.md "Social media integrations" @8.x].
 - 8.x: OneSignal becomes an IntegrationsBundle `BasicIntegration`; its subscribers take `OneSignalIntegrationHelper` [PR #18113].
@@ -129,9 +129,9 @@ Full detail: references/version-notes.md.
 - Failed SMS leave no stat row, so the timeline shows no failure and a broadcast re-run retries them [code: app/bundles/SmsBundle/Model/SmsModel.php:350-353 @7.x].
 - Twilio region `US` default mis-parses national-format non-US numbers. Store numbers as `+E.164` [code: app/bundles/SmsBundle/Integration/Twilio/TwilioTransport.php:98 @7.x] [docs: https://docs.mautic.org/en/7.2/channels/sms.html#important-notes].
 - `SmsBundle/Entity/StatRepository.php` queries the wrong table name `sms_messages_stats` in `getSentStats()`, and `updateLead()` updates `sms_id`, so Contact merges do not move SMS stats [code: app/bundles/SmsBundle/Entity/StatRepository.php:43,169-176 @7.x].
-- The Focus "Display a notice" type is stored as `notice`, but the stats code and JS compare with `notification`. Notice items therefore get a submissions dataset and stop-after-conversion logic [code: plugins/MauticFocusBundle/Resources/views/Focus/form.html.twig:153 @7.x] [code: plugins/MauticFocusBundle/Model/FocusModel.php:373 @7.x].
-- Focus frequency `once` is permanent (cookie expires in 9999), not "once per session" as the docs say [code: plugins/MauticFocusBundle/Resources/views/Builder/generate.js.twig:497,709 @7.x] [docs: https://docs.mautic.org/en/7.2/channels/focus_items.html#engagement-options].
-- On the 7.x snapshot a form inside a focus item shows no success message or validation error after submitting (empty box); the fix is on the 7.2 branch after 7.2.2, milestone 7.2.3 [PR #18115] [code: plugins/MauticFocusBundle/Resources/views/Builder/form.html.twig:106-117 @7.x].
+- The Focus "Display a notice" type is stored as `notice`, but the stats code and JS compare with `notification`. Notice items therefore get a submissions dataset and stop-after-conversion logic [code: plugins/MauticFocusBundle/Resources/views/Focus/form.html.twig:153 @7.x] [code: plugins/MauticFocusBundle/Model/FocusModel.php:446 @7.x].
+- Focus frequency `once` is permanent (cookie expires in 9999), not "once per session" as the docs say [code: plugins/MauticFocusBundle/Resources/views/Builder/generate.js.twig:497,709 @838c9c772ec] [docs: https://docs.mautic.org/en/7.2/channels/focus_items.html#engagement-options].
+- On the 7.x snapshot a form inside a focus item shows no success message or validation error after submitting (empty box); the fix is on the 7.2 branch after 7.2.2, milestone 7.2.3 [PR #18115] [code: plugins/MauticFocusBundle/Resources/views/Builder/form.html.twig:106-117 @838c9c772ec].
 - The `sms_enabled`, `sms_username`, `sms_password` and all `notification_*` parameters are unused. Configure Twilio and OneSignal in their plugin integrations [code: app/bundles/SmsBundle/Config/config.php:70-79 @7.x].
 - `MessageModel::getChannels()` caches in a static property, so long-running workers miss integrations published later [code: app/bundles/ChannelBundle/Model/MessageModel.php:30,108 @7.x].
 - `/notification/appcallback` is unauthenticated and creates Contacts by email [code: app/bundles/NotificationBundle/Controller/AppCallbackController.php:33-55 @7.x].

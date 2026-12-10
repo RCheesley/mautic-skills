@@ -6,11 +6,11 @@ Paths are relative to the repo root. None of the three bundles defines console c
 
 ### Asset — `assets` (`app/bundles/AssetBundle/Entity/Asset.php`)
 - Base classes: extends `FormEntity` and uses `UuidTrait` and `ProjectTrait`. [code: app/bundles/AssetBundle/Entity/Asset.php:52-56 @7.x]
-- Index: `asset_alias_search(alias)`. [code: app/bundles/AssetBundle/Entity/Asset.php:229-231 @7.x]
-- Columns: `id`, `title`, `description`, `alias`, `storage_location`, `path`, `remote_path` (TEXT), `original_file_name`, `lang`, `publish_up`, `publish_down`, `download_count`, `unique_download_count`, `revision`, `category_id` (FK SET NULL), `extension`, `mime`, `size`, `disallow`, `uuid`, plus the FormEntity columns. [code: app/bundles/AssetBundle/Entity/Asset.php:233-294 @7.x]
-- Project xref: `asset_projects_xref(asset_id, project_id)`. [code: app/bundles/AssetBundle/Entity/Asset.php:294 @7.x]
-- Transient fields: `file`, `uploadDir`, `maxSize`, `temp`, `tempId`, `tempName`, `downloadUrl`. [code: app/bundles/AssetBundle/Entity/Asset.php:106-140,212 @7.x]
-- API: API Platform operations are gated on `asset:assets:*`. Serializer groups are `assetDetails` and `assetList`. [code: app/bundles/AssetBundle/Entity/Asset.php:33-51,305-336 @7.x]
+- Index: `asset_alias_search(alias)`. [code: app/bundles/AssetBundle/Entity/Asset.php:229-231 @838c9c772ec]
+- Columns: `id`, `title`, `description`, `alias`, `storage_location`, `path`, `remote_path` (TEXT), `original_file_name`, `lang`, `publish_up`, `publish_down`, `download_count`, `unique_download_count`, `revision`, `category_id` (FK SET NULL), `extension`, `mime`, `size`, `disallow`, `uuid`, plus the FormEntity columns. [code: app/bundles/AssetBundle/Entity/Asset.php:233-294 @838c9c772ec]
+- Project xref: `asset_projects_xref(asset_id, project_id)`. [code: app/bundles/AssetBundle/Entity/Asset.php:307 @7.x]
+- Transient fields: `file`, `uploadDir`, `maxSize`, `temp`, `tempId`, `tempName`, `downloadUrl`. [code: app/bundles/AssetBundle/Entity/Asset.php:108-142,214 @7.x]
+- API: API Platform operations are gated on `asset:assets:*`. Serializer groups are `assetDetails` and `assetList`. [code: app/bundles/AssetBundle/Entity/Asset.php:33-51,305-336 @838c9c772ec]
 
 ### Download — `asset_downloads` (`app/bundles/AssetBundle/Entity/Download.php`)
 - Id: bigint. [code: app/bundles/AssetBundle/Entity/Download.php:115 @7.x]
@@ -80,14 +80,14 @@ Category types are registered under `config['categories']`; the `global` type co
   - `getLatestAssetForCategory` (`:228-238`);
   - `findOneByUuid` (`:246-259`).
 
-  [code: app/bundles/AssetBundle/Entity/AssetRepository.php:85-259 @7.x]
+  [code: app/bundles/AssetBundle/Entity/AssetRepository.php:85-259 @838c9c772ec]
 - `AssetBundle/Entity/DownloadRepository.php`:
   - `isUniqueDownload` (`:22-43`);
   - `getLeadDownloads` (`:52-70`);
   - A/B helpers (`:142-222`);
   - `updateLeadByTrackingId` and `updateLead` (`:224-250`).
 
-  [code: app/bundles/AssetBundle/Entity/DownloadRepository.php:22-250 @7.x]
+  [code: app/bundles/AssetBundle/Entity/DownloadRepository.php:22-250 @838c9c772ec]
 - `AssetBundle/Helper/TokenHelper.php`: `REGEX = '/{assetlink=(.*?)}/'`. [code: app/bundles/AssetBundle/Helper/TokenHelper.php:9 @7.x]
 - `AssetBundle/Helper/PointActionHelper.php`. [code: app/bundles/AssetBundle/Helper/PointActionHelper.php:7-14 @7.x]
 - Batch ZIP:

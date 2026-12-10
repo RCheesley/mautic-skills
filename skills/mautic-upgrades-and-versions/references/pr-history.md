@@ -84,7 +84,7 @@
 - Permission data migrations create the permission row before setting bitwise values [PR #15456] (v7.0).
 - A migration that queries entities must handle the hydration shape: with a scalar `user_count` in the select, Doctrine returns `[Role, user_count]` rows, and `Version20211209022550` failed 7.1.3 → 7.2 updates with more than one Role until it normalised the row [PR #17274] (7.2 branch after 7.2.2).
 - `--dry-run` must not change data. Doctrine runs `up()` in a dry run and holds back only `addSql()` statements, so a migration that writes with `executeStatement()` checks `--dry-run` itself and returns; the reviewer noted that checking Doctrine's execution state would also cover programmatic dry runs [PR #18164] (unreleased on 7.x, 7.3.0-rc).
-- No destructive data changes that third parties may rely on. The migration dropping `plugin_citrix_events` was removed rather than fixed, because forks of the GoTo bundle still use the table: "Losing data sucks"; wasted space is cheap [PR #15384] (v7.0) [PR #15385] (v6.0.5). `UPGRADE-7.0.md` tells admins to drop the table by hand if unused [code: UPGRADE-7.0.md:73 @7.x].
+- No destructive data changes that third parties may rely on. The migration dropping `plugin_citrix_events` was removed rather than fixed, because forks of the GoTo bundle still use the table: "Losing data sucks"; wasted space is cheap [PR #15384] (v7.0) [PR #15385] (v6.0.5). `UPGRADE-7.0.md` tells admins to drop the table by hand if unused [code: UPGRADE-7.0.md:75 @7.x].
 - No slow row-by-row cleanup over large tables. The null-byte cleanup of `ip_addresses` was reverted in favour of read-time handling [PR #8664] (v3.0), superseding [PR #8636].
 
 ### 2.8 Migration lifecycle per major (squashing)

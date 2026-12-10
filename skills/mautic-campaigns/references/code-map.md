@@ -31,7 +31,7 @@ MySQL generated columns `generated_date_added_{hour,day,week,month,year}` are ad
 ## 2. Repositories
 | Repository | Notable methods | Source |
 |---|---|---|
-| `CampaignRepository` | `getEntities()` excludes deleted; `setCampaignAsDeleted()`; `getPendingContactIds()` (kickoff); `findStuckEventsToExecute()`; `getCampaignPublishAndVersionData()` (FOR UPDATE); `getPublishedCampaigns()` | [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:26-825 @7.x] |
+| `CampaignRepository` | `getEntities()` excludes deleted; `setCampaignAsDeleted()`; `getPendingContactIds()` (kickoff); `findStuckEventsToExecute()`; `getCampaignPublishAndVersionData()` (FOR UPDATE); `getPublishedCampaigns()` | [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:26-825 @838c9c772ec] |
 | `LeadRepository` | `getCampaignContactsBySegments`, `getOrphanedContacts`, `getInactiveContacts`, `getContactRotations`, `incrementCampaignRotationForContacts`, `updateLead` (merge) | [code: app/bundles/CampaignBundle/Entity/LeadRepository.php:92-660 @7.x] |
 | `LeadEventLogRepository` | `getScheduled`, `getScheduledByIds`, `getScheduledCounts`, `unscheduleEvents`, `getCampaignLogCounts`, `getLeadLogs`, `getUpcomingEvents`, `markEventLogsQueued` | [code: app/bundles/CampaignBundle/Entity/LeadEventLogRepository.php:67-742 @7.x] |
 | `EventRepository` | `getContactPendingEvents` (real time; on 7.x the parent log must carry the final path for the decision's branch [PR #16513]), `setEventsAsDeletedWithRedirect`, failed-count helpers | [code: app/bundles/CampaignBundle/Entity/EventRepository.php:56-551 @7.x] |

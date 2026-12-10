@@ -24,7 +24,7 @@ All paths are relative to the repo root at 7.2.1. `RB` = `app/bundles/ReportBund
 | `Mautic\DashboardBundle\Entity\Widget` (extends `FormEntity`) | `widgets` | `name`, `type`, `width`, `height`, `cache_timeout`, `ordering`, `params` (array). Runtime-only fields: `template`, `errorMessage`, `cached`, `loadTime`, `templateData`. `toArray()` defines the export JSON shape. | [code: app/bundles/DashboardBundle/Entity/Widget.php:53-104,331-342 @7.x] |
 | StatsBundle | none | In-memory DAOs: `StatsDAO`, `StatDAO`, `YearStat`…`HourStat`, `WeekStat` | [code: app/bundles/StatsBundle/Aggregate/Collection/DAO/StatsDAO.php:34-129 @7.x] |
 
-Repositories: `ReportRepository` handles search commands and the widget Report list [code: app/bundles/ReportBundle/Entity/ReportRepository.php:42-143 @7.x]. `SchedulerRepository::getScheduledReportsForExport()` returns due schedulers [code: app/bundles/ReportBundle/Entity/SchedulerRepository.php:16-40 @7.x]. `WidgetRepository::updateOrdering()` [code: app/bundles/DashboardBundle/Entity/WidgetRepository.php:17-41 @7.x].
+Repositories: `ReportRepository` handles search commands and the widget Report list [code: app/bundles/ReportBundle/Entity/ReportRepository.php:42-143 @838c9c772ec]. `SchedulerRepository::getScheduledReportsForExport()` returns due schedulers [code: app/bundles/ReportBundle/Entity/SchedulerRepository.php:16-40 @7.x]. `WidgetRepository::updateOrdering()` [code: app/bundles/DashboardBundle/Entity/WidgetRepository.php:17-41 @7.x].
 
 ## 2. Services and models
 | Class / service id | Path | Role |

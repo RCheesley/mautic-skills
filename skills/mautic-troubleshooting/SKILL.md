@@ -47,11 +47,11 @@ Start with the first check; the full cause list for each symptom is in reference
   stuck lock looks like success. [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:113-117 @7.x]
 - Messenger `email` and `hit` default to `sync://`; any other DSN needs `messenger:consume <transport>`, and without a
   worker Emails are not sent, opens are not recorded and page-visit decisions never fire, with no alert.
-  [code: app/bundles/MessengerBundle/Config/config.php:7-8 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:468-529 @7.x]
-- With a queue DSN "sent" means "queued"; nothing marks those stats failed later. [code: app/bundles/EmailBundle/Helper/MailHelper.php:409-421 @7.x]
+  [code: app/bundles/MessengerBundle/Config/config.php:7-8 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:474-535 @7.x]
+- With a queue DSN "sent" means "queued"; nothing marks those stats failed later. [code: app/bundles/EmailBundle/Helper/MailHelper.php:410-422 @7.x]
 - Logged-in Mautic Users, `Blocked-Tracking` cookies, bots and console contexts are never tracked; test public
   behaviour in a private window. [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:49-60 @7.x]
-- `DNT: 1` and `Sec-GPC: 1` requests are never tracked. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:276-286 @7.x]
+- `DNT: 1` and `Sec-GPC: 1` requests are never tracked. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:288-298 @7.x]
   On 7.x (unreleased, 7.3) such visitors, bots and prefetches are also not recognised from old cookies, and their form
   submissions are not linked to the tracked Contact. [PR #18013] [PR #17868]
 - Anonymous Contacts never fire Campaign decisions. [code: app/bundles/CampaignBundle/Executioner/RealTimeExecutioner.php:168-176 @7.x]
@@ -63,8 +63,8 @@ Start with the first check; the full cause list for each symptom is in reference
 - API errors use `{"errors":[{"code","message","details","type"}]}`; batches report item failures inside a 200/201. [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:611-640 @7.x] [code: app/bundles/ApiBundle/Controller/CommonApiController.php:274-331 @7.x]
 - Admins pass every well-formed permission check, so permission bugs only show for non-admins. [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:220-235 @7.x]
 - Plugin load failures are silent: a wrong directory/namespace pair or a too-high `MINIMUM_MAUTIC_VERSION` drops the
-  plugin with no error. [code: app/AppKernel.php:170-181 @7.x]
-- On 8.x a subscriber keyed on a kept constant loads fine and never fires. [code: app/bundles/ReportBundle/ReportEvents.php:46 @8.x] [code: app/bundles/ReportBundle/Model/ReportModel.php:206-207 @8.x]
+  plugin with no error. [code: app/AppKernel.php:182-193 @7.x]
+- On 8.x a subscriber keyed on a kept constant loads fine and never fires. [code: app/bundles/ReportBundle/ReportEvents.php:18 @8.x] [code: app/bundles/ReportBundle/Model/ReportModel.php:162-163 @8.x]
 
 ## Where it lives
 | Concern | Location |
@@ -92,7 +92,7 @@ Start with the first check; the full cause list for each symptom is in reference
 ## How to test it
 - Reproduce public behaviour logged out: functional tests start logged in as `admin`, so call `$this->logoutUser()`
   first. [code: app/bundles/EmailBundle/Tests/Functional/EmailClickTrackingTest.php:1-56 @7.x]
-- Run commands with `testSymfonyCommand()`, which adds `--bypass-locking` automatically. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:200-223 @7.x]
+- Run commands with `testSymfonyCommand()`, which adds `--bypass-locking` automatically. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:190-213 @7.x]
 - Queued sends are counted by `assertQueuedEmailCount()`; set `messenger_dsn_email` to `sync://` for immediate sends. [code: app/bundles/EmailBundle/Tests/Controller/AjaxControllerFunctionalTest.php:79-89 @7.x]
 - Outbound HTTP (Webhooks) is mocked; an outbound call that "succeeds" in a test proves nothing unless you queue a
   response with `ClientMockTrait::getClientMockHandler()->append(...)`. [code: app/config/config_test.php:150-154 @7.x] [code: app/bundles/WebhookBundle/Tests/Functional/WebhookFunctionalTest.php:274-290 @7.x]
@@ -115,15 +115,15 @@ Start with the first check; the full cause list for each symptom is in reference
 - 7.x (unreleased, 7.3): privacy work stops tracking DNT/GPC/bot visitors and kiosk or untrackable form submitters,
   and skips opens for Contacts who turned tracking off; Segment Emails without a schedule show "Ready to send".
   [PR #18013] [PR #17868] [PR #17847] [PR #18006] [PR #18011]
-- 8.x: core events dispatch by class; listeners on constants go silent. [code: UPGRADE-8.0.md:860-882 @8.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:2059-2061 @8.x]
-- 8.x: the `services` array in `config.php` is no longer read. [code: UPGRADE-8.0.md:205 @8.x] [code: app/bundles/CoreBundle/DependencyInjection/Builder/Metadata/ConfigMetadata.php:30-52 @8.x]
-- 8.x: `--lock_mode=file_lock` is an error (7.x maps it to `flock`). [code: UPGRADE-8.0.md:358 @8.x]
+- 8.x: core events dispatch by class; listeners on constants go silent. [code: UPGRADE-8.0.md:860-882 @c79cf37a57b] [code: app/bundles/LeadBundle/Model/LeadModel.php:2023-2025 @8.x]
+- 8.x: the `services` array in `config.php` is no longer read. [code: UPGRADE-8.0.md:211 @8.x] [code: app/bundles/CoreBundle/DependencyInjection/Builder/Metadata/ConfigMetadata.php:30-52 @8.x]
+- 8.x: `--lock_mode=file_lock` is an error (7.x maps it to `flock`). [code: UPGRADE-8.0.md:364 @8.x]
 - 8.x removes MauticSocialBundle; a retained `twitter.tweet` Campaign action can interrupt the rest of the Campaign and
   a Social Login field no longer renders. [PR #17473] [code: UPGRADE-8.0.md "Social media integrations" @8.x]
 - 8.x: plugins built on removed classes (for example `AbstractSsoServiceIntegration`) stop loading, and native types on
   plugin extension points turn loose arguments into `TypeError`s. [PR #18118] [code: UPGRADE-8.0.md "Other removed code" @8.x] [code: UPGRADE-8.0.md "Native parameter and return types for plugin extension points" @8.x]
 - `UPGRADE-8.0.md` calls `TIMELINE_ON_GENERATE` "unchanged", but 8.x dispatches `LeadTimelineEvent` by class; follow the
-  code. [code: UPGRADE-8.0.md:951 @8.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:2059-2061 @8.x]
+  code. [code: UPGRADE-8.0.md:1132 @8.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:2023-2025 @8.x]
 
 ## Pitfalls
 - "Locked" and "ran" both exit 0, so cron monitoring never alerts on a stuck lock. [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:113-117,171-179 @7.x]
@@ -131,7 +131,7 @@ Start with the first check; the full cause list for each symptom is in reference
 - `--timeout` does nothing in the default `pid` lock mode. [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:64,85-88,209 @7.x]
 - `mautic:install` exits 0 when the requirements step fails. [code: app/bundles/InstallBundle/Command/InstallCommand.php:243 @7.x]
 - An empty failure DSN discards exhausted Messenger messages, so `messenger:failed:show` is always empty. [code: app/bundles/MessengerBundle/DependencyInjection/EnvProcessor/MessengerNullableEnvVarProcessor.php:11-21 @7.x]
-- Retrying open or page-hit messages double-counts and re-fires Campaign listeners. [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-711 @7.x]
+- Retrying open or page-hit messages double-counts and re-fires Campaign listeners. [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-711 @838c9c772ec]
 - A Webhook edited in the last 2 days is never auto-killed, which hides a broken endpoint during testing. [code: app/bundles/WebhookBundle/Entity/Webhook.php:507-516 @7.x]
 - A UI AJAX CSRF failure is HTTP 200 with a `flashes` error, not 403. [code: app/bundles/CoreBundle/EventListener/RequestSubscriber.php:34-63 @7.x]
 - The "pending" count of a Segment Email is cached and not refreshed on DNC changes. [code: app/bundles/EmailBundle/Model/EmailModel.php:2421-2458 @7.x]

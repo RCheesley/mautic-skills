@@ -51,8 +51,8 @@ Notes:
   unmatched ignored errors, so remove an ignore once the error it covers is fixed. [PR #17852]
 - `UPGRADE-8.0.md` is appended per PR and contradicts itself in places (for example constants described as "kept" that
   the code removed, or `LeadEvents::TIMELINE_ON_GENERATE` listed as "unchanged" although `LeadModel` dispatches
-  `LeadTimelineEvent` by class); prefer the code. [code: UPGRADE-8.0.md:951 @8.x]
-  [code: app/bundles/LeadBundle/Model/LeadModel.php:2059-2061 @8.x]
+  `LeadTimelineEvent` by class); prefer the code. [code: UPGRADE-8.0.md:1132 @8.x]
+  [code: app/bundles/LeadBundle/Model/LeadModel.php:2023-2025 @8.x]
 
 ## 4. Writing code that lands on 7.x and survives 8.x
 Avoid in new 7.x contributions: `*Events::CONST` subscriber keys or second `dispatch()` argument; `CacheStorageHelper`;

@@ -19,7 +19,7 @@
 - `Report` has an API Platform `#[ApiResource]` alongside the legacy `loadApiMetadata`. Which of the two backs `/api/reports` is outside this area (open question) [code: app/bundles/ReportBundle/Entity/Report.php:28-45,232-261 @7.x].
 - The Mautic 7.x devdocs say Symfony attribute validation is enabled, so attribute constraints on entities work [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/forms_advanced.html#using-entity-attribute-constraints].
 
-- 7.2.2 (2026-10-26) still has the `is:mine` Reports-list crash (HTTP 500 that persists through the session-stored search); it is fixed on the 7.2 branch after 7.2.2 (milestone 7.2.3) and not on the 7.x snapshot [PR #17978] [code: app/bundles/ReportBundle/Entity/ReportRepository.php:61-64 @7.x].
+- 7.2.2 (2026-10-26) still has the `is:mine` Reports-list crash (HTTP 500 that persists through the session-stored search); it is fixed on the 7.2 branch after 7.2.2 (milestone 7.2.3) and not on the 7.x snapshot [PR #17978] [code: app/bundles/ReportBundle/Entity/ReportRepository.php:61-64 @838c9c772ec].
 - Unreleased on 7.x (7.3.0-rc): `source:<context>` search and a "Data source" quick-filter group on the Reports list [PR #18070]; `ReportFilterConditionEvent` lets a report listener supply the SQL condition for a filter [PR #18233]; the uploaded dashboard file is previewed right after import [PR #16513].
 
 ## 8.x delta: 8.x (snapshot pinned in SOURCES.md)

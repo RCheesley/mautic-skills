@@ -59,7 +59,7 @@ All statements describe the 7.x snapshot pinned in SOURCES.md unless marked. Cod
 
 ## 3. Operators: key ↔ UI label ↔ SQL
 
-Keys and expressions come from `OperatorOptions` [code: app/bundles/LeadBundle/Segment/OperatorOptions.php:9-194 @7.x]. Labels come from en_US translations [code: app/bundles/LeadBundle/Translations/en_US/messages.ini:774-800 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:482-498 @7.x].
+Keys and expressions come from `OperatorOptions` [code: app/bundles/LeadBundle/Segment/OperatorOptions.php:9-194 @7.x]. Labels come from en_US translations [code: app/bundles/LeadBundle/Translations/en_US/messages.ini:777-803 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:489-505 @7.x].
 
 | Key | Segment UI label | Expression | Notes |
 |---|---|---|---|
@@ -247,7 +247,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 - A manual removal of a filter-added row keeps it with `manually_removed = 1`.
 - An automatic removal of a manually added row does nothing.
 
-9.4 All of these go through `LeadModel::addToLists/removeFromLists` with the manual flags set to true [code: app/bundles/LeadBundle/Model/LeadModel.php:960-973 @7.x] [code: app/bundles/LeadBundle/EventListener/CampaignSubscriber.php:330-335 @7.x] [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:222-226 @7.x] [code: app/bundles/LeadBundle/EventListener/PointSubscriber.php:153-157 @7.x]:
+9.4 All of these go through `LeadModel::addToLists/removeFromLists` with the manual flags set to true [code: app/bundles/LeadBundle/Model/LeadModel.php:960-973 @7.x] [code: app/bundles/LeadBundle/EventListener/CampaignSubscriber.php:330-335 @7.x] [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:224-228 @7.x] [code: app/bundles/LeadBundle/EventListener/PointSubscriber.php:153-157 @7.x]:
 - UI single toggle.
 - Contact-list batch action.
 - API add/remove.
@@ -336,9 +336,9 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 ## 12. Counts and caches
 
-12.1 Member count = rows with `manually_removed = 0` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:286-328 @7.x].
+12.1 Member count = rows with `manually_removed = 0` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:299-341 @7.x].
 
-12.1a On 7.x (unreleased, 7.3.0-rc) the detail page gets total, manually added and (only for a Segment with filters) filter added counts from one aggregate query over rows with `manually_removed = 0`, loaded asynchronously by the `segmentStats` action, which needs `lead:leads:viewown` and Segment view access [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:333-361 @7.x] [code: app/bundles/LeadBundle/Controller/ListController.php:801-831 @7.x] [PR #16350]. Cards link to Contact searches: `segment:<alias>`, `segment:<alias> !dnc:email`, and `segment:<alias> segment_source:manually_added|filter_added` [code: app/bundles/LeadBundle/Resources/views/List/_segment_stats.html.twig:1-32 @7.x].
+12.1a On 7.x (unreleased, 7.3.0-rc) the detail page gets total, manually added and (only for a Segment with filters) filter added counts from one aggregate query over rows with `manually_removed = 0`, loaded asynchronously by the `segmentStats` action, which needs `lead:leads:viewown` and Segment view access [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:333-361 @838c9c772ec] [code: app/bundles/LeadBundle/Controller/ListController.php:801-831 @838c9c772ec] [PR #16350]. Cards link to Contact searches: `segment:<alias>`, `segment:<alias> !dnc:email`, and `segment:<alias> segment_source:manually_added|filter_added` [code: app/bundles/LeadBundle/Resources/views/List/_segment_stats.html.twig:1-32 @838c9c772ec].
 
 12.2 The cached count lives in `segment.<id>.lead` with TTL `segment_api_count_cache_ttl` (43200). The list page returns 0 on a cache miss [code: app/bundles/LeadBundle/Model/ListModel.php:1430-1468 @7.x].
 
@@ -354,15 +354,15 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 13.2 Saving writes an audit-log entry [code: app/bundles/LeadBundle/EventListener/SegmentSubscriber.php:54-68 @7.x].
 
-13.3 Delete runs in two steps [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:788-797 @7.x] [code: app/bundles/LeadBundle/Model/ListModel.php:194-215 @7.x]:
+13.3 Delete runs in two steps [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:815-824 @7.x] [code: app/bundles/LeadBundle/Model/ListModel.php:194-215 @7.x]:
 1. A soft delete sets `deleted = now` and `is_published = 0`.
 2. Unless `delete_segment_in_background` is set, memberships are removed in batches of 5 000 and the row is hard-deleted.
 
 13.4 A clone is unpublished, with no members, a blank alias and no `lastBuiltDate` [code: app/bundles/LeadBundle/Entity/LeadList.php:414-423 @7.x].
 
-13.5 Non-global Segments are visible only to their creator or to users with `viewother`. Preference-centre listing requires both published and `is_preference_center` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:92-126 @7.x] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:263-277 @7.x].
+13.5 Non-global Segments are visible only to their creator or to users with `viewother`. Preference-centre listing requires both published and `is_preference_center` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:105-139 @7.x] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:276-290 @7.x].
 
-13.6 Search commands on the Segment list: `is:global`, `is:published`, `is:unpublished`, `is:mine`, `name:`, `category:`, `filters_field:<alias>` and project, plus on 7.x (unreleased, 7.3.0-rc) `is:dynamic` and `is:static` (filters empty, serialised `[]` or serialised `null` = static) [PR #18073] and `is:preference` (`is_preference_center`) [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:462-597 @7.x]. The docs list only `ids:`, `is:global`, `name:` and `category:` [docs: https://docs.mautic.org/en/7.2/search/search_operators.html#companies-search-filters].
+13.6 Search commands on the Segment list: `is:global`, `is:published`, `is:unpublished`, `is:mine`, `name:`, `category:`, `filters_field:<alias>` and project, plus on 7.x (unreleased, 7.3.0-rc) `is:dynamic` and `is:static` (filters empty, serialised `[]` or serialised `null` = static) [PR #18073] and `is:preference` (`is_preference_center`) [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:489-624 @7.x]. The docs list only `ids:`, `is:global`, `name:` and `category:` [docs: https://docs.mautic.org/en/7.2/search/search_operators.html#companies-search-filters].
 
 13.7 Permissions are `lead:lists:{viewown,viewother,editown,editother,create,deleteown,deleteother,full}` [code: app/bundles/LeadBundle/Security/Permissions/LeadPermissions.php:11-45 @7.x].
 
@@ -409,7 +409,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 16.3 The filter factory runs several times per rebuild, and each run dispatches `LIST_FILTERS_MERGE` [code: app/bundles/LeadBundle/Segment/ContactSegmentService.php:30 @7.x].
 
-16.4 The count query for a single id uses `USE INDEX (manually_removed)` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:286-328 @7.x]. The detail-page statistics query does not force an index [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:333-361 @7.x].
+16.4 The count query for a single id uses `USE INDEX (manually_removed)` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:299-341 @7.x]. The detail-page statistics query does not force an index [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:333-361 @838c9c772ec].
 
 16.5 SQL is logged at debug level, and query exceptions at error level [code: app/bundles/LeadBundle/Segment/ContactSegmentService.php:320-375 @7.x].
 
@@ -429,6 +429,6 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 17.7 Named ranges on `datetime` fields in non-UTC installs, and the week ranges' use of local midnight, are untested [code: app/bundles/LeadBundle/Segment/Decorator/Date/Week/DateWeekThis.php:13 @7.x].
 
-17.8 `getLists($user)` composes `(published AND global) OR createdBy = user`. It may return unpublished own lists. This is inferred from the query composition [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:99-108 @7.x].
+17.8 `getLists($user)` composes `(published AND global) OR createdBy = user`. It may return unpublished own lists. This is inferred from the query composition [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:112-121 @7.x].
 
 17.9 Docs date examples: "equal to last week" in the docs reads like "this week". With today = 2022-03-05, "anniversary -1 month" → 02-04 looks off by one [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#date-options]. Code: weeks run Monday to Sunday (§6.4).

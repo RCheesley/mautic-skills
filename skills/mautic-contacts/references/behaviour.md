@@ -80,9 +80,9 @@ B3.11 A `tags` query parameter on a tracking request is applied with `modifyTags
 
 B3.12 "Identify visitors by tracking URL" (`track_by_tracking_url`) was removed in 7.0.0 and does not exist in 7.x; Contacts are identified from email clickthroughs instead [PR #14974]. Up to 6.x it required email to be a unique identifier and publicly editable, and the docs did not recommend it because it can be spoofed. Discrepancy: the 7.2 docs still describe the setting [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#identify-visitors-by-tracking-url].
 
-B3.12a Untracked form submitters (unreleased on 7.x, 7.3.0-rc). A submission to a kiosk-mode form, or from a non-trackable request (Do Not Track, Global Privacy Control, bot, prefetch), stores no IP on the submission and marks the request untracked. The submission then starts from a new contact instead of the tracked one, does not merge with it, and the contact audit log, company, campaign and point-trigger logs written during it get no IP. Mapped fields still update the matched contact and form point actions still award points. [code: app/bundles/FormBundle/Model/SubmissionModel.php:138-145 @7.x] [code: app/bundles/FormBundle/Model/SubmissionModel.php:426-429 @7.x] [code: app/bundles/FormBundle/Model/SubmissionModel.php:963-977 @7.x] [code: app/bundles/LeadBundle/EventListener/LeadSubscriber.php:763-769 @7.x] [PR #17847] [PR #17868]
+B3.12a Untracked form submitters (unreleased on 7.x, 7.3.0-rc). A submission to a kiosk-mode form, or from a non-trackable request (Do Not Track, Global Privacy Control, bot, prefetch), stores no IP on the submission and marks the request untracked. The submission then starts from a new contact instead of the tracked one, does not merge with it, and the contact audit log, company, campaign and point-trigger logs written during it get no IP. Mapped fields still update the matched contact and form point actions still award points. [code: app/bundles/FormBundle/Model/SubmissionModel.php:142-149 @7.x] [code: app/bundles/FormBundle/Model/SubmissionModel.php:426-429 @838c9c772ec] [code: app/bundles/FormBundle/Model/SubmissionModel.php:991-1005 @7.x] [code: app/bundles/LeadBundle/EventListener/LeadSubscriber.php:763-769 @7.x] [PR #17847] [PR #17868]
 
-B3.12b Tracking preference (unreleased on 7.x, 7.3.0-rc). Table `lead_tracking_preferences` holds one row per contact and purpose (`activity`) with `allowed`, a source and `date_modified`. A contact with no row counts as allowing tracking. For a contact who turned activity tracking off, the email open pixel still loads but no open, IP, device, timeline entry or "Opens email" campaign decision is recorded, and no async hit message is queued. On merge the winner keeps an opt-out from either contact (source `contact_merge`). No UI or API writes the table yet. [code: app/bundles/LeadBundle/Entity/TrackingPreference.php:16-62 @7.x] [code: app/bundles/LeadBundle/Helper/ContactTrackingPreferenceHelper.php:26-31 @7.x] [code: app/bundles/EmailBundle/Model/EmailModel.php:690 @7.x] [code: app/bundles/LeadBundle/EventListener/TrackingPreferenceSubscriber.php:31-40 @7.x] [PR #18006]
+B3.12b Tracking preference (unreleased on 7.x, 7.3.0-rc). Table `lead_tracking_preferences` holds one row per contact and purpose (`activity`) with `allowed`, a source and `date_modified`. A contact with no row counts as allowing tracking. For a contact who turned activity tracking off, the email open pixel still loads but no open, IP, device, timeline entry or "Opens email" campaign decision is recorded, and no async hit message is queued. On merge the winner keeps an opt-out from either contact (source `contact_merge`). No UI or API writes the table yet. [code: app/bundles/LeadBundle/Entity/TrackingPreference.php:16-62 @838c9c772ec] [code: app/bundles/LeadBundle/Helper/ContactTrackingPreferenceHelper.php:26-31 @7.x] [code: app/bundles/EmailBundle/Model/EmailModel.php:690 @7.x] [code: app/bundles/LeadBundle/EventListener/TrackingPreferenceSubscriber.php:31-40 @7.x] [PR #18006]
 
 B3.13 Traffic from private IP ranges is not tracked unless `track_private_ip_ranges` is true. [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#website-monitoring]
 
@@ -108,7 +108,7 @@ B4.9 With `bindWithForm`, values are validated through the Lead form and invalid
 
 B4.10 For a new contact, every field with a non-empty default value and an empty current value receives the default on save. [code: app/bundles/LeadBundle/Model/DefaultValueTrait.php @7.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:501 @7.x]
 
-B4.11 Custom-field columns not mapped in Doctrine are written with a DBAL `UPDATE leads SET ...` after the ORM flush. Fields already persisted through a property setter are excluded, and `points` is never written this way. [code: app/bundles/LeadBundle/Entity/CustomFieldRepositoryTrait.php:263-289 @7.x] [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1541-1547 @7.x]
+B4.11 Custom-field columns not mapped in Doctrine are written with a DBAL `UPDATE leads SET ...` after the ORM flush. Fields already persisted through a property setter are excluded, and `points` is never written this way. [code: app/bundles/LeadBundle/Entity/CustomFieldRepositoryTrait.php:263-289 @7.x] [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1551-1557 @7.x]
 
 B4.12 The Doctrine-mapped (fixed) contact columns are title, firstname, lastname, company, position, email, phone, mobile, address1, address2, city, state, zipcode, timezone and country. Every other field is a dynamic column. [code: app/bundles/LeadBundle/Entity/Lead.php:456-475 @7.x]
 
@@ -136,21 +136,21 @@ B5.6 A form submission carrying an email merges into the contact with that email
 
 ## 6. Merging contacts
 
-B6.1 `ContactMerger::merge(winner, loser)` throws `SameContactException` for the same id; dispatches `LEAD_PRE_MERGE`; records merge history; merges timestamps, IPs, fields, owner, points, tags and companies; saves the winner; dispatches `LEAD_POST_MERGE`; and deletes the loser through `LeadModel::deleteEntity`, so the delete events fire. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:46-78 @7.x]
+B6.1 `ContactMerger::merge(winner, loser)` throws `SameContactException` for the same id; dispatches `LEAD_PRE_MERGE`; records merge history; merges timestamps, IPs, fields, owner, points, tags and companies; saves the winner; dispatches `LEAD_POST_MERGE`; and deletes the loser through `LeadModel::deleteEntity`, so the delete events fire. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:46-78 @838c9c772ec]
 
-B6.2 Merge records: rows pointing at the loser move to the winner, and a new `contact_merge_records` row (winner id, loser id, loser primary identifier) is written. `LeadModel::getEntity()`/`getEntities()`, the API and the legacy cookie lookup resolve a merged (deleted) id to the winner, through chains of merges. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:276-291 @7.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:303-355 @7.x]
+B6.2 Merge records: rows pointing at the loser move to the winner, and a new `contact_merge_records` row (winner id, loser id, loser primary identifier) is written. `LeadModel::getEntity()`/`getEntities()`, the API and the legacy cookie lookup resolve a merged (deleted) id to the winner, through chains of merges. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:316-331 @7.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:303-355 @7.x]
 
-B6.3 Field values: the contact modified (or, if never modified, added) most recently is "newest". For each field the newest non-empty value wins, otherwise the older non-empty value. If the newest contact is anonymous and its value equals the field default, the older value wins. `id` and `points` are skipped. This is independent of which contact is the winner. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:119-172 @7.x] [code: app/bundles/LeadBundle/Deduplicate/Helper/MergeValueHelper.php @7.x] The user docs say the merged contact's values only fill empty fields on the kept contact; see section 16. [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
+B6.3 Field values: the contact modified (or, if never modified, added) most recently is "newest". For each field the newest non-empty value wins, otherwise the older non-empty value. If the newest contact is anonymous and its value equals the field default, the older value wins. `id` and `points` are skipped. This is independent of which contact is the winner. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:137-190 @7.x] [code: app/bundles/LeadBundle/Deduplicate/Helper/MergeValueHelper.php @7.x] The user docs say the merged contact's values only fill empty fields on the kept contact; see section 16. [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
 
-B6.4 `last_active` keeps the most recent value; `date_identified` keeps the oldest non-null value. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:80-98 @7.x]
+B6.4 `last_active` keeps the most recent value; `date_identified` keeps the oldest non-null value. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:98-116 @7.x]
 
-B6.5 The winner keeps its owner and inherits the loser's owner only if it has none. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:177-189 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
+B6.5 The winner keeps its owner and inherits the loser's owner only if it has none. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:195-207 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
 
-B6.6 Points are summed. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:194-206 @7.x]
+B6.6 Points are summed. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:234-246 @7.x]
 
-B6.7 Tags are unioned. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:211-219 @7.x]
+B6.7 Tags are unioned. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:251-259 @7.x]
 
-B6.8 Companies: the loser's links are copied unless the winner already has that company. The winner keeps its primary company; it inherits the loser's primary only if it has none. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:224-271 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
+B6.8 Companies: the loser's links are copied unless the winner already has that company. The winner keeps its primary company; it inherits the loser's primary only if it has none. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:264-311 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
 
 B6.9 Segment membership (`lead_lists_leads`) and campaign membership (`campaign_leads`) of the loser move to the winner, except where the winner is already a member; those loser rows are deleted so the winner's own manual flags win. [code: app/bundles/LeadBundle/Entity/ListLeadRepository.php:18-53 @7.x] [code: app/bundles/CampaignBundle/Entity/LeadRepository.php:92-125 @7.x]
 
@@ -161,7 +161,7 @@ B6.11 Not merged at the 7.x snapshot: the loser's DNC entries, frequency rules, 
 B6.12 Who wins depends on the caller:
 - UI merge: the contact being viewed wins; the selected duplicate is deleted. [code: app/bundles/LeadBundle/Controller/LeadController.php:1064 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
 - API edit with a unique-identifier match: the contact in the URL wins. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:614-628 @7.x]
-- Form submission: the existing identified contact wins over the tracked anonymous one unless there is a unique-identifier conflict or the submitter is untracked (kiosk mode, or since [PR #17868] a non-trackable request; B3.12a). [code: app/bundles/FormBundle/Model/SubmissionModel.php:1064-1083 @7.x]
+- Form submission: the existing identified contact wins over the tracked anonymous one unless there is a unique-identifier conflict or the submitter is untracked (kiosk mode, or since [PR #17868] a non-trackable request; B3.12a). [code: app/bundles/FormBundle/Model/SubmissionModel.php:1092-1111 @7.x]
 - Clickthrough identification: the tracked contact wins (B3.10). [code: app/bundles/LeadBundle/Helper/ContactRequestHelper.php:205-216 @7.x]
 - `mautic:contacts:deduplicate`: older contacts are merged successively into the newest; `--newer-into-older` reverses this. [code: app/bundles/LeadBundle/Deduplicate/ContactDeduper.php:93-131 @7.x]
 
@@ -251,7 +251,7 @@ B10.5 `removeDncForContact()` removes the first entry for the channel, optionall
 
 B10.6 DNC changes are persisted by saving the contact, so `CHANNEL_SUBSCRIPTION_CHANGED` fires per changed channel (old reason to new reason) and the change appears in the audit log. [code: app/bundles/LeadBundle/Entity/Lead.php:1111-1132 @7.x] [code: app/bundles/LeadBundle/Helper/LeadChangeEventDispatcher.php:74-87 @7.x]
 
-B10.7 `POST /api/contacts/{id}/dnc/{channel}/add` needs edit access. `reason` defaults to 3 (manual); 0 is rejected with 400; `channelId` and `comments` are optional. The response holds the full contact. Remove returns `recordFound`. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:450-513 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:1232-1272 @7.x]
+B10.7 `POST /api/contacts/{id}/dnc/{channel}/add` needs edit access. `reason` defaults to 3 (manual); 0 is rejected with 400; `channelId` and `comments` are optional. The response holds the full contact. Remove returns `recordFound`. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:450-513 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:1285-1325 @7.x]
 
 B10.8 Contact create/edit through the API accepts `doNotContact: [{channel (default email), reason (default manual), comments}]`; reason 0 removes DNC. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:669-689 @7.x]
 
@@ -265,7 +265,7 @@ B10.12 Unchecking a channel in the contact preferences sets DNC for that channel
 
 ## 11. REST API create/edit semantics
 
-B11.1 `POST /api/contacts/new` looks up an existing contact by unique identifiers. If one is found it is updated (200) instead of a new one being created (201). Only `lead:leads:create` is checked. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:579-582 @7.x] [code: app/bundles/ApiBundle/Controller/CommonApiController.php:338-347 @7.x] [code: app/bundles/ApiBundle/Controller/CommonApiController.php:465-483 @7.x]
+B11.1 `POST /api/contacts/new` looks up an existing contact by unique identifiers. If one is found it is updated (200) instead of a new one being created (201). Only `lead:leads:create` is checked. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:579-582 @7.x] [code: app/bundles/ApiBundle/Controller/CommonApiController.php:338-347 @7.x] [code: app/bundles/ApiBundle/Controller/CommonApiController.php:469-487 @7.x]
 
 B11.2 `PATCH /api/contacts/{id}/edit` returns 404 if the contact does not exist; `PUT` creates it (needs create permission). [code: app/bundles/ApiBundle/Controller/CommonApiController.php:243-265 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/contacts.html#edit-contact]
 
@@ -373,23 +373,23 @@ B14.10 Contact edit, delete, merge, DNC and company assignment require `lead:lea
 
 B14.11 Contact AJAX actions `lead:toggleLeadList`, `lead:toggleCompanyLead`, `lead:setAsPrimaryCompany`, `lead:removeTagFromLead`, `lead:togglePreferredLeadChannel` and `lead:removeBounceStatus` check no contact permission at 7.2.2 and the 7.x snapshot. On the 7.2 branch after 7.2.2 they require `lead:leads:editown`/`editother` on the contact and return 403 otherwise; `lead:addLeadTags` and `lead:addLeadUtmTags` stay unchecked [PR #18090].
 
-B14.12 Contact list search commands added on 7.x (unreleased, 7.3.0-rc): `is:unsegmented` (no `lead_lists_leads` row with `manually_removed = 0`) [PR #18076]; `segment_source:manually_added` / `segment_source:filter_added`, which match only together with a non-negated `segment:{alias}` and otherwise return nothing [PR #16350]. Custom Fields list: `is:systemdefault` / `is:usercreated`, matched by alias against the core contact and company field lists [PR #18072]. [code: app/bundles/LeadBundle/Entity/LeadRepository.php:796-808 @7.x] [code: app/bundles/LeadBundle/Entity/LeadRepository.php:859-900 @7.x] [code: app/bundles/LeadBundle/Entity/LeadFieldRepository.php:560-613 @7.x]
+B14.12 Contact list search commands added on 7.x (unreleased, 7.3.0-rc): `is:unsegmented` (no `lead_lists_leads` row with `manually_removed = 0`) [PR #18076]; `segment_source:manually_added` / `segment_source:filter_added`, which match only together with a non-negated `segment:{alias}` and otherwise return nothing [PR #16350]. Custom Fields list: `is:systemdefault` / `is:usercreated`, matched by alias against the core contact and company field lists [PR #18072]. [code: app/bundles/LeadBundle/Entity/LeadRepository.php:796-808 @7.x] [code: app/bundles/LeadBundle/Entity/LeadRepository.php:859-900 @838c9c772ec] [code: app/bundles/LeadBundle/Entity/LeadFieldRepository.php:560-613 @7.x]
 
 ## 15. Points (contact-side storage only)
 
 See the mautic-points-and-stages skill for point actions, triggers and groups.
 
-B15.1 Point adjustments are applied with an atomic SQL `UPDATE leads SET points = points <op> :n` after save, retried up to 3 times on deadlock; the actual value is re-read into the entity. [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1482-1539 @7.x]
+B15.1 Point adjustments are applied with an atomic SQL `UPDATE leads SET points = points <op> :n` after save, retried up to 3 times on deadlock; the actual value is re-read into the entity. [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1492-1549 @7.x]
 
 B15.2 `LEAD_POINTS_CHANGE` is not dispatched for new contacts, imported contacts, or when old and new points are both 0 or below. [code: app/bundles/LeadBundle/Helper/LeadChangeEventDispatcher.php:42-62 @7.x]
 
-B15.3 Anything that sets points must use `setPoints()` or `adjustPoints()`; points are excluded from the DBAL custom-field write. [code: app/bundles/LeadBundle/Entity/Lead.php:832-895 @7.x] [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1541-1547 @7.x]
+B15.3 Anything that sets points must use `setPoints()` or `adjustPoints()`; points are excluded from the DBAL custom-field write. [code: app/bundles/LeadBundle/Entity/Lead.php:832-895 @7.x] [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1551-1557 @7.x]
 
 ## 16. Contradictions and open questions
 
 C1. Default unique-identifier operator. Code: `contact_unique_identifiers_operator` and `company_unique_identifiers_operator` default to OR. [code: app/bundles/LeadBundle/Config/config.php:356-357 @7.x] Docs: "AND is the default operator". [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#managing-duplicates] Code wins.
 
-C2. Merge field rule. Code: the newest non-empty value wins regardless of winner. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:119-172 @7.x] Docs: the merged contact's values only fill empty fields on the main contact. [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts] Code wins.
+C2. Merge field rule. Code: the newest non-empty value wins regardless of winner. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:137-190 @7.x] Docs: the merged contact's values only fill empty fields on the main contact. [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts] Code wins.
 
 C3. New primary after deleting or removing a company. Code takes the first row of an unordered query. [code: app/bundles/LeadBundle/Entity/CompanyLeadRepository.php:54-76 @7.x] Docs: "the most recently attached Company". [docs: https://docs.mautic.org/en/7.2/companies/companies_overview.html#deleting-companies] Treat the choice as unspecified.
 
@@ -404,10 +404,10 @@ C6. UTM recording. One docs page says UTM tags are recorded only by the "Record 
 C7. Suspected bugs (inferred from code, unverified by tests):
 - `LeadPermissions::analyzePermissions()` adds `viewown` when `array_intersect(...) == $viewPerms`; `!=` looks intended. [code: app/bundles/LeadBundle/Security/Permissions/LeadPermissions.php @7.x]
 - `addDncForContact()` with an existing UNSUBSCRIBED entry and override off returns the last iterated DNC object, not false, and still saves. [code: app/bundles/LeadBundle/Model/DoNotContact.php:105-130 @7.x]
-- `removeBounceStatusAction` has no contact permission check and dereferences `$dnc->getLead()` without a null check. The permission check is fixed on the 7.2 branch after 7.2.2 (B14.11) [PR #18090]. [code: app/bundles/LeadBundle/Controller/AjaxController.php:427-454 @7.x]
+- `removeBounceStatusAction` has no contact permission check and dereferences `$dnc->getLead()` without a null check. The permission check is fixed on the 7.2 branch after 7.2.2 (B14.11) [PR #18090]. [code: app/bundles/LeadBundle/Controller/AjaxController.php:427-454 @838c9c772ec]
 - `ContactRequestHelper::getContactFromUrl()` merge branches depend on `$this->trackedContact`, assigned only after it returns; on the first call these merges likely never run. [code: app/bundles/LeadBundle/Helper/ContactRequestHelper.php:154-216 @7.x]
 - `setFrequencyRules(..., persist: false)` leaves `$entities` empty, so all existing rules are deleted. [code: app/bundles/LeadBundle/Model/LeadModel.php:1180-1183 @7.x]
 - Campaign "update contact" calls `fail()` then `pass()` on the same log on `ImportFailedException`, and calls `setFieldValues` twice. [code: app/bundles/LeadBundle/EventListener/CampaignSubscriber.php:359-392 @7.x]
-- `LeadRepository::updateContactPoints` swallows non-deadlock DB errors. [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1497-1506 @7.x]
+- `LeadRepository::updateContactPoints` swallows non-deadlock DB errors. [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1507-1516 @7.x]
 
 C8. Open: how frequency rules are enforced at send time (EmailBundle/ChannelBundle); whether SMS and notification stats are intentionally not moved on merge; whether DB-level unique enforcement was ever intended. [unverified]

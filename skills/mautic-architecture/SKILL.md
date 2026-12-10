@@ -26,7 +26,7 @@ Dependency injection
 
 Events
 - In 7.x events are dispatched by string names held in `*Events.php` constant classes (e.g. `CoreEvents::BUILD_MENU` = `mautic.build_menu`); subscribers key on those constants. [code: app/bundles/CoreBundle/CoreEvents.php @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugins/event_listeners.html#available-events]
-- `SearchHelpEvent` is deprecated on 7.x (unreleased on 7.x (7.3.0-rc)): list toolbars no longer show search help or dispatch it, so its listeners never run; supply quick filters through the toolbar `quickFilters` option. [code: UPGRADE-7.0.md:69 @7.x] [PR #18069]
+- `SearchHelpEvent` is deprecated on 7.x (unreleased on 7.x (7.3.0-rc)): list toolbars no longer show search help or dispatch it, so its listeners never run; supply quick filters through the toolbar `quickFilters` option. [code: UPGRADE-7.0.md:71 @7.x] [PR #18069]
 - In 8.x almost every dispatch uses the event class as the name; `CoreEvents` no longer exists, and a subscriber keyed on a constant that still exists but is no longer dispatched silently never fires. [PR #17157] [PR #17183] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html#mautic-8-class-name-event-dispatch]
 
 Models and entities
@@ -98,7 +98,7 @@ Bundle-by-bundle ownership: references/bundle-map.md. Full map: references/code-
 
 ## How to test it
 - Unit tests extend `PHPUnit\Framework\TestCase`; functional tests extend `Mautic\CoreBundle\Test\MauticMysqlTestCase`, which installs the schema once, logs in `admin` and rolls each test back. [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:24-152 @7.x]
-- Use `$this->client->xmlHttpRequest()` plus `setCsrfHeader()` or `createAjaxHeaders()` for AJAX POSTs. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:172-198 @7.x]
+- Use `$this->client->xmlHttpRequest()` plus `setCsrfHeader()` or `createAjaxHeaders()` for AJAX POSTs. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:162-188 @7.x]
 - Copy from: `app/bundles/CoreBundle/Tests/Unit/Model/FormModelTest.php` (hook order), `Tests/Functional/Entity/CommonRepositoryTest.php` (search commands), `Tests/Unit/Helper/SearchStringHelperTest.php` (parser), `Tests/Unit/EventListener/RequestSubscriberTest.php` (CSRF matrix), `Tests/Functional/Controller/AjaxControllerTest.php` (AJAX and permissions), `Tests/Functional/DependencyInjection/` smoke tests (every subscriber/command can be built). [code: app/bundles/CoreBundle/Tests/ @7.x]
 - A good regression test asserts the observable result: the event that fired (or the audit-log row), the HTTP status and JSON keys of an AJAX call, the rows a search string returns, or the lock state after a GET/Apply/Save. Detail: references/test-patterns.md.
 
@@ -128,7 +128,7 @@ Bundle-by-bundle ownership: references/bundle-map.md. Full map: references/code-
 - Docs say configuration is written to `app/config/local.php`; since 5.x the loader reads `config/local.php`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mautic_vs_symfony.html#custom-configuration] [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:195-216 @7.x]
 - Docs say `trans()` returns an empty string for a missing key; Mautic's decorator delegates to Symfony, which returns the key itself, and only retries with locale `EN` on an `InvalidArgumentException`. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_services/translator.html#using-the-translator-service] [code: app/bundles/CoreBundle/Translation/Translator.php:42-49 @7.x]
 - The 7.2 custom-event docs pass `($eventName, $event)` to `dispatch()`; Symfony's order is `dispatch($event, $eventName)`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/event_listeners.html#custom-events]
-- `track_private_ip_ranges = false` (default) records 10.x/192.168.x visitors as `127.0.0.1`. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:194-203 @7.x]
+- `track_private_ip_ranges = false` (default) records 10.x/192.168.x visitors as `127.0.0.1`. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:207-216 @7.x]
 - A crashed prod asset generation leaves `media/generation_in_progress.txt` behind and every request spin-waits on it. [code: app/bundles/CoreBundle/Helper/AssetGenerationHelper.php:121-123 @7.x]
 - Moving or renaming a service must keep its old string ID as a deprecated alias; 7.2.0 dropped IDs such as `mautic.helper.encryption` and broke plugins until 7.2.1 restored them. [PR #16843] [PR #17251] [code: app/bundles/CoreBundle/Config/services.php:189-190 @7.x]
 - Do not tag an autoconfigured subscriber as `kernel.event_listener` too; it then runs twice per event, as `ExceptionListener` did. [PR #16879]

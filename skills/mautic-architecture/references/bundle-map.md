@@ -10,7 +10,7 @@ behaviour of that area.
 
 | Bundle | Purpose | Key entities → tables | Owning skill |
 |---|---|---|---|
-| ApiBundle | REST API, OAuth2 server, API Platform resources, API controllers and serializer context [code: app/bundles/ApiBundle/ @7.x] | `oAuth2\Client` → `oauth2_clients`, `AccessToken` → `oauth2_accesstokens`, `RefreshToken` → `oauth2_refreshtokens`, `AuthCode` → `oauth2_authcodes` [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:71 @7.x] | mautic-rest-api |
+| ApiBundle | REST API, OAuth2 server, API Platform resources, API controllers and serializer context [code: app/bundles/ApiBundle/ @7.x] | `oAuth2\Client` → `oauth2_clients`, `AccessToken` → `oauth2_accesstokens`, `RefreshToken` → `oauth2_refreshtokens`, `AuthCode` → `oauth2_authcodes` [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:73 @7.x] | mautic-rest-api |
 | AssetBundle | Downloadable Assets and download tracking [code: app/bundles/AssetBundle/Entity/ @7.x] | `assets`, `asset_downloads` | mautic-assets-categories-projects |
 | CacheBundle | PSR-6/PSR-16 tag-aware cache provider and adapters (`cache_adapter`) [code: app/bundles/CacheBundle/ @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugins/cache.html] | none | mautic-configuration |
 | CampaignBundle | Campaigns, campaign events, contact membership, event log and execution [code: app/bundles/CampaignBundle/Entity/ @7.x] | `campaigns`, `campaign_events`, `campaign_leads`, `campaign_lead_event_log`, `campaign_lead_event_failed_log`, `campaign_summary` | mautic-campaigns |

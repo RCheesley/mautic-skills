@@ -61,12 +61,12 @@ Checks
 - Custom PHPStan rules forbid `$container->get()`, models fetched by string, repositories fetched by entity class,
   services in `Config/config.php`, nullable constructor services, commands without `#[AsCommand]`, and `Abstract*`
   classes that are not abstract. [code: phpstan.neon:279-299 @7.x]
-- Rector and PHPStan fail on stale skips or unmatched suppressions. [code: rector.php:55,129 @7.x] [code: phpstan.neon:8 @7.x]
+- Rector and PHPStan fail on stale skips or unmatched suppressions. [code: rector.php:55,134 @7.x] [code: phpstan.neon:8 @7.x]
 
 Schema, translations, security, style
 - Every schema change exists twice: entity `loadMetadata()` (fresh installs and tests build schema from it) AND an
-  idempotent migration (upgrades run only migrations). [code: app/bundles/InstallBundle/Install/InstallService.php:528-547 @7.x]
-  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x]
+  idempotent migration (upgrades run only migrations). [code: app/bundles/InstallBundle/Install/InstallService.php:531-550 @7.x]
+  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x]
 - Migrations extend `PreUpAssertionMigration`, use `getPrefixedTableName()` and prefixed index names, and guard each
   statement. [code: app/migrations/Migration.template @7.x] [code: app/bundles/CoreBundle/Doctrine/PreUpAssertionMigration.php:26-45 @7.x]
 - Edit only `en_US` INI files; other locales come from Transifex, which CI updates from the default branch.
@@ -126,7 +126,7 @@ ddev composer run e2e-test                           # for UI changes
    must print nothing. Clear `var/cache` before running tests. [code: .agents/skills/mautic-dev/SKILL.md:27,45 @7.x]
 5. Update together: entity + migration + API serializer + en_US translations + docs PR + `UPGRADE-*.md` for BC notes.
    [code: .github/PULL_REQUEST_TEMPLATE.md:26-27 @7.x]
-6. Scaffolded root files change with their twin in `app/assets/scaffold/files/`. [code: app/composer.json:116-137 @7.x]
+6. Scaffolded root files change with their twin in `app/assets/scaffold/files/`. [code: app/composer.json:116-137 @838c9c772ec]
 7. On 7.x, already avoid what 8.x removes (`*Events::CONST` subscriber keys, string service ids, `Request::get()`,
    `CacheStorageHelper`). [code: UPGRADE-8.0.md @8.x]
 8. Fill every template section and label the PR for release notes. [code: .github/release.yml @7.x]
@@ -136,10 +136,10 @@ Full PR-derived norms, with history and exceptions: references/pr-history.md.
 - Two testers must approve after following your test steps. [kb: https://kb.mautic.org/article/how-do-i-test-bug-fixes-and-new-features-in-mautic.html]
 - Applying `ready-to-commit` triggers a full coverage run. [code: .github/workflows/coverage-check.yml:7-88 @7.x]
 - CodeRabbit flags mock-only assertions, order- or time-dependent tests, fixed delays in Codeception tests, and reviews
-  migrations specifically. [code: .coderabbit.yaml:158-187 @7.x] [PR #18063] [PR #18064]
+  migrations specifically. [code: .coderabbit.yaml:158-187 @838c9c772ec] [PR #18063] [PR #18064]
 - On 7.x (unreleased, 7.3) CodeRabbit labels PRs and warns, through a "PR template" pre-merge check, when the five Q/A
   rows are not answered ✔️/❌ or Description or test steps are empty; merge-up PRs are exempt.
-  [code: .coderabbit.yaml:35-135,260-284 @7.x] [PR #18198] [PR #18240]
+  [code: .coderabbit.yaml:35-135,281-305 @7.x] [PR #18198] [PR #18240]
 - SonarCloud is no longer a check on 7.x: [PR #17923] removed its config and the mautic-dev note (unreleased, 7.3).
   [code: .agents/skills/mautic-dev/SKILL.md:24-30 @7.x]
 - Stale PRs close after 365 + 30 days of inactivity. [code: .github/workflows/stale.yml @7.x]
@@ -153,7 +153,7 @@ unit tests extend `PHPUnit\Framework\TestCase`, functional tests extend `MauticM
 Test classes are `final`, `declare(strict_types=1)`, use `#[DataProvider]` attributes, and avoid mocking objects without
 service dependencies. [code: .github/prompts/write-test.prompt.md:17-23 @7.x]
 Migrations are not exercised by functional tests; unit-test them like
-`app/bundles/CoreBundle/Tests/Unit/Doctrine/CampaignLeadEventLogIndexMigrationTest.php`. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x]
+`app/bundles/CoreBundle/Tests/Unit/Doctrine/CampaignLeadEventLogIndexMigrationTest.php`. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x]
 Custom PHPStan rules have their own tests in `utils/phpstan/tests/Rule/`. [code: phpstan.neon:279-299 @7.x]
 A good contribution test fails before the change and passes after it, through the real route or command.
 [code: .github/prompts/write-test.prompt.md:17-18 @7.x]
@@ -190,7 +190,7 @@ Details: references/version-notes.md.
 - CI's CS check covers only changed files and never runs ECS, so `composer cs` locally can report old violations; fix
   only what you touched. [code: .github/workflows/tests.yml:256-264 @7.x]
 - A green functional test suite does not prove a migration works: tests build schema from metadata and mark migrations
-  as run. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x]
+  as run. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x]
 - `preUp()` skips only when every assertion is true; one false assertion runs all of `up()`. [code: app/bundles/CoreBundle/Doctrine/PreUpAssertionMigration.php:26-45 @7.x]
 - Raw-SQL index names without the table prefix diverge from fresh installs. [code: app/migrations/Version20250415142826.php:24 @7.x]
 - PHPStan tolerates uses of Mautic's own deprecated classes; a clean run does not mean no deprecated API.

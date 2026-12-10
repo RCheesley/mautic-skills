@@ -41,7 +41,7 @@
   - 7.1.3: "Read any email (date)" uses the latest read date [PR #16224].
   - 7.2.0: `inLast`/`inNext`, hour-level relative dates on datetime fields, and preference-centre order by public name [PR #16574] [PR #16135] [PR #15850].
   - 7.3.0-rc (unreleased on 7.x): a Campaign add sets `manually_added = 1` even after an automatic add [PR #16474].
-  - 7.3.0-rc (unreleased on 7.x), merged 2026-11: detail stat cards loaded by `segmentStats` (Total, Active, Manually added, Filter added) [PR #16350]; Active excludes only email DNC [PR #18059]; Contacts tab and `mautic_segment_contacts` route removed [PR #18216]; `is:dynamic`, `is:static`, `is:preference` Segment-list search [PR #18073] [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:580-597 @7.x].
+  - 7.3.0-rc (unreleased on 7.x), merged 2026-11: detail stat cards loaded by `segmentStats` (Total, Active, Manually added, Filter added) [PR #16350]; Active excludes only email DNC [PR #18059]; Contacts tab and `mautic_segment_contacts` route removed [PR #18216]; `is:dynamic`, `is:static`, `is:preference` Segment-list search [PR #18073] [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:607-624 @7.x].
 - The 7.2 user docs still describe primary company only. The 8.0 docs describe both groups [docs: https://docs.mautic.org/en/8.0/segments/manage_segments.html#configuring-segment-filters].
 - Deprecated in 7.x [code: app/bundles/LeadBundle/Segment/OperatorOptions.php:33-41 @7.x] [code: app/bundles/LeadBundle/Entity/OperatorListTrait.php:128-140 @7.x] [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:24-27 @7.x]:
   - `OperatorOptions::IN`/`NOT_IN`;

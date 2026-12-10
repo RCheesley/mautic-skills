@@ -93,7 +93,7 @@ final class MySandboxTest extends MauticMysqlTestCase
     }
 }
 ```
-Pattern from [code: app/bundles/PageBundle/Tests/Functional/Controller/ThemeHelperSandboxTest.php:23-260 @7.x]. The page needs empty `customHtml` and non-empty `content`, otherwise the theme is not rendered [code: app/bundles/PageBundle/Controller/PublicController.php:330-379 @7.x]. On 8.x this Landing Page fallback is removed, so port such tests to an Email preview or message page [PR #17078].
+Pattern from [code: app/bundles/PageBundle/Tests/Functional/Controller/ThemeHelperSandboxTest.php:23-260 @7.x]. The page needs empty `customHtml` and non-empty `content`, otherwise the theme is not rendered [code: app/bundles/PageBundle/Controller/PublicController.php:332-381 @7.x]. On 8.x this Landing Page fallback is removed, so port such tests to an Email preview or message page [PR #17078].
 
 ### 4.4 Functional: GrapesJS email save persists MJML
 1. In `setUp`, create a `Plugin` (bundle `GrapesJsBuilderBundle`) and a published `Integration` named `GrapesJsBuilder` [code: plugins/GrapesJsBuilderBundle/Tests/Functional/Controller/AssertCustomMjmlTest.php:129-142 @7.x].

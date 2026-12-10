@@ -328,7 +328,7 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 - [PR #3216]: date modified "equals today" only matched with `>=`; deferred [PR #3216].
 - [PR #12566]: the option name for the new-Contact restriction is not given [PR #12566].
 - [PR #18059]: Active subtracts a count of email DNC rows, not of distinct Contacts; a Contact with two email DNC rows (different `channel_id`) would be subtracted twice [code: app/bundles/LeadBundle/Entity/DoNotContactRepository.php:39-40 @7.x] [PR #18059]. Unverified whether such rows occur.
-- [PR #16350]: the PR description names the search `source:`; the code and the 7.3 docs use `segment_source:` [code: app/bundles/LeadBundle/Translations/en_US/messages.ini:639 @7.x]. Code wins.
+- [PR #16350]: the PR description names the search `source:`; the code and the 7.3 docs use `segment_source:` [code: app/bundles/LeadBundle/Translations/en_US/messages.ini:641 @7.x]. Code wins.
 
 ## 8. Coverage
 The inputs cover 204 PRs in 3 chunks: 104 (2015-03 to 2020-04, plus the late merges #8125 and #8238), 80 (2020-05 to 2025-08) and 20 (2025-09 to 2026-10).

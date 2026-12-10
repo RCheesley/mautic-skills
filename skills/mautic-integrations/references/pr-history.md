@@ -243,7 +243,7 @@ Manager plugin's own screens.
 - Pager and cache-clear fixes [PR #12728] [PR #12729] (v5.0), marketer-friendly copy [PR #13326] [PR #13329] [PR #13375] [PR #13377] (v5.1), and `|purify` for HTML descriptions [PR #12528] (v5.0).
 - A name-derived, theme-aware header colour [PR #14199] (v6.0) and a working check-all box [PR #14413] (v5.2.2).
 - Type filter (Plugin, Theme, Campaign) through the standard list-filter popover, sent to the registry as a separate `type` parameter; a Type column; Markdown descriptions (HTML stripped, unsafe links disabled, then purified) with a fallback to the short description; author metadata on the details tab. Needs registry support (mautic-public-marketplace PR 115). The maintainer confirmed that all 7.x PRs are merged into 8.x. [PR #17764] (unreleased 7.x, 7.3.0-rc)
-- The registry moved from Packagist to `marketplace.mautic.org` outside the inputs; log messages still say "Packagist". [PR #9650] [code: app/bundles/MarketplaceBundle/Service/Config.php:32-38 @7.x]
+- The registry moved from Packagist to `marketplace.mautic.org` outside the inputs; log messages still say "Packagist". [PR #9650] [code: app/bundles/MarketplaceBundle/Service/Config.php:34-40 @7.x]
 
 ## 3. Removed plugins
 | Plugin | Added | Deprecated | Removed | In 7.x `plugins/`? | Replacement |

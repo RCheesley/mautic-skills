@@ -20,7 +20,7 @@ code wins; discrepancies are flagged with **Code differs** and repeated in SKILL
 - Contact permission areas: Contacts, Notes, Segments, Custom Fields (manage), Import. [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#contact-permissions]
 - Notes permissions follow **Note ownership**, not Contact ownership; "Edit own" Notes allows editing own Notes on Contacts owned by others. On upgrade each non-admin Role receives the Notes access it had for Contacts. [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#contact-permissions]
 - Cloning: the clone icon (only shown with Roles **Create**) opens the edit screen pre-filled with "Clone of [name]", description, Full System Access and permissions; nothing is created until saved. [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#cloning-a-role]
-- "By default Mautic creates new Users with the Administrator Role." **Code differs (partly):** the Role field has no default value; it lists published Roles ordered by name, so on a fresh install the only option is "Administrators". [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html] [code: app/bundles/UserBundle/Form/Type/UserType.php:222-240 @7.x]
+- "By default Mautic creates new Users with the Administrator Role." **Code differs (partly):** the Role field has no default value; it lists published Roles ordered by name, so on a fresh install the only option is "Administrators". [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html] [code: app/bundles/UserBundle/Form/Type/UserType.php:223-241 @7.x]
 
 ## 2. Users (user docs)
 

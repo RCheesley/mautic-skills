@@ -29,7 +29,7 @@ that page are now cited to the 8.x code they were checked against.
 
 ## 1. Status of 8.x and how to read diffs
 
-- 8.x is development-only. `app/release_metadata.json@8.x` says `"version": "7.2.2"` with `minimum_php_version` 8.4.0; root `composer.json@8.x` requires `mautic/core-lib` `^8.0` and aliases it as `8.0.0-dev` [code: app/release_metadata.json:2-4 @8.x] [code: composer.json:26,127 @8.x]. Do not read the version from the metadata.
+- 8.x is development-only. `app/release_metadata.json@8.x` says `"version": "7.2.2"` with `minimum_php_version` 8.4.0; root `composer.json@8.x` requires `mautic/core-lib` `^8.0` and aliases it as `8.0.0-dev` [code: app/release_metadata.json:2-4 @8.x] [code: composer.json:26,128 @8.x]. Do not read the version from the metadata.
 - 7.2.2 is an ancestor of 8.x: it was merged in by [PR #18036], which kept the 8.x service registrations. 7.x was then merged into 8.x as one squash commit on 2026-11-17 [PR #18236], carrying the 7.x branch up to [PR #15680] (`0b906d06a02`, 2026-11-16) [code: git merge-base --is-ancestor 7.2.2 c79cf37a57b].
 - Because that merge was a squash, `git rev-list 8.x..7.x` still lists 1,931 7.x commits and the merge-base is still the 7.2.2 update (`f28a0120d71`). Compare trees, not ancestry: the unreleased 7.x features before that point are on 8.x (Bootstrap 5.3.8, the unsubscribe email-validation page, `POST /api/companies/batch/addcontacts`, "Any associated company" segment filters, asset ZIP download, `is:never_logged_in`, OpenID Connect login) [code: app/composer.json:114 @8.x] [code: git diff 838c9c772ec c79cf37a57b].
 - 7.x PRs merged after 2026-11-16 are not on 8.x yet, for example [PR #17551], [PR #17830], [PR #18070], [PR #18216], [PR #18217] and [PR #18233] [code: git log --first-parent 0b906d06a02..838c9c772ec]. A feature from them that is missing on 8.x is pending, not removed.
@@ -54,12 +54,12 @@ that page are now cited to the 8.x code they were checked against.
 | monolog-bundle | `~3.10.0` | `~4.0.2` | [PR #17343] |
 | SAML | `javer/sp-bundle ^2.0` | `lightsaml2/sp-bundle ^5.0` + `lightsaml2/symfony-bridge ^6.0` | [code: app/composer.json:61-62 @8.x] [PR #17370] |
 | `mautic/plugin-social` | required (`self.version`) | removed | [code: composer.json:65 @7.x] [PR #17473] |
-| PHPUnit | `^11.5` | **`^13.0`** | [code: composer.json:44 @8.x] [PR #17004] [PR #17019] [PR #17063] [PR #17163] |
-| PHPStan | `^2.2.6`, level 6 | `^2.3.5`, level 6, baseline 6,837 lines, custom rules such as `NoLoadMetadataMethodRule`, `NoServiceInEventConstructorRule`, `mautic.singleArgumentDispatch` | [code: composer.json:39 @8.x] [code: phpstan.neon:7,183,386,413 @8.x] [PR #18142] |
-| Rector | — | `^2.8.4`; the one-off `loadMetadata` and `Request::get()` rules are dropped | [code: composer.json:45 @8.x] [PR #18140] |
+| PHPUnit | `^11.5` | **`^13.0`** | [code: composer.json:45 @8.x] [PR #17004] [PR #17019] [PR #17063] [PR #17163] |
+| PHPStan | `^2.2.6`, level 6 | `^2.3.5`, level 6, baseline 6,837 lines, custom rules such as `NoLoadMetadataMethodRule`, `NoServiceInEventConstructorRule`, `mautic.singleArgumentDispatch` | [code: composer.json:40 @8.x] [code: phpstan.neon:7,170,360,387 @8.x] [PR #18142] |
+| Rector | — | `^2.8.4`; the one-off `loadMetadata` and `Request::get()` rules are dropped | [code: composer.json:45 @c79cf37a57b] [PR #18140] |
 | Coding standard | php-cs-fixer + ECS | ECS only | [PR #17280] [PR #17362] |
 | Tool binaries | `bin/phpunit`, `bin/phpstan`, … | `vendor/bin/*` | [PR #17164] |
-| Mocking finals in tests | — | `dg/bypass-finals ^1.11`, enabled in `app/tests/bootstrap.php` | [code: composer.json:33 @8.x] [PR #17366] |
+| Mocking finals in tests | — | `dg/bypass-finals ^1.11`, enabled in `app/tests/bootstrap.php` | [code: composer.json:34 @8.x] [PR #17366] |
 
 Language-level adoption on 8.x: typed class constants everywhere [PR #16996] [PR #17543]; PHP 8.4 syntax [PR #17007] [PR #17008];
 more `final` classes (3,719 → 4,083 files declaring a final class) [PR #17536] [code: grep `^final` app plugins @7.x vs @8.x];
@@ -72,7 +72,7 @@ Doctrine mapping as `#[ORM\*]` attributes (§5) [PR #17454] [PR #17532]; event l
 ### 3.1 Dispatch by event class
 
 - Since Symfony 4.3, `EventDispatcherInterface::dispatch($event)` without a name uses `$event::class` as the name. 8.x converts almost every Mautic dispatch to this form [PR #17157] [PR #17160] [PR #17161] [PR #17218] [PR #17625].
-- A PHPStan rule on 8.x enforces single-argument dispatch for custom events (`mautic.singleArgumentDispatch`) [code: phpstan.neon:183 @8.x] [PR #17625].
+- A PHPStan rule on 8.x enforces single-argument dispatch for custom events (`mautic.singleArgumentDispatch`) [code: phpstan.neon:170 @8.x] [PR #17625].
 - Subscribe with the class as the key:
 
 ```diff
@@ -122,7 +122,7 @@ A `getSubscribedEvents()` array keyed on `LeadPostSaveEvent::class` works the sa
 - `WidgetDetailEvent`: `setCacheDir()`, `setCacheTimeout()` removed; `$cacheProvider` required; `setTemplateData()` lost `$skipCache` [PR #17034].
 - `BuilderEvent::addTokensFromHelper()` / `getTokensFromHelper()` removed [code: UPGRADE-8.0.md "Other removed code" @8.x].
 - `PluginIntegrationResponseEvent` is a new class for integration responses [code: app/bundles/PluginBundle/Event/PluginIntegrationResponseEvent.php @8.x].
-- Event constructors may no longer receive services (PHPStan `NoServiceInEventConstructorRule`) [code: phpstan.neon:413 @8.x] [PR #17640]. Many events gained native types [PR #17426] [PR #17438] and several became `final`, for example `SubmissionEvent` [code: app/bundles/FormBundle/Event/SubmissionEvent.php:14 @8.x].
+- Event constructors may no longer receive services (PHPStan `NoServiceInEventConstructorRule`) [code: phpstan.neon:387 @8.x] [PR #17640]. Many events gained native types [PR #17426] [PR #17438] and several became `final`, for example `SubmissionEvent` [code: app/bundles/FormBundle/Event/SubmissionEvent.php:14 @8.x].
 
 ## 4. Campaign builder: legacy action path removed
 
@@ -142,7 +142,7 @@ A `getSubscribedEvents()` array keyed on `LeadPostSaveEvent::class` works the sa
 - What breaks: trait and builder helpers a plugin called from its own `loadMetadata()` are removed, because the traits now carry attributes: `DateAddedTrait::addDateAddedField()`, `VariantEntityTrait` `addVariantMetadata()` (for `#[ORM\Entity]` entities), `FiltersEntityTrait::addFiltersMetadata()`, `TranslationEntityTrait::addTranslationMetadata()`, `ProjectTrait::addProjectsField()`, `CustomFieldEntityTrait::loadFixedFieldMetadata()`, `ClassMetadataBuilder::addLead()` / `addContact()` [code: UPGRADE-8.0.md "Other removed code" @8.x] [PR #17460].
 - Trait attributes are only read for an entity with a class-level `#[ORM\Entity]`. A plugin entity that uses one of these traits must declare `#[ORM\Entity]` (and `#[ORM\Table]`), drop the helper call, and, for a non-default column name, use `#[ORM\AttributeOverrides]` [code: UPGRADE-8.0.md "Other removed code" @8.x].
 - Code that called `Lead::loadMetadata()`, `Company::loadMetadata()` or `FormEntity::loadMetadata()` to read mappings throws `Error` or sees only part of the mapping. Read mappings with `EntityManagerInterface::getClassMetadata()` [code: UPGRADE-8.0.md "Other removed code" @8.x].
-- A new PHPStan rule forbids static `loadMetadata()` in core [PR #18142] [code: phpstan.neon:386 @8.x].
+- A new PHPStan rule forbids static `loadMetadata()` in core [PR #18142] [code: phpstan.neon:360 @8.x].
 - Before upgrading a plugin: grep the plugin for `loadMetadata`, `addDateAddedField`, `addVariantMetadata`, `addFiltersMetadata`, `addTranslationMetadata`, `addProjectsField`, `loadFixedFieldMetadata`, `addLead(` and `addContact(`; move those mappings to attributes; then run `bin/console doctrine:schema:update --dump-sql` and `doctrine:schema:validate` on 8.x and confirm no column of the plugin's tables changes (for example `date_added` stays mapped) [code: UPGRADE-8.0.md "Other removed code" @8.x].
 
 ## 6. Native parameter and return types for plugin extension points
@@ -221,7 +221,7 @@ A `getSubscribedEvents()` array keyed on `LeadPostSaveEvent::class` works the sa
 - `Lead::setCompany()` takes the company name string; `Lead::setUtmTags()` takes a `UtmTag` [code: UPGRADE-8.0.md "Changed code" @8.x].
 - `IdentifyCompanyHelper` is an autowired service with instance methods [PR #17260].
 - `Segment\Query\QueryBuilder::setParameter()` rejects `:`-prefixed keys [code: UPGRADE-8.0.md "Changed code" @8.x].
-- `FieldDeleteDispatcher::dispatchPreDeleteEvent()` removed and `dispatchEvent()` is private and takes a `LeadFieldEvent`; the `UPGRADE-8.0.md` advice to call `dispatchEvent(LeadEvents::FIELD_PRE_DELETE, $entity)` cannot work (§16) [code: app/bundles/LeadBundle/Field/Dispatcher/FieldDeleteDispatcher.php:23-31 @8.x].
+- `FieldDeleteDispatcher::dispatchPreDeleteEvent()` removed and `dispatchEvent()` is private and takes a `LeadFieldEvent`; the `UPGRADE-8.0.md` advice to call `dispatchEvent(LeadEvents::FIELD_PRE_DELETE, $entity)` cannot work (§16) [code: app/bundles/LeadBundle/Field/Dispatcher/FieldDeleteDispatcher.php:23-31 @c79cf37a57b].
 - `ContactTracker::setUseSystemContact(bool)` is non-nullable; `editAction(int $objectId)` on Company/Field/Lead controllers [code: UPGRADE-8.0.md "Changed code" @8.x].
 
 ### NotificationBundle / PageBundle / PluginBundle
@@ -357,7 +357,7 @@ For a plugin:
 10. Declare menus and services in `Config/services.php` with `autoconfigure()`; keep plugin routes in `Config/config.php` `routes` [PR #17470] [PR #17169] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html].
 11. Request access via `query`/`request`/`attributes` bags; constraints with named arguments [PR #17392].
 12. Do not extend or mock `final` classes; compose and prefer interfaces. Use `data-mautic-disable-tracking="true"` [PR #17536].
-13. Declare the supported range in the plugin's `composer.json` (`"mautic/core-lib": "^7.0 || ^8.0"` style constraint) and set `MINIMUM_MAUTIC_VERSION` on the bundle class if you need a floor; the kernel skips loading a plugin bundle when the running version is lower [code: app/AppKernel.php:175-181 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/marketplace/listing.html].
+13. Declare the supported range in the plugin's `composer.json` (`"mautic/core-lib": "^7.0 || ^8.0"` style constraint) and set `MINIMUM_MAUTIC_VERSION` on the bundle class if you need a floor; the kernel skips loading a plugin bundle when the running version is lower [code: app/AppKernel.php:187-193 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/marketplace/listing.html].
 
 ## 13. Porting a plugin from 7.x to 8.x (step by step)
 
@@ -396,10 +396,10 @@ The goal is to catch the two failure modes that a 7.x-only test run misses: fata
 - Write one functional test per listener that performs the real action (save a Contact, submit a Form, run the campaign action) and asserts the listener's side effect. A unit test that calls the handler directly cannot detect the silent-failure trap or a lost `#[AsEventListener]` [code: UPGRADE-8.0.md "Changed code" @8.x].
 
 **PHPUnit across versions.**
-- 7.x uses PHPUnit 11.5; 8.x uses PHPUnit 13 [code: composer.json @7.x] [code: composer.json:44 @8.x]. Write tests that run on both: data providers must be `static` (core even patches Twig's `IntegrationTestCase` for this on PHPUnit 11) [code: composer.json:232-236 @7.x].
+- 7.x uses PHPUnit 11.5; 8.x uses PHPUnit 13 [code: composer.json @7.x] [code: composer.json:45 @8.x]. Write tests that run on both: data providers must be `static` (core even patches Twig's `IntegrationTestCase` for this on PHPUnit 11) [code: composer.json:232-236 @7.x].
 - On 8.x more classes are `final`; mocking them needs the `DG\BypassFinals` bootstrap, which core enables in `app/tests/bootstrap.php@8.x`. Prefer interfaces or real objects so the same test runs on 7.x [PR #17366].
 - Do not create doubles of `Request`, `InputBag` or `Router` (final under Symfony 8) [PR #17392].
-- Functional tests build the schema from entity metadata and mark migrations executed; they do not exercise migrations. Test plugin migrations separately (see mautic-plugin-development) [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x].
+- Functional tests build the schema from entity metadata and mark migrations executed; they do not exercise migrations. Test plugin migrations separately (see mautic-plugin-development) [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x].
 - See mautic-testing for base classes (`MauticMysqlTestCase`) and fixtures.
 
 **Campaign actions.**
@@ -422,7 +422,7 @@ social bundle classes; Clearbit [code: UPGRADE-8.0.md @8.x].
 ## 16. Open questions and known inconsistencies
 
 - `UPGRADE-8.0.md` says these constants are "kept for backwards compatibility"; the 8.x code removed them: all of `CoreEvents` (also still recommended as `CoreEvents::VIEW_INJECT_CUSTOM_TEMPLATE` in two entries), `IntegrationEvents`, `DashboardEvents`; the eight converted `PluginEvents`; `SmsEvents` `DNC_FILTER_CONTACTS_ON_SEND`, `FILTER_CONTACTS_ON_SEND`, `QUEUE_FILTER_CONTACTS_ON_SEND`, `ON_SMS_TOKENS_BUILD`; the "several more bundles" table (`EMAIL_ON_REPLY`, `ON_TRANSPORT_WEBHOOK`, `ON_EMAIL_VALIDATION`, `MONITORED_EMAIL_CONFIG`, `USER_LOGOUT`, `USER_PASSWORD_STRENGTH_VALIDATION`, `API_PLATFORM_PERMISSION_CONTEXT`). It also says the `WebhookEvents` CRUD and `WEBHOOK_KILL` constants and `EmailEvents::EMAIL_PARSE` / `EMAIL_PRE_FETCH` "are unchanged"; all are removed [code: UPGRADE-8.0.md "Changed code" @8.x] [code: app/bundles/*/*Events.php @7.x vs @8.x].
-- `UPGRADE-8.0.md` tells callers of the removed `FieldDeleteDispatcher::dispatchPreDeleteEvent()` to call `dispatchEvent(LeadEvents::FIELD_PRE_DELETE, $entity)`; `dispatchEvent()` is private, takes a `LeadFieldEvent`, and `FIELD_PRE_DELETE` is removed [code: UPGRADE-8.0.md "Other removed code" @8.x] [code: app/bundles/LeadBundle/Field/Dispatcher/FieldDeleteDispatcher.php:31 @8.x].
+- `UPGRADE-8.0.md` tells callers of the removed `FieldDeleteDispatcher::dispatchPreDeleteEvent()` to call `dispatchEvent(LeadEvents::FIELD_PRE_DELETE, $entity)`; `dispatchEvent()` is private, takes a `LeadFieldEvent`, and `FIELD_PRE_DELETE` is removed [code: UPGRADE-8.0.md "Other removed code" @8.x] [code: app/bundles/LeadBundle/Field/Dispatcher/FieldDeleteDispatcher.php:31 @c79cf37a57b].
 - The `CacheStorageHelper` entry says `Entity\Cache` and `cache_items` are kept; a later entry removes the entity, and the file is absent [code: UPGRADE-8.0.md "Other removed code" @8.x] [PR #17155].
 - The `Form::setFormType()` entry says the `form_type` column is unchanged; the form-type entry and migration `Version20260814141635` drop it [code: UPGRADE-8.0.md "Other removed code" @8.x].
 - The native property types table lists `CampaignExecutionEvent::$eventArray`, but [PR #18159] removed that class [code: UPGRADE-8.0.md "Native parameter and return types for plugin extension points" @8.x] [code: app/bundles/CampaignBundle/Event/ @8.x].
@@ -430,5 +430,5 @@ social bundle classes; Clearbit [code: UPGRADE-8.0.md @8.x].
 - The 8.0 user docs still document Social Monitoring and its cron job (§9) [docs: https://docs.mautic.org/en/8.0/channels/social_monitoring.html].
 - Older devdocs listed `CompanyEvent`, `LeadListEvent`, `ListChangeEvent`, `WebhookEvent` as `final`; code has `CompanyEvent`, `LeadListEvent` and `WebhookEvent` as `abstract` and `ListChangeEvent` as a plain class. The current devdocs no longer carry that list [code: app/bundles/LeadBundle/Event/CompanyEvent.php @8.x] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html].
 - Work still in progress on 8.x: PHPStan baseline 6,837 lines and native types added per PR, so expect more signature changes on base classes before release [code: phpstan-baseline.neon @8.x] [PR #18230].
-- `lightsaml2/lightsaml` is pulled from a pinned git commit as an inline package, patched for `getIterator()`; packaging may change before release [code: composer.json:139-149,260-261 @8.x] [PR #17370].
+- `lightsaml2/lightsaml` is pulled from a pinned git commit as an inline package, patched for `getIterator()`; packaging may change before release [code: composer.json:140-150,261-262 @8.x] [PR #17370].
 - UI: 8.x has Bootstrap 5.3.8 plus the Bootstrap 3 compatibility layer from 7.x (`1.bootstrap-compatibility.js`, `_bootstrap-3-compatibility.scss`), and is removing unused parts of that layer [code: app/composer.json:114 @8.x] [code: app/bundles/CoreBundle/Assets/js/1.bootstrap-compatibility.js @8.x] [PR #18266].

@@ -80,7 +80,7 @@ Deprecated string aliases (since 7.2): `mautic.helper.encryption`, `mautic.core.
 | `AbstractCommonModel` | `app/bundles/CoreBundle/Model/AbstractCommonModel.php` | `getRepository()`, `getPermissionBase()`, `getEntities()`, `getEntity()`, `getEntityBySlugs()`, `canViewOwnEntity()` [code: app/bundles/CoreBundle/Model/AbstractCommonModel.php:27-297 @7.x] |
 | `FormModel` | `app/bundles/CoreBundle/Model/FormModel.php` | lock/unlock, `saveEntity(ies)`, `deleteEntity(ies)`, `togglePublishStatus()`, `setTimestamps()`, `createForm()`, `dispatchEvent()` (no-op), `cleanAlias()`, `flushAndCatch()` [code: app/bundles/CoreBundle/Model/FormModel.php:29-503 @7.x] |
 | `AuditLogModel` | `app/bundles/CoreBundle/Model/AuditLogModel.php` | `writeToLog()`, `getLogForObject()` [code: app/bundles/CoreBundle/Model/AuditLogModel.php:34-80 @7.x] |
-| `CommonController` | `app/bundles/CoreBundle/Controller/CommonController.php` | `delegateView()`, `postActionRedirect()`, `delegateRedirect()`, `executeAction()`, `notFound()`, `getModel()` [code: app/bundles/CoreBundle/Controller/CommonController.php:120-729 @7.x] |
+| `CommonController` | `app/bundles/CoreBundle/Controller/CommonController.php` | `delegateView()`, `postActionRedirect()`, `delegateRedirect()`, `executeAction()`, `notFound()`, `getModel()` [code: app/bundles/CoreBundle/Controller/CommonController.php:120-729 @838c9c772ec] |
 | `AbstractFormController` | `app/bundles/CoreBundle/Controller/AbstractFormController.php` | `unlockAction()`, `isLocked()`, `isFormCancelled()`, `isFormApplied()`, `canEdit()` [code: app/bundles/CoreBundle/Controller/AbstractFormController.php:22-204 @7.x] |
 | `AbstractStandardFormController` | `app/bundles/CoreBundle/Controller/AbstractStandardFormController.php` | `indexStandard`, `newStandard`, `editStandard`, `viewStandard`, `cloneStandard`, `deleteStandard`, `batchDeleteStandard`; hooks `beforeEntitySave`, `afterEntitySave`, `afterEntityClone`, `getViewArguments`, `getEntityFormOptions` [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:64-1215 @7.x] |
 | `AjaxController` | `app/bundles/CoreBundle/Controller/AjaxController.php` | `delegateAjaxAction()`, `executeAjaxAction()`, `sendJsonResponse()` [code: app/bundles/CoreBundle/Controller/AjaxController.php:45-137 @7.x] |
@@ -164,7 +164,7 @@ Route groups in `config.php`: `main` (`/s`, user login), `public` (no auth), `ap
 | `cookie_path/_domain/_secure/_httponly` | `/`, `''`, `true`, `false` | `CookieHelper` defaults [code: app/bundles/CoreBundle/Config/config.php:297-300 @7.x] |
 | `404_page`, `webroot` | `''` | Landing page for 404 / for `/` [code: app/bundles/CoreBundle/Controller/CommonController.php:568-597 @7.x] |
 | `db_table_prefix` | `''` | Prefix for every Mautic table [code: app/bundles/CoreBundle/EventListener/DoctrineEventsSubscriber.php:30-109 @7.x] |
-| `track_private_ip_ranges`, `do_not_track_ips`, `do_not_track_internal_ips` | `false`, `[]`, `[]` | Client IP handling [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:55-58 @7.x] |
+| `track_private_ip_ranges`, `do_not_track_ips`, `do_not_track_internal_ips` | `false`, `[]`, `[]` | Client IP handling [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:68-71 @7.x] |
 
 Configuration UI and `local.php` writing: mautic-configuration.
 

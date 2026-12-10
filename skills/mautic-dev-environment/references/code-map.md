@@ -38,8 +38,8 @@ All paths are relative to the repository root of `mautic/mautic` 7.x (the snapsh
 | Scripts | `composer.json:149-193` | [code: composer.json:147-191 @7.x] |
 | `config` (platform php 8.2.0, `bin-dir bin`, `component-dir media/assets`, `process-timeout 5000`) | `composer.json:195-211` | [code: composer.json:193-209 @7.x] |
 | `extra.installer-paths`, `extra.patches` | `composer.json:212-240` | [code: composer.json:210-238 @7.x] |
-| Core-lib manifest (runtime deps, `Mautic\` autoload, scaffold file map, `pre-autoload-dump`) | `app/composer.json` | [code: app/composer.json:7-163 @7.x] |
-| Scaffold templates | `app/assets/scaffold/files/` | [code: app/composer.json:116-137 @7.x] |
+| Core-lib manifest (runtime deps, `Mautic\` autoload, scaffold file map, `pre-autoload-dump`) | `app/composer.json` | [code: app/composer.json:7-163 @838c9c772ec] |
+| Scaffold templates | `app/assets/scaffold/files/` | [code: app/composer.json:116-137 @838c9c772ec] |
 
 ### Composer scripts
 | Script | Runs | Source |
@@ -97,15 +97,15 @@ All paths are relative to the repository root of `mautic/mautic` 7.x (the snapsh
 | Concern | Location | Source |
 |---|---|---|
 | CLI installer `mautic:install` | `app/bundles/InstallBundle/Command/InstallCommand.php` | [code: app/bundles/InstallBundle/Command/InstallCommand.php:52-445 @7.x] |
-| Install steps service | `app/bundles/InstallBundle/Install/InstallService.php` | [code: app/bundles/InstallBundle/Install/InstallService.php:41-547 @7.x] |
+| Install steps service | `app/bundles/InstallBundle/Install/InstallService.php` | [code: app/bundles/InstallBundle/Install/InstallService.php:41-547 @838c9c772ec] |
 | Requirement checks | `app/bundles/InstallBundle/Configurator/Step/CheckStep.php`, `DoctrineStep.php` | [code: app/bundles/InstallBundle/Configurator/Step/CheckStep.php:73-224 @7.x] |
 | DB version check, backup of existing tables | `app/bundles/InstallBundle/Helper/SchemaHelper.php` | [code: app/bundles/InstallBundle/Helper/SchemaHelper.php:119-201 @7.x] |
 | Web installer | `app/bundles/InstallBundle/Controller/InstallController.php` (`/installer`) | [code: app/bundles/InstallBundle/Controller/InstallController.php:39-263 @7.x] |
 | Sample data | `mautic:install:data` (`app/bundles/CoreBundle/Command/InstallDataCommand.php`); fixtures `app/bundles/UserBundle/DataFixtures/ORM/LoadUserData.php`, `LoadRoleData.php` | [code: app/bundles/CoreBundle/Command/InstallDataCommand.php:6-90 @7.x] |
-| "Installed" check | `app/AppKernel.php:272-283` | [code: app/AppKernel.php:272-283 @7.x] |
+| "Installed" check | `app/AppKernel.php:272-283` | [code: app/AppKernel.php:284-295 @7.x] |
 | `.env` loading, `APP_ENV`/`APP_DEBUG` defaults | `app/config/bootstrap.php:14-32` | [code: app/config/bootstrap.php:14-32 @7.x] |
 | Console bootstrap | `bin/console`, `app/console-application.php` | [code: app/console-application.php:26-51 @7.x] |
-| Platform versions (`version` 7.2.2 on the 7.x head) | `app/release_metadata.json` | [code: app/release_metadata.json:2-10 @7.x] |
+| Platform versions (`version` 7.2.2 on the 7.x head) | `app/release_metadata.json` | [code: app/release_metadata.json:2-10 @838c9c772ec] |
 | PHP version gate | `app/middlewares/VersionCheckMiddleware.php` | [code: app/middlewares/VersionCheckMiddleware.php:46-59 @7.x] |
 | Dev IP restriction (DDEV allowed) | `app/middlewares/Dev/IpRestrictMiddleware.php` | [code: app/middlewares/Dev/IpRestrictMiddleware.php:27-56 @7.x] |
 
@@ -116,7 +116,7 @@ All paths are relative to the repository root of `mautic/mautic` 7.x (the snapsh
 | Mautic log handler | `app/bundles/CoreBundle/Monolog/Handler/FileLogHandler.php` | [code: app/bundles/CoreBundle/Monolog/Handler/FileLogHandler.php:10-24 @7.x] |
 | Dev and prod monolog | `app/config/config_dev.php:58-82`, `app/config/config_prod.php:40-58` | [code: app/config/config_dev.php:58-82 @7.x] |
 | Test monolog | `app/config/config_test.php:81-111` | [code: app/config/config_test.php:81-111 @7.x] |
-| Kernel cache and log dirs | `app/AppKernel.php:316-334` | [code: app/AppKernel.php:316-334 @7.x] |
+| Kernel cache and log dirs | `app/AppKernel.php:316-334` | [code: app/AppKernel.php:328-346 @7.x] |
 | `mautic:cache:clear` | `app/bundles/CacheBundle/Command/ClearCacheCommand.php` | [code: app/bundles/CacheBundle/Command/ClearCacheCommand.php:7-22 @7.x] |
 | Cache helper (`refreshConfig`, `nukeCache`, `clearSymfonyCache`) | `app/bundles/CoreBundle/Helper/CacheHelper.php` | [code: app/bundles/CoreBundle/Helper/CacheHelper.php:26-85 @7.x] |
 | System Info log tail | `app/bundles/ConfigBundle/Model/SysinfoModel.php:123-132` | [code: app/bundles/ConfigBundle/Model/SysinfoModel.php:123-132 @7.x] |

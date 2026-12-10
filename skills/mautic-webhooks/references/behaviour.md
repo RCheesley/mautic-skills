@@ -40,7 +40,7 @@ Every item ends with its source. Where docs and code disagree, the code wins and
 
 2.5 Only published Webhooks receive events: event lookup filters `isPublished = 1`. Unpublish a Webhook to pause it. Events raised while it is unpublished are not queued for it. [code: app/bundles/WebhookBundle/Entity/EventRepository.php:15-30 @7.x]
 
-2.6 Global settings (Configuration → Webhook Settings) expose only `queue_mode`, `events_orderby_dir`, `webhook_email_details` and `webhook_allowed_private_addresses`. All limits and timeouts must be set in `config/local.php`. [code: app/bundles/WebhookBundle/Form/Type/ConfigType.php:19-81 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/getting_started.html#configuring-webhooks]
+2.6 Global settings (Configuration → Webhook Settings) expose only `queue_mode`, `events_orderby_dir`, `webhook_email_details` and `webhook_allowed_private_addresses`. All limits and timeouts must be set in `config/local.php`. [code: app/bundles/WebhookBundle/Form/Type/ConfigType.php:19-81 @838c9c772ec] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/getting_started.html#configuring-webhooks]
 
 2.7 Docs recommend one Webhook per consuming app, to limit where each secret is exposed. [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/getting_started.html#creating-a-webhook]
 

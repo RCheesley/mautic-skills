@@ -61,7 +61,7 @@ LB = `app/bundles/LeadBundle/` in the tables below. Citations use full paths.
 
 The `mautic_segment_contacts` route (`/s/segment/view/{objectId}/contact/{page}`, `ListController::contactsAction`) exists at 7.2.2 but was removed on 7.x (unreleased, 7.3.0-rc) with the Contacts tab [PR #18216].
 
-AJAX actions [code: app/bundles/LeadBundle/Controller/AjaxController.php:175-850 @7.x]:
+AJAX actions [code: app/bundles/LeadBundle/Controller/AjaxController.php:175-850 @838c9c772ec]:
 - `loadSegmentFilterForm`
 - `toggleLeadList` (manual)
 - `getLeadCount` (cached count plus the "Building" label)
@@ -103,10 +103,10 @@ AJAX actions [code: app/bundles/LeadBundle/Controller/AjaxController.php:175-850
 - Validators: `SegmentInUse`, `SegmentUsedInCampaigns`, `UniqueUserAlias`, `SegmentDate`.
 
 ## Views
-`LB/Resources/views/List/{list,_list,_list_row,details,form,filterpropform}.html.twig` [code: app/bundles/LeadBundle/Resources/views/List/_list_row.html.twig:5-76 @7.x], plus `_segment_stats.html.twig` for the detail stat cards on 7.x (unreleased, 7.3.0-rc) [code: app/bundles/LeadBundle/Resources/views/List/_segment_stats.html.twig:1-32 @7.x] [PR #16350].
+`LB/Resources/views/List/{list,_list,_list_row,details,form,filterpropform}.html.twig` [code: app/bundles/LeadBundle/Resources/views/List/_list_row.html.twig:5-76 @838c9c772ec], plus `_segment_stats.html.twig` for the detail stat cards on 7.x (unreleased, 7.3.0-rc) [code: app/bundles/LeadBundle/Resources/views/List/_segment_stats.html.twig:1-32 @838c9c772ec] [PR #16350].
 
 ## Consumers in other bundles
-- `CampaignRepository` joins `lead_lists_leads` with `manually_removed = 0` [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:601-621 @7.x].
+- `CampaignRepository` joins `lead_lists_leads` with `manually_removed = 0` [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:622-642 @7.x].
 - `EmailBundle` `SegmentSubscriber` [code: app/bundles/EmailBundle/EventListener/SegmentSubscriber.php:19-30 @7.x].
 - `PointBundle` `SegmentFilterSubscriber` [code: app/bundles/PointBundle/EventListener/SegmentFilterSubscriber.php:29-80 @7.x].
 - CRM plugin `LeadListSubscriber` [code: plugins/MauticCrmBundle/EventListener/LeadListSubscriber.php:27-119 @7.x].

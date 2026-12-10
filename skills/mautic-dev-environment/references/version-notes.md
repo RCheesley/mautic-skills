@@ -49,7 +49,7 @@
 Consequences for a dev environment on 8.x:
 - DDEV's PHP 8.5 already meets the 8.4 minimum; `.ddev/config.yaml` is identical on 7.x and 8.x. [code: .ddev/config.yaml:3 @8.x]
 - Commands documented as `bin/phpunit` or `bin/phpstan` become `vendor/bin/phpunit` and `vendor/bin/phpstan`. `composer test` and `composer phpstan` keep working because the scripts were updated. [PR #17164]
-- `composer cs` and `composer fixcs` run `vendor/bin/ecs check` and `vendor/bin/ecs check --fix`, because php-cs-fixer is gone. [code: composer.json:199-200 @8.x] [PR #17280]
+- `composer cs` and `composer fixcs` run `vendor/bin/ecs check` and `vendor/bin/ecs check --fix`, because php-cs-fixer is gone. [code: composer.json:200-201 @8.x] [PR #17280]
 - The 7.2.1 and 7.2.2 packaging fixes (runtime DomCrawler, no vendor paths in `build/exclude_files.txt`, no `package_devhead.php`) are on 8.x, because 7.2.2 is merged into 8.x. [PR #18036]
 - The developer-environment devdocs pages are unchanged in the 8.0 branch, so they say nothing about PHP 8.4. [devdocs: https://devdocs.mautic.org/en/8.0/]
 

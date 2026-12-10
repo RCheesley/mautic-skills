@@ -12,9 +12,9 @@ the general harness (database reset, fixtures, Codeception).
 - `MauticMysqlTestCase::setUp()` logs the `admin` user in on the `mautic` context, which creates a session.
   [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:57-58 @7.x]
 - Set `protected bool $authenticateApi = true;` to make the test client send HTTP Basic credentials `admin` /
-  `Maut1cR0cks!` on every request. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-63,117 @7.x]
+  `Maut1cR0cks!` on every request. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-63,107 @7.x]
 - To act as a less-privileged User, create a `User` with a `Role`, persist it, and call `$this->loginUser($user)`.
-  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:130-133 @7.x]
+  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:120-123 @7.x]
   [code: app/bundles/ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php:144-159 @7.x]
 - For v2 own/other permission tests extend `Mautic\LeadBundle\Tests\Functional\ApiPlatform\OwnershipScopedApiAuthorizationTestBase`,
   which provides `createUserWithPermissions($username, $email, $password, $permissions)`.
@@ -28,7 +28,7 @@ the general harness (database reset, fixtures, Codeception).
 
 | Test | Copy it for |
 |---|---|
-| `app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php` | OAuth2 flows: authorize redirect, invalid client/token envelopes, client-credentials end to end, bearer token on v1 and v2. [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-183 @7.x] |
+| `app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php` | OAuth2 flows: authorize redirect, invalid client/token envelopes, client-credentials end to end, bearer token on v1 and v2. [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-183 @838c9c772ec] |
 | `app/bundles/ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php` | Locking (409), per-user permissions, batch edit item errors. [code: app/bundles/ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php:20-116 @7.x] |
 | `app/bundles/ApiBundle/Tests/Functional/Serializer/PutOperationTest.php` | v2 requests: create with the EntityManager, call `/api/v2/...`, assert JSON. [code: app/bundles/ApiBundle/Tests/Functional/Serializer/PutOperationTest.php:22-93 @7.x] |
 | `app/bundles/AssetBundle/Tests/Functional/ApiPlatform/DownloadOwnershipApiV2AuthorizationRegressionTest.php` | v2 own/other item and collection regressions, including `?page=1&itemsPerPage=10` totals. [code: app/bundles/AssetBundle/Tests/Functional/ApiPlatform/DownloadOwnershipApiV2AuthorizationRegressionTest.php:19-218 @7.x] |

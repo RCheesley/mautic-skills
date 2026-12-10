@@ -30,11 +30,11 @@
 [code: app/bundles/PageBundle/Tests @7.x] [code: app/bundles/DynamicContentBundle/Tests @7.x]
 
 ## Environment facts that affect tests
-- `/mtracking.gif` returns an empty 200 in `test`; assert on DB rows. [code: app/bundles/PageBundle/Controller/PublicController.php:393-398 @7.x]
+- `/mtracking.gif` returns an empty 200 in `test`; assert on DB rows. [code: app/bundles/PageBundle/Controller/PublicController.php:395-400 @7.x]
 - The default `hit` transport is `sync://`, so `processPageHit` runs inside the request; a test that configures an async transport must consume the message before asserting enrichment. [code: app/bundles/MessengerBundle/Config/config.php:8 @7.x]
-- Requests from a logged-in admin client are not tracked; use an anonymous client (or log out) for hit tests. [code: app/bundles/PageBundle/Model/PageModel.php:410-412 @7.x]
-- Loopback/private IPs are untrackable unless `track_private_ip_ranges` is true or a public `REMOTE_ADDR`/`HTTP_X_FORWARDED_FOR` is supplied in server params [unverified how the test env sets this]. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:58,67-100 @7.x]
-- `DNT: 1` or `Sec-GPC: 1` server headers make the request untrackable, which is the cheapest negative test. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:257-290 @7.x]
+- Requests from a logged-in admin client are not tracked; use an anonymous client (or log out) for hit tests. [code: app/bundles/PageBundle/Model/PageModel.php:416-418 @7.x]
+- Loopback/private IPs are untrackable unless `track_private_ip_ranges` is true or a public `REMOTE_ADDR`/`HTTP_X_FORWARDED_FOR` is supplied in server params [unverified how the test env sets this]. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:58,67-100 @838c9c772ec]
+- `DNT: 1` or `Sec-GPC: 1` server headers make the request untrackable, which is the cheapest negative test. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:257-290 @838c9c772ec]
 - For `/mtc` and `/mtc/event` with a privacy signal, copy `PageBundle/Tests/Controller/UntrackedVisitorPixelFunctionalTest.php`: a previously tracked visitor (cookie kept) sending DNT/GPC, or on an excluded IP, must get null `id`/`sid`/`device_id`, no tracking cookie and no new hit, and a tracked visitor must still be recognised (unreleased on 7.x (7.3.0-rc) [PR #18013]). [code: app/bundles/PageBundle/Tests/Controller/UntrackedVisitorPixelFunctionalTest.php:59-155 @7.x]
 
 ## Skeleton: functional hit test
@@ -66,7 +66,7 @@ final class TrackingPixelUtmFunctionalTest extends MauticMysqlTestCase
     }
 }
 ```
-The pattern (anonymous request → assert `page_hits` → assert side tables) follows `PageControllerTest::testLandingPageWithUtmTracking` and `PublicControllerFunctionalTest::testTrackingImageAction`; `logoutUser()` is defined on `AbstractMauticTestCase`. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:135 @7.x] [code: app/bundles/PageBundle/Tests/Controller/PublicControllerFunctionalTest.php:27 @7.x]
+The pattern (anonymous request → assert `page_hits` → assert side tables) follows `PageControllerTest::testLandingPageWithUtmTracking` and `PublicControllerFunctionalTest::testTrackingImageAction`; `logoutUser()` is defined on `AbstractMauticTestCase`. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:125 @7.x] [code: app/bundles/PageBundle/Tests/Controller/PublicControllerFunctionalTest.php:27 @7.x]
 
 ## Skeleton: link rewriting unit test
 Copy a case from `TrackableModelTest.php`: build the model with mocked `RedirectModel`, call `parseContentForTrackables($html, [], 'email', 1)`, and assert `{trackable=...}` replaced `href` values and that `data-mautic-disable-tracking="true"` links are unchanged. [code: app/bundles/PageBundle/Tests/Model/TrackableModelTest.php @7.x]

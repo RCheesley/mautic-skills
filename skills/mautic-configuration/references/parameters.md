@@ -39,11 +39,11 @@ Owning bundle: CoreBundle. Declared in `app/bundles/CoreBundle/Config/config.php
 
 | Parameter | Default | Type | UI | Meaning | Bundle | Citation |
 |---|---|---|---|---|---|---|
-| `site_url` | `''` | string | coreconfig "Site URL" (required, https default) | Public base URL. Drives the router context, https forcing, the secure cookie, the SAML entity id, the ElFinder URL and the installed check. | Core | [C] [code: app/bundles/CoreBundle/Form/Type/ConfigType.php:51-68 @7.x] [code: app/AppKernel.php:272-283 @7.x] |
+| `site_url` | `''` | string | coreconfig "Site URL" (required, https default) | Public base URL. Drives the router context, https forcing, the secure cookie, the SAML entity id, the ElFinder URL and the installed check. | Core | [C] [code: app/bundles/CoreBundle/Form/Type/ConfigType.php:51-68 @7.x] [code: app/AppKernel.php:284-295 @7.x] |
 | `webroot` | `''` | string | coreconfig "Mautic's root URL Landing Page" | Landing Page id shown at `/` instead of the dashboard redirect. | Core | [C] [code: app/bundles/CoreBundle/Controller/DefaultController.php:33-40 @7.x] |
 | `404_page` | `''` | string | coreconfig "404 page" | Landing Page id rendered for not-found responses when published. | Core | [C] [code: app/bundles/CoreBundle/Controller/CommonController.php:571-580 @7.x] |
-| `cache_path` | `'%kernel.project_dir%/var/cache'` | string | coreconfig "Path to the cache directory" | Kernel cache root `<cache_path>/<env>`; read from local.php only. | Core | [C] [code: app/AppKernel.php:316-325 @7.x] |
-| `log_path` | `'%kernel.project_dir%/var/logs'` | string | coreconfig "Path to logs directory" | Kernel log dir and Mautic log handler path. | Core | [C] [code: app/AppKernel.php:327-334 @7.x] [code: app/bundles/CoreBundle/Monolog/Handler/FileLogHandler.php:14-24 @7.x] |
+| `cache_path` | `'%kernel.project_dir%/var/cache'` | string | coreconfig "Path to the cache directory" | Kernel cache root `<cache_path>/<env>`; read from local.php only. | Core | [C] [code: app/AppKernel.php:328-337 @7.x] |
+| `log_path` | `'%kernel.project_dir%/var/logs'` | string | coreconfig "Path to logs directory" | Kernel log dir and Mautic log handler path. | Core | [C] [code: app/AppKernel.php:339-346 @7.x] [code: app/bundles/CoreBundle/Monolog/Handler/FileLogHandler.php:14-24 @7.x] |
 | `max_log_files` | `7` | int | — | Rotating log retention for the `mautic` channel. | Core | [C] [code: app/bundles/CoreBundle/Monolog/Handler/FileLogHandler.php:16 @7.x] |
 | `log_file_name` | `'mautic_%kernel.environment%.php'` | string | — | Mautic log file name. | Core | [C] [code: app/bundles/CoreBundle/Monolog/Handler/FileLogHandler.php:15 @7.x] |
 | `image_path` | `'media/images'` | string | coreconfig "Path to images directory" | Webroot-relative image dir for ElFinder; `.`/`..` rejected. | Core | [C] [code: app/bundles/CoreBundle/Loader/EnvVars/ElFinderEnvVars.php:15-20 @7.x] [code: app/bundles/CoreBundle/Tests/Functional/EventListener/ConfigSubscriberTest.php:56-105 @7.x] |
@@ -61,10 +61,10 @@ Owning bundle: CoreBundle. Declared in `app/bundles/CoreBundle/Config/config.php
 | `db_name` | `''` | string | — (restricted) | Database name. | Core | [C] [code: app/config/config.php:153 @7.x] |
 | `db_user` | `''` | string | — (restricted) | DB user. | Core | [C] [code: app/config/config.php:154 @7.x] |
 | `db_password` | `''` | string | — (restricted) | DB password. | Core | [C] [code: app/config/config.php:155 @7.x] |
-| `db_table_prefix` | `''` | string | — (restricted) | Table prefix; becomes constant `MAUTIC_TABLE_PREFIX` and the migrations table prefix. | Core | [C] [code: app/AppKernel.php:222-232 @7.x] [code: app/bundles/CoreBundle/Loader/EnvVars/MigrationsEnvVars.php:14 @7.x] |
+| `db_table_prefix` | `''` | string | — (restricted) | Table prefix; becomes constant `MAUTIC_TABLE_PREFIX` and the migrations table prefix. | Core | [C] [code: app/AppKernel.php:234-244 @7.x] [code: app/bundles/CoreBundle/Loader/EnvVars/MigrationsEnvVars.php:14 @7.x] |
 | `db_host_ro` | `null` | null | — | Read-replica host; when set, the connection uses `PrimaryReadReplicaConnectionWrapper` (compile time). | Core | [C] [code: app/config/config.php:172-185 @7.x] |
 | `locale` | `'en_US'` | string | coreconfig "Default language" | Default locale; saving downloads the language pack. | Core | [C] [code: app/config/config.php:84 @7.x] [code: app/bundles/CoreBundle/EventListener/ConfigSubscriber.php:54-74 @7.x] |
-| `secret_key` | `'temp'` | string | — (restricted) | `framework.secret`, encryption key, session-name salt, remember-me key, mail hash. Generated at install and on save if missing. | Core | [C] [code: app/config/config.php:74 @7.x] [code: app/bundles/CoreBundle/Helper/EncryptionHelper.php:39 @7.x] [code: app/bundles/InstallBundle/Install/InstallService.php:518 @7.x] |
+| `secret_key` | `'temp'` | string | — (restricted) | `framework.secret`, encryption key, session-name salt, remember-me key, mail hash. Generated at install and on save if missing. | Core | [C] [code: app/config/config.php:74 @7.x] [code: app/bundles/CoreBundle/Helper/EncryptionHelper.php:39 @7.x] [code: app/bundles/InstallBundle/Install/InstallService.php:518 @838c9c772ec] |
 | `dev_hosts` | `[]` | array | — | Extra IPs allowed to use the dev front controller. | Core | [C] [code: app/middlewares/Dev/IpRestrictMiddleware.php:33-35 @7.x] |
 | `trusted_hosts` | `[]` | array | coreconfig "Trusted hosts" | Host allow-list (`Request::setTrustedHosts`); domains or regexps. | Core | [C] [code: app/middlewares/TrustMiddleware.php:38-40 @7.x] [code: app/bundles/CoreBundle/Form/Type/ConfigType.php:190-250 @7.x] |
 | `trusted_proxies` | `[]` | array | coreconfig "Trusted proxies" | Proxy IPs/CIDRs; mandatory behind an SSL-terminating proxy. | Core | [C] [code: app/middlewares/TrustMiddleware.php:34-36 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#cors-settings] |
@@ -157,7 +157,7 @@ Declared in `app/bundles/CacheBundle/Config/config.php:13-37`. There is no UI ta
 
 | Parameter | Default | Type | UI | Meaning | Bundle | Citation |
 |---|---|---|---|---|---|---|
-| `cache_adapter` | `'mautic.cache.adapter.filesystem'` | string | — | App cache adapter service id. The alternatives are memcached, redis and redis_tag_aware. In 8.x the value is a class name. | Cache | [code: app/bundles/CacheBundle/Config/services.php:20-45 @7.x] [code: UPGRADE-8.0.md:267 @8.x] |
+| `cache_adapter` | `'mautic.cache.adapter.filesystem'` | string | — | App cache adapter service id. The alternatives are memcached, redis and redis_tag_aware. In 8.x the value is a class name. | Cache | [code: app/bundles/CacheBundle/Config/services.php:20-45 @7.x] [code: UPGRADE-8.0.md:273 @8.x] |
 | `cache_adapter_tag_aware` | `'mautic.cache.adapter.filesystem'` | string | — | Tag-aware adapter service id. | Cache | [code: app/bundles/CacheBundle/Config/config.php:13-37 @7.x] |
 | `cache_prefix` | `''` | string | — | Cache key prefix. | Cache | same |
 | `cache_lifetime` | `86400` | int | — | Default TTL in seconds. | Cache | same |
@@ -214,7 +214,7 @@ Declared in `app/bundles/EmailBundle/Config/config.php:137-224` = **[E]**. Behav
 | `resubscribe_message` | `null` | null | emailconfig "Resubscribed confirmation message" | Default text. | Email | [E] |
 | `email_default_preference_center_id` | `null` | null | emailconfig "Default Preference Center Landing Page" | Resolved at unsubscribe time. | Email | [E] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#unsubscribe-settings] |
 | `email_default_utm_source` / `_medium` / `_campaign` / `_content` | `null` | null | emailconfig "Default UTM ..." | Pre-fill new Emails only. | Email | [E] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#message-settings] |
-| `monitored_email` | nested `general`, `EmailBundle_bounces`, `EmailBundle_unsubscribes`, `EmailBundle_replies` | array | emailconfig "Monitored inbox" | IMAP mailboxes; passwords preserved and incomplete entries reset on save. | Email | [E] [code: app/bundles/EmailBundle/EventListener/ConfigSubscriber.php:43-62 @7.x] |
+| `monitored_email` | nested `general`, `EmailBundle_bounces`, `EmailBundle_unsubscribes`, `EmailBundle_replies` | array | emailconfig "Monitored inbox" | IMAP mailboxes; passwords preserved and incomplete entries reset on save. | Email | [E] [code: app/bundles/EmailBundle/EventListener/ConfigSubscriber.php:43-62 @838c9c772ec] |
 | `mailer_is_owner` | `false` | bool | emailconfig "Mailer is owner" | Send as the Contact owner; excluded from the audit log. | Email | [E] [code: app/bundles/ConfigBundle/Service/ConfigChangeLogger.php:21 @7.x] |
 | `disable_unsubscribe_link_header` | `false` | bool | emailconfig "Disable unsubscribe link in header" | Suppress RFC 8058 List-Unsubscribe headers. | Email | [E] |
 | `default_signature_text` | `null` | null | emailconfig "Default Email signature" | Signature. | Email | [E] |
@@ -316,7 +316,7 @@ Declared in `app/bundles/PageBundle/Config/config.php:94-107` = **[P]**. Behavio
 | Parameter | Default | Type | UI | Meaning | Bundle | Citation |
 |---|---|---|---|---|---|---|
 | `cat_in_page_url` | `false` | bool | pageconfig "Show Category in Page URL?" | Category slug in Landing Page URLs. | Page | [P] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#landing-page-settings] |
-| `google_analytics` | `null` | null | pageconfig "Analytics script" | Raw script; htmlspecialchars on save. | Page | [P] [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:71-73 @7.x] |
+| `google_analytics` | `null` | null | pageconfig "Analytics script" | Raw script; htmlspecialchars on save. | Page | [P] [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:73-75 @7.x] |
 | `track_contact_by_ip` | `false` | bool | trackingconfig "Identify visitors by IP" | IP-based identification. | Page | [P] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#mautic-tracking-settings] |
 | `google_analytics_id` | `null` | null | trackingconfig "Google Analytics ID" | GA id. | Page | [P] |
 | `google_analytics_trackingpage_enabled` / `_landingpage_enabled` / `_anonymize_ip` | `false` | bool | trackingconfig "Enabled on your tracking Landing Page" / "Mautic Landing Page" / "IP Anonymization" | GA placement. | Page | [P] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#google-analytics] |
@@ -390,7 +390,7 @@ Declared in `app/bundles/WebhookBundle/Config/config.php:45-61` = **[W]**. Meani
 |---|---|---|---|---|---|---|
 | `image_path_exclude` | `['flags','mejs']` | array | — | Folders hidden in the builder asset manager *(inferred)*. | GrapesJsBuilderBundle | [code: plugins/GrapesJsBuilderBundle/Config/config.php:44-45 @7.x] |
 | `static_url` | `''` | string | — | *(inferred)* | GrapesJsBuilderBundle | same |
-| `website_snapshot_url` | `'https://mautic.net/api/snapshot'` | string | — | Focus Item snapshot service. | MauticFocusBundle | [code: plugins/MauticFocusBundle/Config/config.php:66-67 @7.x] |
+| `website_snapshot_url` | `'https://mautic.net/api/snapshot'` | string | — | Focus Item snapshot service. | MauticFocusBundle | [code: plugins/MauticFocusBundle/Config/config.php:70-71 @7.x] |
 | `website_snapshot_key` | `''` | string | — | Snapshot key. | MauticFocusBundle | same |
 | `twitter_handle_field` | `'twitter'` | string | social_config "Twitter Handle Field" (only when the plugin is published) | Contact field holding the Twitter handle. | MauticSocialBundle | [code: plugins/MauticSocialBundle/Config/config.php:92 @7.x] [code: plugins/MauticSocialBundle/EventListener/ConfigSubscriber.php:29-31 @7.x] |
 
@@ -401,7 +401,7 @@ These keys have no typed default, no `mautic.<key>` container parameter and no e
 
 | Key | Where | Meaning | Citation |
 |---|---|---|---|
-| `anonymize_ip` | trackingconfig "Anonymize IP" (form default false) | Stop storing full IPs; turning it on anonymises existing IPs. | [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:42-65 @7.x] [code: app/bundles/ConfigBundle/EventListener/ConfigSubscriber.php:43-49 @7.x] |
+| `anonymize_ip` | trackingconfig "Anonymize IP" (form default false) | Stop storing full IPs; turning it on anonymises existing IPs. | [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:42-65 @838c9c772ec] [code: app/bundles/ConfigBundle/EventListener/ConfigSubscriber.php:43-49 @7.x] |
 | `accent` | themeconfig | Theme accent colour *(inferred)*. | [code: app/bundles/CoreBundle/EventListener/ConfigThemeSubscriber.php:21-38 @7.x] |
 | `sysinfo_disabled` | local.php | Hides and denies `/s/sysinfo`. | [code: app/bundles/ConfigBundle/Controller/SysinfoController.php:23 @7.x] |
 | `transifex_username`, `transifex_password` | local.php | Restricted in prod; the password is excluded from the audit log. | [code: app/config/security.php:213-215 @7.x] |

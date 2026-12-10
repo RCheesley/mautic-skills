@@ -45,7 +45,7 @@ as the working directory and run as the web-server user. SQL assumes no table pr
 - Messenger transports `email` and `hit` default to `sync://` (no worker). Any other DSN queues messages until
   `messenger:consume <transport>` runs. [code: app/bundles/MessengerBundle/Config/config.php:7-8 @7.x]
 - Logged-in Mautic Users are never tracked. Test public behaviour (hits, opens, form-driven Points, decisions) in a
-  private window. [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:49-60 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:410-412 @7.x]
+  private window. [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:49-60 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:416-418 @7.x]
 - A real `MAUTIC_<KEY>` environment variable beats anything saved in the UI, and the UI shows the local.php value.
   Check the environment before trusting the Configuration screen. [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:91-105 @7.x] [code: app/bundles/ConfigBundle/Controller/ConfigController.php:270-294 @7.x]
 
@@ -90,7 +90,7 @@ Forms, Points or the API. **DNC** (Do Not Contact) is a `lead_donotcontact` row;
    - Confirm: `SELECT * FROM message_queue WHERE lead_id=<id>;` [code: app/bundles/ChannelBundle/Entity/MessageQueueRepository.php:36-64 @7.x]
    - Fix: run `mautic:messages:send` on cron. [code: app/bundles/ChannelBundle/Entity/MessageQueueRepository.php:36-64 @7.x]
 7. **"Sent" but never delivered: a queue DSN with no worker.** With a queue DSN, "sent" means "queued": stats exist
-   and counters rise even if the worker later fails. [code: app/bundles/EmailBundle/Helper/MailHelper.php:409-421 @7.x]
+   and counters rise even if the worker later fails. [code: app/bundles/EmailBundle/Helper/MailHelper.php:410-422 @7.x]
    - Confirm: `messenger_dsn_email` is not `sync://` and no `messenger:consume email` runs. See §14.
 8. **The transport rejects mail.** With `sync://` the SMTP/API call runs inside the request or cron command, so
    errors show there. [code: app/bundles/MessengerBundle/Config/config.php:7-13 @7.x]
@@ -124,11 +124,11 @@ Detail: mautic-emails, mautic-cron-and-queues.
    - Fix: test with a real Segment send to a test Segment. [kb: https://kb.mautic.org/article/how-to-test-emails-in-mautic.html]
 3. **The open was filtered.** Opens are ignored when the IP is untrackable or the bot heuristic fires (at least 60%
    of: opened within 2 s of sending, blocked IP, bot user agent). [code: app/bundles/EmailBundle/Model/EmailModel.php:451-461 @7.x] [code: app/bundles/EmailBundle/Helper/BotRatioHelper.php:35-85 @7.x]
-   Untrackable includes `DNT: 1`, `Sec-GPC: 1`, prefetch and IPs in `do_not_track_ips`. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:257-290,315-352 @7.x]
+   Untrackable includes `DNT: 1`, `Sec-GPC: 1`, prefetch and IPs in `do_not_track_ips`. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:257-290,315-352 @838c9c772ec]
    On 7.x (unreleased, 7.3) an open is also ignored when the Contact turned activity tracking off: the image loads but
    nothing is recorded and "Opens email" does not fire. [code: app/bundles/EmailBundle/Model/EmailModel.php:443-448,686-691 @7.x] [PR #18006]
-   - Confirm: `SELECT purpose, allowed, source FROM lead_tracking_preferences WHERE lead_id=<id>;` [code: app/bundles/LeadBundle/Entity/TrackingPreference.php:38-61 @7.x]
-4. **No pixel.** The open pixel is appended only when `mailer_append_tracking_pixel` is on. [code: app/bundles/EmailBundle/Helper/MailHelper.php:813-823 @7.x]
+   - Confirm: `SELECT purpose, allowed, source FROM lead_tracking_preferences WHERE lead_id=<id>;` [code: app/bundles/LeadBundle/Entity/TrackingPreference.php:40-63 @7.x]
+4. **No pixel.** The open pixel is appended only when `mailer_append_tracking_pixel` is on. [code: app/bundles/EmailBundle/Helper/MailHelper.php:816-826 @7.x]
 5. **Links not rewritten.** Links are rewritten to `/r/<redirect>` unless `disable_trackable_urls` is on or the link
    has `data-mautic-disable-tracking="true"`. [code: app/bundles/EmailBundle/EventListener/BuilderSubscriber.php:228-317 @7.x] [code: app/bundles/PageBundle/Model/TrackableModel.php:762-773 @7.x]
    - A link that opts out with that attribute but shares a prefix with a tracked link (`https://example.com/` and
@@ -142,7 +142,7 @@ Detail: mautic-emails, mautic-cron-and-queues.
    [code: app/bundles/EmailBundle/Controller/PublicController.php:906-921 @7.x] [PR #18061] [PR #18065]
    - Confirm: the log shows that error for each signed tracking request.
 7. **The click was a bot or untrackable.** No hit is recorded when `ct` points to a stat flagged as a bot click or the
-   request is untrackable. [code: app/bundles/PageBundle/Model/PageModel.php:410-416,427-433,460-463 @7.x]
+   request is untrackable. [code: app/bundles/PageBundle/Model/PageModel.php:416-422,433-439,466-469 @7.x]
 
 Note: the first valid open sets `is_read` once; later opens only append `open_details`. [code: app/bundles/EmailBundle/Model/EmailModel.php:463-557 @7.x]
 Detail: mautic-emails, mautic-pages-and-tracking.
@@ -208,7 +208,7 @@ Detail: mautic-segments.
    - Testing while logged in to Mautic does not trigger page-visit decisions; use a private window. [docs: https://docs.mautic.org/en/7.2/campaigns/troubleshooting_campaigns.html#page-visits-aren-t-recognized]
    - A decision fires once per rotation. [code: app/bundles/CampaignBundle/Entity/EventRepository.php:56-129 @7.x]
    - "Visits a page" URL patterns also match as substrings. [code: app/bundles/EmailBundle/Helper/UrlMatcher.php:10-64 @7.x]
-   - With an async `hit` transport, decisions run only after `messenger:consume` runs. [code: app/bundles/PageBundle/Model/PageModel.php:465-507 @7.x]
+   - With an async `hit` transport, decisions run only after `messenger:consume` runs. [code: app/bundles/PageBundle/Model/PageModel.php:471-513 @7.x]
 6. **The "no" path never runs.** It runs in the trigger's inactive phase once the earliest "no" delay has elapsed.
    [code: app/bundles/CampaignBundle/Executioner/Helper/InactiveHelper.php:48-146 @7.x] A root decision next to a
    root action never sends Contacts down its "no" path. [code: app/bundles/CampaignBundle/Entity/LeadRepository.php:220-234 @7.x]
@@ -220,7 +220,7 @@ Detail: mautic-segments.
    `campaign_time_wait_on_event_false` (default `PT1H`). [code: app/bundles/CampaignBundle/Executioner/Dispatcher/ActionDispatcher.php:35-107 @7.x]
    An event type from a disabled or removed plugin cannot execute (`TypeNotFoundException`). [code: app/bundles/CampaignBundle/EventCollector/EventCollector.php:26-84 @7.x]
 9. **Events added later did not run for existing Contacts.** `mautic:campaigns:resume-stuck` does not run them for
-   Contacts who already passed that point. [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:743-744 @7.x]
+   Contacts who already passed that point. [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:764-765 @7.x]
 10. **A condition was false at the moment it was reached.** Conditions are evaluated immediately; Contacts do not wait.
     [code: app/bundles/CampaignBundle/Executioner/Event/ConditionExecutioner.php:33-85 @7.x]
     - An action straight after a condition ran before the condition had settled its yes/no path, and the Contact could
@@ -237,17 +237,17 @@ Detail: mautic-campaigns, mautic-cron-and-queues.
 ### Not tracked
 1. **You are logged in to Mautic.** Logged-in Users, `Blocked-Tracking` cookies, bots and console contexts are never
    tracked. [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:49-60 @7.x]
-2. **The browser opted out.** `DNT: 1` or `Sec-GPC: 1` is never tracked. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:276-286 @7.x]
+2. **The browser opted out.** `DNT: 1` or `Sec-GPC: 1` is never tracked. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:288-298 @7.x]
    On 7.x (unreleased, 7.3) `/mtc` and `/mtc/event` also stop recognising such a visitor from an old cookie: they
-   return null IDs, set no cookie and store no IP. [code: app/bundles/PageBundle/Controller/PublicController.php:424-434,586-593 @7.x] [PR #18013]
-3. **Private-network IP.** Not tracked unless `track_private_ip_ranges` is true. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:58 @7.x]
+   return null IDs, set no cookie and store no IP. [code: app/bundles/PageBundle/Controller/PublicController.php:426-436,626-633 @7.x] [PR #18013]
+3. **Private-network IP.** Not tracked unless `track_private_ip_ranges` is true. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:71 @7.x]
 4. **CORS blocks `/mtc/event`.** The script then falls back to the third-party-cookie pixel. Allow the embedding origin.
    [code: app/bundles/PageBundle/EventListener/BuildJsSubscriber.php:76-128 @7.x] CORS is restricted by default.
    [code: app/bundles/CoreBundle/Config/config.php:702 @7.x]
-5. **Only the essential script loaded.** `/mautic-essential.js` alone makes no tracking request. [code: app/bundles/PageBundle/Resources/views/FormTheme/Config/_config_trackingconfig_widget.html.twig:27-85 @7.x]
-6. **Async `hit` transport.** Hits stay bare rows until `messenger:consume hit` runs. [code: app/bundles/PageBundle/Model/PageModel.php:468-529 @7.x]
+5. **Only the essential script loaded.** `/mautic-essential.js` alone makes no tracking request. [code: app/bundles/PageBundle/Resources/views/FormTheme/Config/_config_trackingconfig_widget.html.twig:27-85 @838c9c772ec]
+6. **Async `hit` transport.** Hits stay bare rows until `messenger:consume hit` runs. [code: app/bundles/PageBundle/Model/PageModel.php:474-535 @7.x]
 7. **`/mtc/event` returns HTTP 500 (`TypeError` for `TrackingEvent`).** On 7.2.x this happens while the short-lived
-   `Blocked-Tracking` cookie is set; 7.x (unreleased, 7.3) returns `{"success":0}` instead. [code: app/bundles/PageBundle/Controller/PublicController.php:436-439 @7.x] [PR #18028]
+   `Blocked-Tracking` cookie is set; 7.x (unreleased, 7.3) returns `{"success":0}` instead. [code: app/bundles/PageBundle/Controller/PublicController.php:438-441 @7.x] [PR #18028]
 
 ### Anonymous duplicates
 - A new anonymous Contact is created for every untracked browser; `track_contact_by_ip` (default off) reuses the
@@ -261,14 +261,14 @@ Detail: mautic-campaigns, mautic-cron-and-queues.
 
 ### Unexpected merges
 - A form submission whose unique identifier matches an existing Contact merges the tracked anonymous Contact into it.
-  [code: app/bundles/FormBundle/Model/SubmissionModel.php:1049-1088 @7.x] On 7.x (unreleased, 7.3) this merge does not
-  happen for kiosk forms or untrackable submitters. [code: app/bundles/FormBundle/Model/SubmissionModel.php:1064-1066 @7.x] [PR #17868]
+  [code: app/bundles/FormBundle/Model/SubmissionModel.php:1077-1116 @7.x] On 7.x (unreleased, 7.3) this merge does not
+  happen for kiosk forms or untrackable submitters. [code: app/bundles/FormBundle/Model/SubmissionModel.php:1092-1094 @7.x] [PR #17868]
 - A tracking hit with publicly-updatable unique-identifier fields in the query merges the anonymous Contact into the
   identified one. [code: app/bundles/LeadBundle/Helper/ContactRequestHelper.php:45-200 @7.x]
 - API PATCH with identifiers matching another Contact merges that Contact into the URL Contact. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:616-628 @7.x]
 - The default duplicate operator is OR across unique identifiers (docs say AND). [code: app/bundles/LeadBundle/Config/config.php:356-357 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#managing-duplicates]
-- Merged values come from the most recently modified Contact, not the winner. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:119-271 @7.x]
-- The loser's id resolves to the winner forever, including through the API. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:46-78 @7.x]
+- Merged values come from the most recently modified Contact, not the winner. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:119-271 @838c9c772ec]
+- The loser's id resolves to the winner forever, including through the API. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:46-78 @838c9c772ec]
 
 Detail: mautic-pages-and-tracking, mautic-contacts.
 
@@ -277,34 +277,34 @@ Detail: mautic-pages-and-tracking, mautic-contacts.
 ## 6. Form submission does not create or update a Contact
 
 1. **A field error stopped everything.** Any field error persists nothing: no Contact update, no submission, no
-   actions. [code: app/bundles/FormBundle/Model/SubmissionModel.php:336-338 @7.x]
+   actions. [code: app/bundles/FormBundle/Model/SubmissionModel.php:339-341 @7.x]
 2. **The form is unpublished, outside its window or over its limit.** `/form/submit` checks exists, publish window,
    published state, then submission limit. [code: app/bundles/FormBundle/Controller/PublicController.php:183-271 @7.x]
    Manually copied HTML of an unpublished form still renders but submit refuses it; the automatic JS embed returns
    nothing for it. [code: app/bundles/FormBundle/Controller/PublicController.php:660-674 @7.x]
 3. **No field is mapped to a Contact field.** Then no Contact is created or updated; from a logged-in admin browser
-   `lead_id` is NULL. [code: app/bundles/FormBundle/Model/SubmissionModel.php:282-287 @7.x] [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:51-60 @7.x]
+   `lead_id` is NULL. [code: app/bundles/FormBundle/Model/SubmissionModel.php:285-290 @7.x] [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:51-60 @7.x]
 4. **You tested while logged in.** Logged-in Users are not tracked, so the submission attaches to nobody. [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:49-60 @7.x]
 5. **The email conflicts with the tracked Contact.** If it matches nobody, a new Contact is created and the tracked one
-   is not overwritten. [code: app/bundles/FormBundle/Model/SubmissionModel.php:1090-1110 @7.x]
-6. **Empty values.** Empty mapped values never clear Contact fields. [code: app/bundles/FormBundle/Model/SubmissionModel.php:1127 @7.x]
-7. **Kiosk mode.** It ignores the tracked Contact and reuses an email match without merging. [code: app/bundles/FormBundle/Model/SubmissionModel.php:963-976 @7.x]
+   is not overwritten. [code: app/bundles/FormBundle/Model/SubmissionModel.php:1118-1138 @7.x]
+6. **Empty values.** Empty mapped values never clear Contact fields. [code: app/bundles/FormBundle/Model/SubmissionModel.php:1155 @7.x]
+7. **Kiosk mode.** It ignores the tracked Contact and reuses an email match without merging. [code: app/bundles/FormBundle/Model/SubmissionModel.php:991-1004 @7.x]
    On 7.x (unreleased, 7.3) kiosk submissions also store no IP address or device ID. [PR #17847]
 8. **The submitter is untrackable (7.x, unreleased 7.3).** With `DNT: 1`, `Sec-GPC: 1`, a bot or a prefetch request the
    submission is treated like kiosk mode: no tracked-Contact lookup, no IP, device or cookie, no merge into the tracked
    Contact, and a form with no Contact field creates no anonymous Contact. Mapped fields still update the matched
-   Contact. [code: app/bundles/FormBundle/Model/SubmissionModel.php:138-145,318-319,423-429 @7.x] [PR #17868]
+   Contact. [code: app/bundles/FormBundle/Model/SubmissionModel.php:138-145,318-319,423-429 @838c9c772ec] [PR #17868]
    - Confirm: test from a browser with DNT and GPC off, in a private window.
-9. **An action threw `ValidationException`.** The saved submission is deleted; Emails already sent stay sent. [code: app/bundles/FormBundle/Model/SubmissionModel.php:377-388 @7.x]
+9. **An action threw `ValidationException`.** The saved submission is deleted; Emails already sent stay sent. [code: app/bundles/FormBundle/Model/SubmissionModel.php:380-391 @7.x]
 10. **The Campaign did not pick it up.** A submission adds the Contact to every published Campaign that uses the form as
-   a source. [code: app/bundles/FormBundle/Model/SubmissionModel.php:396-403 @7.x] On 7.x this needs a Contact; an
+   a source. [code: app/bundles/FormBundle/Model/SubmissionModel.php:399-406 @7.x] On 7.x this needs a Contact; an
    untrackable submission with no Contact field joins no Campaign. [PR #17868]
 11. **The visitor is not sent back after submitting (7.2.2 and later).** The `return` URL, or the Referer, is used only
    when it is relative, same-origin with `site_url`, or matches a CORS Valid Domains entry; otherwise it is dropped,
    so "Return to page" and error redirects do nothing. [code: app/bundles/FormBundle/Controller/PublicController.php:106-178,276-286,532-560 @7.x] [PR #16507]
    - Fix: add the embedding site to Configuration > System Settings > CORS Valid Domains. [docs: https://docs.mautic.org/en/7.2/configuration/settings.html]
 
-Not a cause: `saveResult=false` keeps the value out of results but still updates mapped fields. [code: app/bundles/FormBundle/Model/SubmissionModel.php:304-306 @7.x]
+Not a cause: `saveResult=false` keeps the value out of results but still updates mapped fields. [code: app/bundles/FormBundle/Model/SubmissionModel.php:307-309 @7.x]
 Detail: mautic-forms.
 
 ---
@@ -350,16 +350,16 @@ Errors use `{"errors":[{"code","message","details","type"}]}`. [code: app/bundle
 | 401 `invalid_grant` | Invalid or expired access token (lifetime 60 min) | Refresh the token | [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:58-101 @7.x] [code: app/bundles/CoreBundle/Loader/EnvVars/ApiEnvVars.php:13-17 @7.x] |
 | 401 on Basic Auth with a correct password | The password scores below zxcvbn 3 | Reset the User's password | [code: app/bundles/UserBundle/EventListener/PasswordSubscriber.php:28-47 @7.x] |
 | 400 `invalid_client` | Wrong client id/secret, or grant not allowed (`client_credentials` only when an admin created the client; `password` never) | Recreate the client as an admin | [code: app/bundles/ApiBundle/Controller/ClientController.php:207-211 @7.x] |
-| 400 | Validation failure, or batch over `api_batch_max_limit` (200) | Read `details` | [code: app/bundles/ApiBundle/Controller/CommonApiController.php:605-617 @7.x] [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:728-736 @7.x] |
-| 422 | Validation with a 422 cause, for example unpublishing a Segment that a Campaign or Segment uses | Remove the dependency first | [code: app/bundles/ApiBundle/Controller/CommonApiController.php:605-617 @7.x] [code: app/bundles/LeadBundle/EventListener/SegmentSubscriber.php:73-115 @7.x] |
-| 409 | Entity checked out; only Emails implement this on 7.x. Deleting a field used in a Segment filter is also 409 | Release the lock / remove the filter | [code: app/bundles/ApiBundle/Controller/CommonApiController.php:491-520 @7.x] [code: app/bundles/LeadBundle/Field/EventListener/LeadFieldSubscriber.php:33-52 @7.x] |
+| 400 | Validation failure, or batch over `api_batch_max_limit` (200) | Read `details` | [code: app/bundles/ApiBundle/Controller/CommonApiController.php:611-623 @7.x] [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:728-736 @7.x] |
+| 422 | Validation with a 422 cause, for example unpublishing a Segment that a Campaign or Segment uses | Remove the dependency first | [code: app/bundles/ApiBundle/Controller/CommonApiController.php:611-623 @7.x] [code: app/bundles/LeadBundle/EventListener/SegmentSubscriber.php:73-115 @7.x] |
+| 409 | Entity checked out; only Emails implement this on 7.x. Deleting a field used in a Segment filter is also 409 | Release the lock / remove the filter | [code: app/bundles/ApiBundle/Controller/CommonApiController.php:495-524 @7.x] [code: app/bundles/LeadBundle/Field/EventListener/LeadFieldSubscriber.php:33-52 @7.x] |
 | 500 | A `where` clause missing `col` or `expr` | Fix the clause | [code: app/bundles/CoreBundle/Entity/CommonRepository.php:1610-1706 @7.x] |
 | 401 "Full authentication is required" on a public path such as `/api-keys` | 7.2.0–7.2.2 matched access control on `^/api`, not the `/api/` boundary | Fixed on the 7.2 branch after 7.2.2; avoid such paths until then | [PR #18058] |
 
 Silent traps (no error at all):
 - `publishedOnly` and `searchFilter` are ignored over HTTP; use `published` and `search`. [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:167 @7.x]
 - A batch with failed items still returns 201 or 200; check `statusCodes`. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:274-331 @7.x]
-- Publish fields are dropped when the caller lacks publish permission. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:523-540 @7.x]
+- Publish fields are dropped when the caller lacks publish permission. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:527-544 @7.x]
 - v2 validation errors are 400, never 422. [code: app/config/config.php:433-477 @7.x]
 - A UI AJAX call with a bad CSRF token gets HTTP 200 with a `flashes` error, not 403. [code: app/bundles/CoreBundle/EventListener/RequestSubscriber.php:34-63 @7.x]
 
@@ -422,7 +422,7 @@ Detail: mautic-configuration, mautic-architecture, mautic-dev-environment.
    `doctrine:migration:migrate --no-interaction`, `cache:clear`. [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#updating-mautic-composer-based-installs]
 6. **Ran as root.** Run update commands as the web-server user. [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#running-update-commands-as-the-web-server-user]
 7. **A migration re-ran or skipped unexpectedly.** `preUp()` skips only when every assertion is true. [code: app/bundles/CoreBundle/Doctrine/PreUpAssertionMigration.php:26-45 @7.x]
-   Green functional tests do not prove a migration works. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x]
+   Green functional tests do not prove a migration works. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x]
 8. **Plugin schema did not update.** Plugin migrations run only when the plugin `version` was bumped. See §12. [code: app/bundles/PluginBundle/Helper/ReloadHelper.php:67-95 @7.x]
 9. **Known 7.1 → 7.2 migration failures**, fixed on the 7.2 branch after 7.2.2 (not in a release or on 7.x yet):
    - `Version20211209022550` fails with more than one Role (role rows hydrated as `[Role, user_count]`). [PR #17274]
@@ -441,7 +441,7 @@ Detail: mautic-upgrades-and-versions, mautic-contributing.
 1. **Wrong cache command.** `mautic:cache:clear` empties only the Mautic data cache pool; Symfony `cache:clear`
    rebuilds `var/cache` and also clears that pool. [code: app/bundles/CacheBundle/Command/ClearCacheCommand.php:28-31 @7.x] [code: app/bundles/CacheBundle/EventListener/CacheClearSubscriber.php:26-42 @7.x]
 2. **Compile-time settings.** `cookie_secure` from the `site_url` scheme, `db_host_ro`, `cache_path`/`log_path` and
-   https route forcing need `bin/console cache:clear` after a manual edit. [code: app/config/config.php:35-44 @7.x] [code: app/AppKernel.php:316-334 @7.x]
+   https route forcing need `bin/console cache:clear` after a manual edit. [code: app/config/config.php:35-44 @7.x] [code: app/AppKernel.php:328-346 @7.x]
 3. **`cache:clear` itself fails** with class-not-found errors: delete `var/cache/<env>`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/cache.html]
 4. **CSS/JS missing.** `composer generate-assets` fails when `node_modules/` or the CKEditor bundle is missing.
    [code: app/bundles/CoreBundle/Command/GenerateProductionAssetsCommand.php:51-64 @7.x] Generated assets are
@@ -464,8 +464,8 @@ Detail: mautic-dev-environment, mautic-cron-and-queues, mautic-theme-development
 ## 12. Plugin not appearing after install
 
 1. **Directory and namespace do not match.** The kernel loads `plugins/<Dir>/<File>Bundle.php` only if class
-   `\MauticPlugin\<Dir>\<File>Bundle` exists. [code: app/AppKernel.php:158-187 @7.x]
-2. **`MINIMUM_MAUTIC_VERSION` too high.** The bundle is silently not registered. [code: app/AppKernel.php:176-181 @7.x]
+   `\MauticPlugin\<Dir>\<File>Bundle` exists. [code: app/AppKernel.php:158-187 @838c9c772ec]
+2. **`MINIMUM_MAUTIC_VERSION` too high.** The bundle is silently not registered. [code: app/AppKernel.php:188-193 @7.x]
 3. **Cache not cleared.** Config, translation and service changes need a cache clear. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/cache.html]
 4. **Not reloaded.** Run `mautic:plugins:reload` (or Install/Upgrade Plugins). [code: app/bundles/PluginBundle/Facade/ReloadFacade.php:24-49 @7.x]
    - Confirm: `SELECT bundle, version, is_missing FROM plugins;` [code: app/bundles/PluginBundle/Entity/Plugin.php:72-103 @7.x]
@@ -484,7 +484,7 @@ Detail: mautic-dev-environment, mautic-cron-and-queues, mautic-theme-development
    - Confirm: `SHOW CREATE TABLE <plugin table>` has no `CONSTRAINT` lines.
 10. **Every request returns 500 after adding a plugin directory.** An unreadable directory under `plugins/` broke
    kernel boot on 7.2.0–7.2.2; fixed on the 7.2 branch after 7.2.2. Fix the permissions. [PR #18025]
-11. **Long-running workers miss it.** Form components and channels are cached statically per process. [code: app/bundles/FormBundle/Model/FormModel.php:637-661 @7.x] [code: app/bundles/ChannelBundle/Model/MessageModel.php:30,108 @7.x]
+11. **Long-running workers miss it.** Form components and channels are cached statically per process. [code: app/bundles/FormBundle/Model/FormModel.php:645-669 @7.x] [code: app/bundles/ChannelBundle/Model/MessageModel.php:30,108 @7.x]
 
 Detail: mautic-plugin-development, mautic-integrations.
 
@@ -523,7 +523,7 @@ Detail: mautic-reports-and-dashboard.
 5. **Worker runs stale settings.** Restart it after changing Queue Settings. [code: app/config/config.php:106,112,117 @7.x]
 6. **Failures vanish.** After 3 retries a message goes to `failed`; an empty failure DSN is `null://`, so it is
    discarded and `messenger:failed:*` shows nothing. [code: app/bundles/MessengerBundle/Retry/RetryStrategy.php:31-43 @7.x] [code: app/bundles/MessengerBundle/DependencyInjection/EnvProcessor/MessengerNullableEnvVarProcessor.php:11-21 @7.x]
-   Retrying opens or hits double-counts. [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-711 @7.x]
+   Retrying opens or hits double-counts. [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-711 @838c9c772ec]
 7. **Table growth.** `messenger_messages` can fill quickly; monitor disk or move to Redis/RabbitMQ. [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html]
 8. **The Queue Settings "Send test message" button fails.** Expected in 7.x: no handler exists. [code: UPGRADE-7.0.md:15 @7.x]
 
@@ -573,16 +573,16 @@ Detail: mautic-users-and-permissions.
 ## 17. 8.x: an event listener silently never fires
 
 - On 8.x almost every core event dispatches by event class. A subscriber keyed on a removed constant fatals; one keyed
-  on a kept constant or raw string silently receives nothing. [code: UPGRADE-8.0.md:860-882 @8.x] [code: app/bundles/ReportBundle/Model/ReportModel.php:206-207 @8.x] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html#mautic-8-class-name-event-dispatch]
+  on a kept constant or raw string silently receives nothing. [code: UPGRADE-8.0.md:860-882 @c79cf37a57b] [code: app/bundles/ReportBundle/Model/ReportModel.php:162-163 @8.x] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html#mautic-8-class-name-event-dispatch]
 - Examples of kept constants that load fine and never fire: `FormEvents::FORM_ON_BUILD`, `PointEvents::POINT_ON_BUILD`,
-  `ReportEvents::REPORT_ON_BUILD`, `LeadEvents::TIMELINE_ON_GENERATE`. [code: app/bundles/FormBundle/Model/FormModel.php:640-642 @8.x] [code: app/bundles/PointBundle/Model/PointModel.php:162-163 @8.x] [code: app/bundles/ReportBundle/ReportEvents.php:46 @8.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:2059-2061 @8.x]
+  `ReportEvents::REPORT_ON_BUILD`, `LeadEvents::TIMELINE_ON_GENERATE`. [code: app/bundles/FormBundle/Model/FormModel.php:596-598 @8.x] [code: app/bundles/PointBundle/Model/PointModel.php:118-119 @8.x] [code: app/bundles/ReportBundle/ReportEvents.php:18 @8.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:2023-2025 @8.x]
 - Docs vs code: `UPGRADE-8.0.md` lists `TIMELINE_ON_GENERATE` among the constants that are "unchanged", but the 8.x
   code dispatches `new LeadTimelineEvent(...)` by class and core subscribers listen on `LeadTimelineEvent::class`. Follow
-  the code: subscribe to `LeadTimelineEvent::class`. [code: UPGRADE-8.0.md:951 @8.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:2059-2061,2079,2092 @8.x] [code: app/bundles/EmailBundle/EventListener/LeadSubscriber.php:28 @8.x]
+  the code: subscribe to `LeadTimelineEvent::class`. [code: UPGRADE-8.0.md:1132 @8.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:2023-2025,2043,2056 @8.x] [code: app/bundles/EmailBundle/EventListener/LeadSubscriber.php:28 @8.x]
 - Fix: subscribe with the event class name. Names a plugin defines itself (campaign `batchEventName`, decision
-  `eventName`, form action `eventName`) stay string-dispatched. [code: app/bundles/CampaignBundle/Executioner/Dispatcher/ActionDispatcher.php:40-41 @8.x] [code: app/bundles/CampaignBundle/Executioner/Dispatcher/DecisionDispatcher.php:27 @8.x] [code: app/bundles/FormBundle/Model/SubmissionModel.php:942 @8.x]
+  `eventName`, form action `eventName`) stay string-dispatched. [code: app/bundles/CampaignBundle/Executioner/Dispatcher/ActionDispatcher.php:40-41 @8.x] [code: app/bundles/CampaignBundle/Executioner/Dispatcher/DecisionDispatcher.php:24 @8.x] [code: app/bundles/FormBundle/Model/SubmissionModel.php:942 @8.x]
 - Also on 8.x: the `services` array in `config.php` is no longer read, and `--lock_mode=file_lock` is an error.
-  [code: UPGRADE-8.0.md:205 @8.x] [code: app/bundles/CoreBundle/DependencyInjection/Builder/Metadata/ConfigMetadata.php:30-52 @8.x] [code: UPGRADE-8.0.md:358 @8.x]
+  [code: UPGRADE-8.0.md:211 @8.x] [code: app/bundles/CoreBundle/DependencyInjection/Builder/Metadata/ConfigMetadata.php:30-52 @8.x] [code: UPGRADE-8.0.md:364 @8.x]
 - On 7.x, a listener that never fires usually listens to an event core never dispatches, for example
   `EMAIL_FAILED`/`EMAIL_RESEND`, `WEBHOOK_PRE_EXECUTE`, `ApiEvents::CLIENT_PRE_SAVE`, `PluginEvents::ON_FORM_SUBMIT_ACTION_TRIGGERED`.
   [code: app/bundles/EmailBundle/EventListener/EmailSubscriber.php:126-174 @7.x] [code: app/bundles/WebhookBundle/WebhookEvents.php:73-82 @7.x] [code: app/bundles/ApiBundle/Model/ClientModel.php:101-129 @7.x] [code: app/bundles/PluginBundle/PluginEvents.php:119 @7.x]

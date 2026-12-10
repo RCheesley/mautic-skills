@@ -82,7 +82,7 @@ Traits: `ConfigurationTrait`, `DefaultConfigFormTrait`, `ConfigFormNotesTrait`. 
 ### IntegrationEvents (`app/bundles/IntegrationsBundle/IntegrationEvents.php`; removed in 8.x)
 | Constant | Event | Use |
 |---|---|---|
-| `INTEGRATION_CONFIG_FORM_LOAD`, `_CONFIG_BEFORE_SAVE`, `_CONFIG_AFTER_SAVE`, `_CONFIG_ON_GENERATE_AUTH_URL`, `INTEGRATION_API_KEYS_BEFORE_SAVE` | `FormLoadEvent`, `ConfigSaveEvent`, `ConfigAuthUrlEvent`, `KeysSaveEvent` | config modal [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:69-256 @7.x] |
+| `INTEGRATION_CONFIG_FORM_LOAD`, `_CONFIG_BEFORE_SAVE`, `_CONFIG_AFTER_SAVE`, `_CONFIG_ON_GENERATE_AUTH_URL`, `INTEGRATION_API_KEYS_BEFORE_SAVE` | `FormLoadEvent`, `ConfigSaveEvent`, `ConfigAuthUrlEvent`, `KeysSaveEvent` | config modal [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:69-256 @838c9c772ec] |
 | `INTEGRATION_KEYS_BEFORE_ENCRYPTION` / `_AFTER_DECRYPTION` | `KeysEncryptionEvent` / `KeysDecryptionEvent` | [code: app/bundles/IntegrationsBundle/Helper/IntegrationsHelper.php:70-108 @7.x] |
 | `INTEGRATION_MAUTIC_SYNC_FIELDS_LOAD` | `MauticSyncFieldsLoadEvent` | add Mautic sync fields [code: app/bundles/IntegrationsBundle/Sync/SyncDataExchange/Helper/FieldHelper.php:107-108 @7.x] |
 | `INTEGRATION_COLLECT_INTERNAL_OBJECTS`, `_CREATE_`, `_UPDATE_INTERNAL_OBJECTS`, `_FIND_INTERNAL_RECORDS`, `_FIND_INTERNAL_RECORD`, `_FIND_OWNER_IDS`, `_BUILD_INTERNAL_OBJECT_ROUTE` | `Internal*Event` | internal object plumbing; Contact/Company subscribers implement them [code: app/bundles/IntegrationsBundle/EventListener/ContactObjectSubscriber.php:46-166 @7.x] |
@@ -122,14 +122,14 @@ Listened-to core events: LeadBundle post-save/delete/company-change (tracking, c
 ## 7. Parameters
 | Parameter | Default | Source |
 |---|---|---|
-| `marketplace_enabled` | `true` | [code: app/bundles/MarketplaceBundle/Config/config.php:40-44 @7.x] |
+| `marketplace_enabled` | `true` | [code: app/bundles/MarketplaceBundle/Config/config.php:40-44 @838c9c772ec] |
 | `marketplace_website_url` | `https://marketplace.mautic.org` | same |
-| `marketplace_registry_url` | `https://marketplace.mautic.org` (replaces old `marketplace_api_base`) | same; [code: app/bundles/MarketplaceBundle/Service/Config.php:32-38 @7.x] |
+| `marketplace_registry_url` | `https://marketplace.mautic.org` (replaces old `marketplace_api_base`) | same; [code: app/bundles/MarketplaceBundle/Service/Config.php:34-40 @7.x] |
 | `composer_updates` (UI: "Update Mautic through Composer") | `false` | [code: app/bundles/CoreBundle/Config/config.php:807 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#update-settings] |
 Env override: `MAUTIC_<NAME>`, e.g. `MAUTIC_COMPOSER_UPDATES`. [code: app/config/parameters.php:16-47 @7.x] PluginBundle and IntegrationsBundle declare no parameters.
 
 ## 8. Permissions
-- `plugin:plugins:manage`: plugin grid, legacy and modern config, field pagination. [code: app/bundles/PluginBundle/Controller/PluginController.php:41,141,371,409 @7.x] [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:58-60 @7.x]
+- `plugin:plugins:manage`: plugin grid, legacy and modern config, field pagination. [code: app/bundles/PluginBundle/Controller/PluginController.php:41,141,372,410 @7.x] [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:58-60 @7.x]
 - `marketplace:packages:view|create|remove` (+ standard `edit|delete|full`), hidden when the Marketplace is disabled. [code: app/bundles/MarketplaceBundle/Security/Permissions/MarketplacePermissions.php:12-50 @7.x]
 
 ## 9. Tests directories

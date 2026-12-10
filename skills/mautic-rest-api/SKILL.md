@@ -23,7 +23,7 @@ Enabling and authentication
   [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#basic-authentication]
 - OAuth2 clients created in the UI allow `authorization_code` and `refresh_token`. `client_credentials` is added only when
   the creating User is an admin. The `password` grant is never enabled. [code: app/bundles/ApiBundle/Controller/ClientController.php:207-211 @7.x]
-  [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:58-61 @7.x]
+  [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:60-63 @7.x]
 - A client-credentials token acts as a pseudo User named `"<client name> [<id>]"` with the creating admin's role. It
   returns no refresh token. [code: app/bundles/UserBundle/Security/Authentication/Token/Permissions/TokenPermissions.php:43-95 @7.x]
   [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#client-credentials-flow]
@@ -34,7 +34,7 @@ Enabling and authentication
   [code: app/config/security.php:62-79 @7.x]
 - On 7.2.2 and the 7.x snapshot the access rule `^/api` also matches non-API paths such as `/api-keys`, so an anonymous
   request there gets 401 "Full authentication is required" instead of normal routing (404). Fixed on the 7.2 branch after
-  7.2.2 (`^/api(?:/|$)`). [code: app/config/security.php:171 @7.x] [PR #18058]
+  7.2.2 (`^/api(?:/|$)`). [code: app/config/security.php:171 @838c9c772ec] [PR #18058]
 - No rate limiting exists in 7.x; `api_rate_limiter_cache` is gone. [code: app/config/security.php:118-121 @7.x]
   [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#api-rate-limiter-cache]
 
@@ -50,10 +50,10 @@ v1 conventions
   or `expr` gives a 500. Clauses with an `internal` key are stripped. [code: app/bundles/CoreBundle/Entity/CommonRepository.php:1610-1706 @7.x]
   [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:253-260 @7.x]
 - Without `<base>:viewother` a list shows only rows you created (Contacts: rows you own). [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:177-182 @7.x]
-- Create is `POST /new` and returns 201 with a `Location` header; an `id` in the body is ignored. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:338-348,460-489 @7.x]
+- Create is `POST /new` and returns 201 with a `Location` header; an `id` in the body is ignored. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:338-348,464-493 @7.x]
 - PATCH `/{id}/edit` keeps omitted fields and returns 404 for a missing id. PUT `/{id}/edit` resets omitted fields. On a
-  missing id PUT creates a new entity (201) with a new id. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:243-267,557 @7.x]
-- Publish fields are silently dropped when the caller lacks publish permission. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:523-540 @7.x]
+  missing id PUT creates a new entity (201) with a new id. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:243-267,561 @7.x]
+- Publish fields are silently dropped when the caller lacks publish permission. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:527-544 @7.x]
 - Batch payloads are capped at `api_batch_max_limit` (200). The cap gives 400 for the whole request. Item failures are
   reported in `statusCodes` and `errors` while the response stays 201 or 200. [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:728-736 @7.x]
   [code: app/bundles/ApiBundle/Controller/CommonApiController.php:169-331 @7.x]
@@ -62,9 +62,9 @@ v1 conventions
 - Errors use `{"errors":[{"code","message","details","type"}]}`. OAuth errors are rewritten into the same envelope.
   [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:611-640 @7.x] [code: app/bundles/ApiBundle/EventListener/ApiSubscriber.php:92-176 @7.x]
 - Validation failures return 400, or 422 when a constraint cause carries 422. `details` maps field to messages.
-  [code: app/bundles/ApiBundle/Controller/CommonApiController.php:605-617 @7.x]
+  [code: app/bundles/ApiBundle/Controller/CommonApiController.php:611-623 @7.x]
 - 409 "checked out" applies only to models implementing `ApiLockAwareInterface`. On 7.x only Emails do. Contacts stay
-  editable while open in the UI. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:491-520 @7.x]
+  editable while open in the UI. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:495-524 @7.x]
   [code: app/bundles/ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php:20-116 @7.x]
 - Every v1 response carries `Mautic-Version`. Dates are ISO-8601 UTC. Nulls are serialised unless `select` was used.
   [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:742-752 @7.x] [code: app/config/config.php:281-290 @7.x]
@@ -115,7 +115,7 @@ Add a v1 resource (core bundle or plugin):
 4. Make the model's `getPermissionBase()` return your permission base. Without own/other levels, list filtering and
    `hasEntityAccess` behave as plain view/edit/delete. [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:409-429 @7.x]
 5. Override `prepareParametersForBinding`, `preSaveEntity`, `preSerializeEntity` or `getEntityFormOptions` for special
-   fields. Do not reimplement `processForm`. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:376-460 @7.x]
+   fields. Do not reimplement `processForm`. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:376-460 @838c9c772ec]
 6. Opt in to 409 locking by implementing `ApiLockAwareInterface` with `ApiEntityLockTrait` on the model.
    [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html#enable-api-lock-for-a-model]
 
@@ -142,12 +142,12 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
 ## How to test it
 - Base class `Mautic\CoreBundle\Test\MauticMysqlTestCase`. It enables `api_enabled` and Basic Auth and logs `admin` in.
   Set `$authenticateApi = true` to send Basic credentials `admin`/`Maut1cR0cks!`.
-  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-63,117 @7.x] [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:57-58 @7.x]
+  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-63,107 @7.x] [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:57-58 @7.x]
 - Copy from: `ApiBundle/Tests/Functional/Oauth2Test.php` (OAuth), `ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php`
   (locking and per-user permissions), `ApiBundle/Tests/Functional/Serializer/PutOperationTest.php` (v2),
   `AssetBundle/Tests/Functional/ApiPlatform/DownloadOwnershipApiV2AuthorizationRegressionTest.php` (v2 own/other via
   `OwnershipScopedApiAuthorizationTestBase`), `ApiBundle/Tests/Controller/CommonApiControllerTest.php` (`where`).
-  [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-183 @7.x]
+  [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-183 @838c9c772ec]
 - A good regression test asserts the exact status code (200 vs 201), the envelope key, `errors[0].code`/`details`, the
   database state after reload, and own/other boundaries on both v1 and v2. Skeletons: `references/test-patterns.md`.
 
@@ -175,7 +175,7 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
   - API Platform goes to 4.3 and the OAuth server bundle to 6.0. [PR #17355] [PR #17342]
   - `formType` leaves the Forms API. [PR #17082]
   - The unreleased 7.x endpoints are on 8.x too: `POST /api/companies/batch/addcontacts` (as a `#[Route]` attribute) and legacy
-    `/api/projects`. The 7.2-branch `^/api` anchoring fix is not on 8.x yet. [PR #18236] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127-129 @8.x] [code: app/bundles/ProjectBundle/Config/config.php:11-12 @8.x] [code: app/config/security.php:172 @8.x]
+    `/api/projects`. The 7.2-branch `^/api` anchoring fix is not on 8.x yet. [PR #18236] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127-129 @8.x] [code: app/bundles/ProjectBundle/Config/config.php:11-12 @8.x] [code: app/config/security.php:177 @8.x]
 - Full detail: `references/version-notes.md`.
 
 ## Pitfalls

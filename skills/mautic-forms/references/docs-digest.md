@@ -91,7 +91,7 @@ Source for the table: [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/forms
 ## 5a. Knowledge base
 
 - "How to capture email addresses using a form and assets" still asks the reader to choose between a Campaign form and a Standalone form. Form types were deprecated in 7.1, the builder no longer offers the choice, and every form can be a campaign source. It also points to Google reCAPTCHA, which core does not ship. [kb: https://kb.mautic.org/article/how-to-capture-email-addresses-using-a-form-and-assets.html] [code: app/bundles/FormBundle/Entity/Form.php:778-800 @7.x]
-- "How to validate email addresses in a Mautic form using JavaScript" adds a regex check in page JavaScript. Core has no regex validator, so this check runs only in the browser and can be bypassed by a direct POST. [kb: https://kb.mautic.org/article/how-to-validate-email-addresses-in-a-mautic-form-using-javascript.html] [code: app/bundles/FormBundle/EventListener/FormValidationSubscriber.php:35-179 @7.x]
+- "How to validate email addresses in a Mautic form using JavaScript" adds a regex check in page JavaScript. Core has no regex validator, so this check runs only in the browser and can be bypassed by a direct POST. [kb: https://kb.mautic.org/article/how-to-validate-email-addresses-in-a-mautic-form-using-javascript.html] [code: app/bundles/FormBundle/EventListener/FormValidationSubscriber.php:35-179 @838c9c772ec]
 
 ## 6. Terminology
 

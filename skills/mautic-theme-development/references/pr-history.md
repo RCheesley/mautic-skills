@@ -87,7 +87,7 @@ Source: merged pull requests on github.com/mautic/mautic, harvested 2026-10-15. 
 - On paste and save only MS Word properties are stripped and valid inline CSS is kept; style and class are reconciled so repeated edits do not drift. [PR #16058] (v7.1.3). Table editing broken by this change was restored by [PR #16476] (v7.1.3).
 - Headings in the page builder are wrapped in `div.gjs-heading-wrapper` so CKEditor does not inject `<p>` into headings, and the code editor emits `mautic:code-editor-update` so the wrapper is re-detected. [PR #16362] (v7.2.0)
 - Inline phrasing elements (`span`, `strong`) stay inside the MJML paragraph when CKEditor starts. [PR #16480] (v7.2.0)
-- The CKEditor toolbars inside GrapesJS include the `TokenPlugin` "Insert Token" dropdown. Originally a CKEditor 4 plugin [PR #11525] (v5.0); a CKEditor 5 `TokenPlugin` now provides it [code: plugins/GrapesJsBuilderBundle/Assets/library/js/builder.service.js:925,1101 @7.x] [code: app/assets/libraries/ckeditor/src/TokenPlugin.js:10-43 @7.x].
+- The CKEditor toolbars inside GrapesJS include the `TokenPlugin` "Insert Token" dropdown. Originally a CKEditor 4 plugin [PR #11525] (v5.0); a CKEditor 5 `TokenPlugin` now provides it [code: plugins/GrapesJsBuilderBundle/Assets/library/js/builder.service.js:945,1121 @7.x] [code: app/assets/libraries/ckeditor/src/TokenPlugin.js:10-43 @7.x].
 
 ### Builder UX and save flow
 - The builder keeps up to 10 localStorage backups keyed by type, theme and ID, and offers a restore; the copy is cleared when a new entity is saved. Why: crash recovery within the ~10 MiB storage limit. Keying by user was proposed and not done. [PR #13610] (v5.1)

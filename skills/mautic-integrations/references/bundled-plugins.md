@@ -146,7 +146,7 @@ History: Pipedrive and Citrix/GoTo were deprecated in 4.4.9 and removed in 5.0; 
 - Constant Contact: OAuth2 and the v2 API. Inferred bug: the address/custom-field split tests the value instead of the key. [code: plugins/MauticEmailMarketingBundle/Integration/ConstantContactIntegration.php:19-164 @7.x]
 - iContact: `rest` auth with API version 2.2. Push creates the contact, then the subscription. [code: plugins/MauticEmailMarketingBundle/Integration/IcontactIntegration.php:19-219 @7.x]
 - Status: no tests. Constant Contact v2 and iContact 2.2 are old APIs, and remote availability is unknown. [docs: https://docs.mautic.org/en/7.2/plugins/icontact.html]
-- 8.x: the three integrations move to the IntegrationsBundle (`BasicIntegration` + `PushContactInterface`, `Client\*Client` instead of `Api\*Api`, per-action settings forms); `EmailAbstractIntegration` is removed. [PR #18139] [code: plugins/MauticEmailMarketingBundle/Integration/MailchimpIntegration.php:19 @8.x] [code: UPGRADE-8.0.md:503-511 @8.x]
+- 8.x: the three integrations move to the IntegrationsBundle (`BasicIntegration` + `PushContactInterface`, `Client\*Client` instead of `Api\*Api`, per-action settings forms); `EmailAbstractIntegration` is removed. [PR #18139] [code: plugins/MauticEmailMarketingBundle/Integration/MailchimpIntegration.php:19 @8.x] [code: UPGRADE-8.0.md:509-517 @8.x]
 
 ## 12 Zapier
 - Purpose: an info card only. It has `config.php` with an embedded zapier.com widget script, and no Integration class, routes, events or API endpoints. Zapier uses Mautic's REST API and webhooks. [code: plugins/MauticZapierBundle/Config/config.php:5-17 @7.x]

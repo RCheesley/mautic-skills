@@ -11,7 +11,7 @@ All paths relative to the repository root; all tags `@7.x` unless marked.
 | `emails.custom_html` | final HTML that is sent | [code: app/bundles/EmailBundle/Entity/Email.php:393 @7.x] |
 | `emails.public_preview` (default false) | anonymous preview allowed | [code: app/bundles/EmailBundle/Entity/Email.php:201,454 @7.x] |
 | `pages.template`, `pages.custom_html`, `pages.content`, `pages.public_preview` (default true) | same for Landing Pages | [code: app/bundles/PageBundle/Entity/Page.php:203,242-249,312 @7.x] |
-| `forms.template` | theme for form styling/standalone page | [code: app/bundles/FormBundle/Model/FormModel.php:415 @7.x] |
+| `forms.template` | theme for form styling/standalone page | [code: app/bundles/FormBundle/Model/FormModel.php:423 @7.x] |
 | `themes/hidden-themes.txt` (file, not DB) | hidden default themes, `|`-separated | [code: app/bundles/CoreBundle/Helper/ThemeHelper.php:24,800-820 @7.x] |
 
 ## Core theme classes
@@ -71,7 +71,7 @@ Sources: [code: app/bundles/CoreBundle/Config/config.php:23-30,85-102,144-148 @7
 | `image_path_exclude` | `['flags','mejs']` | hidden from media listing | [code: plugins/GrapesJsBuilderBundle/Config/config.php:44 @7.x] |
 | `static_url` | `''` | CDN base for image URLs | [code: plugins/GrapesJsBuilderBundle/Config/config.php:45 @7.x] |
 | `editor_fonts` | list of name/font/url | builder fonts, JS `mauticEditorFonts` | [code: app/bundles/CoreBundle/Config/config.php:721 @7.x] |
-| `mailer_append_tracking_pixel`, `mailer_convert_embed_images`, `minify_email_html` | | post-builder HTML changes | [code: app/bundles/EmailBundle/Helper/MailHelper.php:383-385,815-821,1238-1240 @7.x] |
+| `mailer_append_tracking_pixel`, `mailer_convert_embed_images`, `minify_email_html` | | post-builder HTML changes | [code: app/bundles/EmailBundle/Helper/MailHelper.php:384-386,818-824,1257-1259 @7.x] |
 
 ## Events
 | Event | Listener | Effect | Source |
@@ -81,9 +81,9 @@ Sources: [code: app/bundles/CoreBundle/Config/config.php:23-30,85-102,144-148 @7
 | `EmailEvents::EMAIL_PRE_SAVE` / `EMAIL_POST_SAVE` / `EMAIL_POST_DELETE` / `ON_EMAIL_EDIT_SUBMIT` | `EmailSubscriber` | draft capture, sidecar persist, delete, draft apply | [code: plugins/GrapesJsBuilderBundle/EventSubscriber/EmailSubscriber.php:44-117 @7.x] |
 | `PageEvents::PAGE_POST_SAVE` | `PageSubscriber` | editor state | [code: plugins/GrapesJsBuilderBundle/EventSubscriber/PageSubscriber.php:21-35 @7.x] |
 | JMS `POST_SERIALIZE` | `SerializerSubscriber::addCustomMJML` | API `grapesjsbuilder.customMjml` | [code: plugins/GrapesJsBuilderBundle/EventSubscriber/SerializerSubscriber.php:27-62 @7.x] |
-| `EmailEvents::EMAIL_ON_BUILD`, `PageEvents::PAGE_ON_BUILD` | token providers | builder token lists | [code: app/bundles/EmailBundle/Model/EmailModel.php:575-576 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:770-771 @7.x] |
+| `EmailEvents::EMAIL_ON_BUILD`, `PageEvents::PAGE_ON_BUILD` | token providers | builder token lists | [code: app/bundles/EmailBundle/Model/EmailModel.php:575-576 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:820-821 @7.x] |
 | `EmailEvents::EMAIL_ON_SEND` / `EMAIL_ON_DISPLAY` | accessibility 10000, DC tokens 254, tokens 0, URL→tokens -9999 | render order | [code: app/bundles/EmailBundle/EventListener/BuilderSubscriber.php:49-60 @7.x] |
-| `PageEvents::PAGE_ON_DISPLAY` | Page `BuilderSubscriber::onPageDisplay` (0), DWC (254) | page tokens/slots | [code: app/bundles/PageBundle/EventListener/BuilderSubscriber.php:28-54 @7.x] |
+| `PageEvents::PAGE_ON_DISPLAY` | Page `BuilderSubscriber::onPageDisplay` (0), DWC (254) | page tokens/slots | [code: app/bundles/PageBundle/EventListener/BuilderSubscriber.php:28-54 @838c9c772ec] |
 
 No events are dispatched by the theme code or the GrapesJS plugin.
 

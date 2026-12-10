@@ -92,7 +92,7 @@ Sources are docs.mautic.org 7.2 and devdocs.mautic.org 7.2 (8.0 where noted). Th
 |---|---|
 | Default item limit per page `10` [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#system-defaults] | `30` [code: app/bundles/CoreBundle/Config/config.php:285 @7.x] |
 | CORS Restrict Domains default No [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#cors-settings] | `true` [code: app/bundles/CoreBundle/Config/config.php:702 @7.x] |
-| `db_driver` + `mailer_from_name` mark Mautic as installed [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_install_mautic.html#installing-with-command-line] | `db_driver` + `site_url` [code: app/AppKernel.php:272-283 @7.x] |
+| `db_driver` + `mailer_from_name` mark Mautic as installed [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_install_mautic.html#installing-with-command-line] | `db_driver` + `site_url` [code: app/AppKernel.php:284-295 @7.x] |
 | `mautic:install --mailer_*` options [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html#mautic-commands] | none exist [code: app/bundles/InstallBundle/Command/InstallCommand.php:58-147 @7.x] |
 | PHP 7.4 minimum [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_install_mautic.html#how-can-you-specify-a-php-version] | 8.2.0 – 8.5.99 [code: app/release_metadata.json:4-5 @7.x] |
 | `app/config/local.php` (S/MIME, switching, dev setup pages) [docs: https://docs.mautic.org/en/7.2/configuration/smime_email_signing.html#configuration] | `config/local.php`, with legacy fallback [code: app/config/paths.php:11 @7.x] |

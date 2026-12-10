@@ -19,7 +19,7 @@ All paths are relative to the repository root. Neither ConfigBundle nor InstallB
 | `ConfigType` (root form) | `app/bundles/ConfigBundle/Form/Type/ConfigType.php` | One child per tab; escape transformer; restriction pass; OAuth2 lifetime hack. [code: app/bundles/ConfigBundle/Form/Type/ConfigType.php:26-107 @7.x] |
 | `ConfigChangeLogger` | `app/bundles/ConfigBundle/Service/ConfigChangeLogger.php` | Writes the audit-log diff. [code: app/bundles/ConfigBundle/Service/ConfigChangeLogger.php:48-82 @7.x] |
 | `SysinfoModel` | `app/bundles/ConfigBundle/Model/SysinfoModel.php` | phpinfo, requirements, folders, log tail, DB info. [code: app/bundles/ConfigBundle/Model/SysinfoModel.php:40-141 @7.x] |
-| `InstallService` (`mautic.install.service`) | `app/bundles/InstallBundle/Install/InstallService.php` | Step constants 0–3 and the per-step methods. [code: app/bundles/InstallBundle/Install/InstallService.php:41-547 @7.x] |
+| `InstallService` (`mautic.install.service`) | `app/bundles/InstallBundle/Install/InstallService.php` | Step constants 0–3 and the per-step methods. [code: app/bundles/InstallBundle/Install/InstallService.php:41-547 @838c9c772ec] |
 | `SchemaHelper` | `app/bundles/InstallBundle/Helper/SchemaHelper.php` | Connection test, DB creation, schema install, version check, table backup. [code: app/bundles/InstallBundle/Helper/SchemaHelper.php:70-312 @7.x] |
 | `CheckStep`, `DoctrineStep`, `UserStep` | `app/bundles/InstallBundle/Configurator/Step/` | `StepInterface` implementations (priorities 0/1/2). [code: app/bundles/InstallBundle/Config/services.php:31-36 @7.x] |
 | `InstallCommandPass` | `app/bundles/InstallBundle/DependencyInjection/Compiler/InstallCommandPass.php` | Injects `--db_table_prefix`. [code: app/bundles/InstallBundle/DependencyInjection/Compiler/InstallCommandPass.php:16-34 @7.x] |
@@ -96,13 +96,13 @@ There is no `mautic:config:*` command and no API for the Configuration UI. [code
 | `config/local.php` | Main writable config (`$parameters`). [code: app/config/paths.php:11 @7.x] |
 | `app/config/local.php` | Legacy location, used when the new one is absent. [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:134-137 @7.x] |
 | `config/parameters_local.php` | Forced overrides above local.php. [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:201-209 @7.x] |
-| `config/security_local.php`, `config_override.php`, `config_local.php`, `bundles_local.php`, `paths_local.php` | Optional overrides. [code: app/config/config_prod.php:10-14 @7.x] [code: app/config/config_prod.php:77-85 @7.x] [code: app/AppKernel.php:199-202 @7.x] [code: app/config/paths.php:28-32 @7.x] |
+| `config/security_local.php`, `config_override.php`, `config_local.php`, `bundles_local.php`, `paths_local.php` | Optional overrides. [code: app/config/config_prod.php:10-14 @7.x] [code: app/config/config_prod.php:77-85 @7.x] [code: app/AppKernel.php:211-214 @7.x] [code: app/config/paths.php:28-32 @7.x] |
 | `.env`, `.env.local`, `.env.local.php`, `.env.test` | `APP_ENV`, `APP_DEBUG`, test DB vars. [code: app/config/bootstrap.php:14-21 @7.x] [code: .env:15-16 @7.x] |
 | `MAUTIC_CONFIG_PARAMETERS` | JSON overrides (tests, `DeduplicateCommand` children). [code: app/bundles/LeadBundle/Command/DeduplicateCommand.php:113 @7.x] |
 | `MAUTIC_<KEY>` | Per-key override. [code: app/bundles/CoreBundle/Loader/EnvVars/ConfigEnvVars.php:26 @7.x] |
-| `MAUTIC_TABLE_PREFIX` | Constant/env table prefix. [code: app/AppKernel.php:222-232 @7.x] |
+| `MAUTIC_TABLE_PREFIX` | Constant/env table prefix. [code: app/AppKernel.php:234-244 @7.x] |
 | `MAUTIC_CUSTOM_DEV_HOSTS`, `DDEV_TLD` | Dev front-controller access. [code: app/middlewares/Dev/IpRestrictMiddleware.php:37-51 @7.x] |
-| `app/release_metadata.json` | Version and PHP/DB minimums. [code: app/release_metadata.json:2-7 @7.x] |
+| `app/release_metadata.json` | Version and PHP/DB minimums. [code: app/release_metadata.json:2-7 @838c9c772ec] |
 
 ## Permissions
 There is no Permissions class. Access is admin-only via `isAdmin()` checks, and `/installer` sits outside the firewall. [code: app/bundles/ConfigBundle/Controller/ConfigController.php:41 @7.x] [code: app/config/security.php:6-11 @7.x]

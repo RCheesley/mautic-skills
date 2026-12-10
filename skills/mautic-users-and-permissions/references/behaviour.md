@@ -52,7 +52,7 @@ B14. Opening the login page while already authenticated (fully or via remember-m
 
 B15. Remember-me uses the `_remember_me` checkbox, secret `rememberme_key` (default `%mautic.secret_key%`), lifetime `rememberme_lifetime` (default 7776000 s = 90 days), path `rememberme_path`, domain `rememberme_domain`, SameSite=Lax. [code: app/config/security.php:107-113 @7.x] [code: app/bundles/CoreBundle/Config/config.php:281-284 @7.x] [code: app/bundles/UserBundle/Resources/views/Security/login.html.twig:46-50 @7.x]
 
-B16. `/s/*` requires `IS_AUTHENTICATED` (remember-me suffices); `/api/*` requires `IS_AUTHENTICATED_FULLY`. [code: app/config/security.php:171-172 @7.x]
+B16. `/s/*` requires `IS_AUTHENTICATED` (remember-me suffices); `/api/*` requires `IS_AUTHENTICATED_FULLY`. [code: app/config/security.php:171-172 @838c9c772ec]
 
 B17. An unauthenticated request to `/s/*` is redirected to `/s/login`, or to `/saml/discovery` when env `MAUTIC_SAML_ENABLED` is true and the route is not login/login_check. [code: app/bundles/UserBundle/Security/EntryPoint/MainEntryPoint.php:21-34 @7.x]
 
@@ -60,7 +60,7 @@ B18. Logout dispatches `mautic.user_logout`, clears the whole session, re-adds a
 
 ## 2. Password rules, reset and change notifications
 
-B19. A password must be at least 6 characters and not "weak": zxcvbn score ≥ 3, with the extra dictionary `mautic,user,lead,bundle,campaign,company`. This applies to the User form, the reset-confirm form and the legacy API. [code: app/bundles/UserBundle/Entity/User.php:260-266 @7.x] [code: app/bundles/UserBundle/Form/Type/PasswordResetConfirmType.php:59-63 @7.x] [code: app/bundles/UserBundle/Model/PasswordStrengthEstimatorModel.php:14-44 @7.x] [code: app/bundles/UserBundle/Form/Validator/Constraints/NotWeakValidator.php:19-32 @7.x]
+B19. A password must be at least 6 characters and not "weak": zxcvbn score ≥ 3, with the extra dictionary `mautic,user,lead,bundle,campaign,company`. This applies to the User form, the reset-confirm form and the legacy API. [code: app/bundles/UserBundle/Entity/User.php:260-266 @7.x] [code: app/bundles/UserBundle/Form/Type/PasswordResetConfirmType.php:60-64 @7.x] [code: app/bundles/UserBundle/Model/PasswordStrengthEstimatorModel.php:14-44 @7.x] [code: app/bundles/UserBundle/Form/Validator/Constraints/NotWeakValidator.php:19-32 @7.x]
 
 B20. On the legacy API `aaa`, `qwerty` and `qwerty123` are rejected with 400 and `Qwertee@123` is accepted with 201. [code: app/bundles/UserBundle/Tests/Controller/Api/UserApiControllerFunctionalTest.php:130-156 @7.x]
 
@@ -70,7 +70,7 @@ B22. Passwords are hashed with bcrypt cost 12 (prod) and md5 in the `test` envir
 
 B23. Leaving the password field empty on edit keeps the existing hash: `checkNewPassword()` returns the existing hash when nothing is submitted and throws for fewer than 6 characters when validating. [code: app/bundles/UserBundle/Model/UserModel.php:110-124 @7.x] [code: app/bundles/UserBundle/Controller/UserController.php:376-385 @7.x]
 
-B24. Password reset request (`/passwordreset`): the identifier is matched by username or email; a token is created and emailed only if the User exists, but the same success flash appears either way and the response is padded to at least 1 s. [code: app/bundles/UserBundle/Controller/PublicController.php:44-75 @7.x] [code: app/bundles/UserBundle/Tests/Functional/Controller/PublicControllerTest.php:49-79 @7.x]
+B24. Password reset request (`/passwordreset`): the identifier is matched by username or email; a token is created and emailed only if the User exists, but the same success flash appears either way and the response is padded to at least 1 s. [code: app/bundles/UserBundle/Controller/PublicController.php:44-75 @7.x] [code: app/bundles/UserBundle/Tests/Functional/Controller/PublicControllerTest.php:59-89 @7.x]
 
 B25. The reset token is a 64-character random secret with authorizator `reset-password`; it expires after 24 hours and is one-time-only. The email links to `/passwordresetconfirm?token=…`. A DB error while saving the token becomes `PasswordResetTokenCreationFailedException` and an error flash. [code: app/bundles/UserBundle/Model/UserModel.php:247-256 @7.x] [code: app/bundles/UserBundle/Model/UserModel.php:276-304 @7.x] [code: app/bundles/UserBundle/Enum/UserTokenAuthorizator.php:9 @7.x]
 
@@ -88,9 +88,9 @@ B30. Username and email must each be unique across both the `username` and the `
 
 B31. Required fields: username, first name, last name, email (valid format) and role. Position is optional (max 191). Timezone and locale are not validated as required. [code: app/bundles/UserBundle/Entity/User.php:230-267 @7.x]
 
-B32. A new User needs a password; an existing User needs one only when changing it (validation groups `CheckPasswordNotBlank` / `CheckPassword`). [code: app/bundles/UserBundle/Entity/User.php:269-285 @7.x] [code: app/bundles/UserBundle/Tests/Functional/Controller/UserControllerFunctionalTest.php:221-320 @7.x]
+B32. A new User needs a password; an existing User needs one only when changing it (validation groups `CheckPasswordNotBlank` / `CheckPassword`). [code: app/bundles/UserBundle/Entity/User.php:269-285 @7.x] [code: app/bundles/UserBundle/Tests/Functional/Controller/UserControllerFunctionalTest.php:252-351 @7.x]
 
-B33. Only published Roles are offered in the Role dropdown of the User form and invite form. The dropdown has no placeholder and is ordered by name. [code: app/bundles/UserBundle/Form/Type/UserType.php:222-240 @7.x] [code: app/bundles/UserBundle/Form/Type/UserInviteType.php:52-54 @7.x]
+B33. Only published Roles are offered in the Role dropdown of the User form and invite form. The dropdown has no placeholder and is ordered by name. [code: app/bundles/UserBundle/Form/Type/UserType.php:223-241 @7.x] [code: app/bundles/UserBundle/Form/Type/UserInviteType.php:52-54 @7.x]
 
 B34. The User edit form locks the record (checkout) while open; a locked User cannot be edited or deleted by someone else until cancel/save. [code: app/bundles/UserBundle/Controller/UserController.php:358-361,429-439,497-499 @7.x]
 
@@ -102,7 +102,7 @@ B37. When the current session is a SAML session, the password fields are removed
 
 B38. The "contact user" action emails the target User from the current User's address and writes an audit-log entry with action `communication`. [code: app/bundles/UserBundle/Controller/UserController.php:556-601 @7.x]
 
-B39. User list search commands: `is:admin`, `is:never_logged_in`, `is:published`/`is:unpublished`, `email:`, `name:`, `position:`, `role:`, `username:`, `ids:`. Default order is last name, first name, username. [code: app/bundles/UserBundle/Entity/UserRepository.php:261-365 @7.x] [code: app/bundles/UserBundle/Tests/Functional/Controller/UserControllerFunctionalTest.php:160-200 @7.x]
+B39. User list search commands: `is:admin`, `is:never_logged_in`, `is:published`/`is:unpublished`, `email:`, `name:`, `position:`, `role:`, `username:`, `ids:`. Default order is last name, first name, username. [code: app/bundles/UserBundle/Entity/UserRepository.php:261-365 @7.x] [code: app/bundles/UserBundle/Tests/Functional/Controller/UserControllerFunctionalTest.php:191-231 @7.x]
 
 B40. User pickers (owner lists, `UserListType`) return only published Users; `getUserList` can be limited to Users whose Role has a given `bundle:level` row or is admin. [code: app/bundles/UserBundle/Entity/UserRepository.php:162-182,195-213 @7.x] [code: app/bundles/UserBundle/Form/Type/UserListType.php:52-64 @7.x]
 
@@ -120,13 +120,13 @@ B45. Inviting needs `user:users:create`. It stores a `UserInvite` with a 16-byte
 
 B46. An invite link is rejected (warning logged, flash `mautic.user.invite.invalid`, redirect to login) when the token format is wrong, the selector is unknown, the invite is used or expired, or the verifier does not match. [code: app/bundles/UserBundle/Model/UserModel.php:443-475 @7.x] [code: app/bundles/UserBundle/Tests/Model/UserModelTest.php:308-398 @7.x]
 
-B47. Registration through an invite pre-fills email and Role (not editable), asks for username, first and last name, password and optional locale, refuses if a User with that email exists, and marks the invite used before saving the User. [code: app/bundles/UserBundle/Controller/PublicController.php:154-216 @7.x] [code: app/bundles/UserBundle/Tests/Functional/Controller/PublicControllerTest.php:81-116 @7.x]
+B47. Registration through an invite pre-fills email and Role (not editable), asks for username, first and last name, password and optional locale, refuses if a User with that email exists, and marks the invite used before saving the User. [code: app/bundles/UserBundle/Controller/PublicController.php:154-216 @7.x] [code: app/bundles/UserBundle/Tests/Functional/Controller/PublicControllerTest.php:91-126 @7.x]
 
 B48. Deleting a Role deletes its pending invites (`user_invites.role_id` ON DELETE CASCADE). [code: app/bundles/UserBundle/Entity/UserInvite.php:38,63-65 @7.x]
 
 ## 5. Profile, preferences, timezone and locale
 
-B49. On the profile page (`/s/account`) name, username, position and email are editable only with `user:profile:editname|editusername|editposition|editemail` (or `full`); other fields are rendered disabled and the stored values override what is submitted. Role and active status are never editable there. [code: app/bundles/UserBundle/Controller/ProfileController.php:40-152,165-168 @7.x] [code: app/bundles/UserBundle/Form/Type/UserType.php:222-242,302-311 @7.x]
+B49. On the profile page (`/s/account`) name, username, position and email are editable only with `user:profile:editname|editusername|editposition|editemail` (or `full`); other fields are rendered disabled and the stored values override what is submitted. Role and active status are never editable there. [code: app/bundles/UserBundle/Controller/ProfileController.php:40-152,165-168 @7.x] [code: app/bundles/UserBundle/Form/Type/UserType.php:223-243,303-312 @7.x]
 
 B50. The profile's API-credentials tab needs `api_enabled` and `api:access:full`. [code: app/bundles/UserBundle/Controller/ProfileController.php:42-43 @7.x]
 
@@ -142,7 +142,7 @@ B55. Choosing a locale whose language pack is missing triggers a download on sav
 
 B56. UI preferences (`theme`, `reduce_transparency`, `reduce_motion`, `contrast_borders`, `enable_underlines`) are stored per User in the serialized `preferences` column; dismissed onboarding elements are not — they live in browser `localStorage['dismissedElements']`. [code: app/bundles/UserBundle/Form/Type/UserPreferencesType.php @7.x] [code: app/bundles/UserBundle/Model/UserModel.php:376-401 @7.x] [code: app/bundles/CoreBundle/Assets/js/1.core.js:132-149 @7.x]
 
-B57. The User `signature` defaults to the translated default signature with `|FROM_NAME|`; when an email is sent as the Contact owner ("Mailer is owner"), `{signature}` is the owner's signature with `|FROM_NAME|` → "First Last" and `|USER_<COLUMN>|` → that User column. Signature HTML is purified on input. [code: app/bundles/UserBundle/Form/Type/UserType.php:55,200-220 @7.x] [code: app/bundles/EmailBundle/Helper/FromEmailHelper.php:115-137 @7.x] [code: app/bundles/EmailBundle/EventListener/BuilderSubscriber.php:213-222 @7.x]
+B57. The User `signature` defaults to the translated default signature with `|FROM_NAME|`; when an email is sent as the Contact owner ("Mailer is owner"), `{signature}` is the owner's signature with `|FROM_NAME|` → "First Last" and `|USER_<COLUMN>|` → that User column. Signature HTML is purified on input. [code: app/bundles/UserBundle/Form/Type/UserType.php:55,201-221 @7.x] [code: app/bundles/EmailBundle/Helper/FromEmailHelper.php:115-137 @7.x] [code: app/bundles/EmailBundle/EventListener/BuilderSubscriber.php:213-222 @7.x]
 
 ## 6. Roles
 
@@ -164,7 +164,7 @@ B65. In the Role form, ticking `full` unticks the other levels of that permissio
 
 B66. The Role list shows a per-Role User count, sortable as `user_count`. [code: app/bundles/UserBundle/Entity/RoleRepository.php:20-35 @7.x] [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#sorting-roles-by-the-number-of-users]
 
-B67. Role search commands: `is:admin`, `name:`. [code: app/bundles/UserBundle/Entity/RoleRepository.php:97-129,175-183 @7.x]
+B67. Role search commands: `is:admin`, `name:`. [code: app/bundles/UserBundle/Entity/RoleRepository.php:107-139,185-193 @7.x]
 
 B68. On upgrade to 7.2.0, migration `Version20260501090000` gives every non-admin Role that has `lead:leads` levels but no `lead:notes` entry a mapped `lead:notes` set, so Notes access matches Contact access. [code: app/migrations/Version20260501090000.php @7.x] [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#contact-permissions]
 
@@ -290,7 +290,7 @@ B135. Registration (step 3) fails with distinct messages when registration is of
 
 B136. Links live in `open_id_identifiers` (`user_id` primary key with ON DELETE CASCADE, `subject_id` unique, collation `utf8mb4_bin`): one subject per User and one User per subject. Subject IDs compare case-sensitively; a database match that is not byte-identical is rejected. [code: app/bundles/UserBundle/Entity/OidcSubjectId.php:12-37 @7.x] [code: app/migrations/Version20261022064630.php:25-33 @7.x] [code: app/bundles/UserBundle/Security/OIDC/User/Linker.php:20-33 @7.x] [PR #18148]
 
-B137. With OIDC enabled the User edit form shows an "OpenID Connect identifier" field: entering a value links the User (an identifier linked elsewhere is a field error and the User is not saved); clearing it unlinks. Unlinking does not end an active session. [code: app/bundles/UserBundle/Form/Type/UserType.php:244-299 @7.x] [code: app/bundles/UserBundle/Security/OIDC/User/Linker.php:51-77 @7.x] [docs: github.com/mautic/user-documentation/blob/7.3/docs/authentication/authentication.rst]
+B137. With OIDC enabled the User edit form shows an "OpenID Connect identifier" field: entering a value links the User (an identifier linked elsewhere is a field error and the User is not saved); clearing it unlinks. Unlinking does not end an active session. [code: app/bundles/UserBundle/Form/Type/UserType.php:245-300 @7.x] [code: app/bundles/UserBundle/Security/OIDC/User/Linker.php:51-77 @7.x] [docs: github.com/mautic/user-documentation/blob/7.3/docs/authentication/authentication.rst]
 
 B138. Login page: with OIDC enabled a "Sign In with OpenID Connect" block follows the username/password form; with OIDC also required a notice precedes it. The password form stays usable. [code: app/bundles/UserBundle/Resources/views/Security/login.html.twig:24-26,79-81 @7.x] [code: app/bundles/UserBundle/EventListener/OidcTemplateSubscriber.php:26-34 @7.x]
 

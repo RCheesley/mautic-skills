@@ -47,7 +47,7 @@ Locking (`ModeratedCommand`)
   [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:137-212 @7.x].
 - `--timeout` is only a lock TTL in `flock`/`redis` mode (redis default 3600 s). It does nothing in `pid` mode, whatever
   the help text says [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:64,85-88,209 @7.x].
-- `--bypass-locking` skips locking entirely. `--force` is its deprecated alias. `file_lock` maps to `flock` in 7.x and is an error in 8.x [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:79-99 @7.x] [code: UPGRADE-8.0.md:358 @8.x].
+- `--bypass-locking` skips locking entirely. `--force` is its deprecated alias. `file_lock` maps to `flock` in 7.x and is an error in 8.x [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:79-99 @7.x] [code: UPGRADE-8.0.md:364 @8.x].
 
 Messenger
 - There are three transports: `email` (outbound `SendEmailMessage`), `hit` (email opens and page hits) and `failed`. Their DSNs are
@@ -55,17 +55,17 @@ Messenger
 - Both business DSNs default to `sync://`, which means immediate, in-process handling with no worker needed. Any other DSN (`doctrine://default`,
   `redis://…`) queues messages until `messenger:consume <transport>` runs [code: app/bundles/MessengerBundle/Config/config.php:7-8 @7.x].
 - With `sync://` the SMTP/API call runs inside the web request or cron command, which marks failures there. With a queue
-  the request only stores the message; delivery errors appear in the worker [code: app/bundles/EmailBundle/Helper/MailHelper.php:409-421 @7.x].
+  the request only stores the message; delivery errors appear in the worker [code: app/bundles/EmailBundle/Helper/MailHelper.php:410-422 @7.x].
 - Retries: 3 retries at about 1 s, 2 s and 4 s (delay 1000 ms, multiplier 2, no max delay). After that the message goes to `failed`
   [code: app/bundles/MessengerBundle/Retry/RetryStrategy.php:31-43 @7.x].
 - An empty failure DSN resolves to `null://`, so exhausted messages are discarded and `messenger:failed:*` shows nothing
   [code: app/bundles/MessengerBundle/DependencyInjection/EnvProcessor/MessengerNullableEnvVarProcessor.php:11-21 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#queue-for-failures].
 - If a queue DSN is set and no worker runs, Emails are not sent and opens are not recorded. Page hits stay as bare rows
-  without page, Contact or UTM data, and Campaign "opens email"/"visits page" decisions never fire. Nothing alerts [code: app/bundles/PageBundle/Model/PageModel.php:468-529 @7.x].
+  without page, Contact or UTM data, and Campaign "opens email"/"visits page" decisions never fire. Nothing alerts [code: app/bundles/PageBundle/Model/PageModel.php:474-535 @7.x].
 - Open and page-hit processing is not idempotent. A redelivered or manually retried message double-counts and re-fires
-  Campaign listeners [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-711 @7.x].
+  Campaign listeners [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-711 @838c9c772ec].
 - A missing page, redirect or Contact in a page-hit message is unrecoverable and goes straight to `failed`. Email-open deadlocks
-  are retried. Page-hit persistence errors are swallowed in `prod` [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:49-84 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:690-706 @7.x].
+  are retried. Page-hit persistence errors are swallowed in `prod` [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:49-84 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:688-704 @7.x].
 - A cron-run `messenger:consume` needs `--limit`, `--time-limit` or `--memory-limit`. Otherwise run it under
   Supervisor or systemd [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#process-email-queue-cron-job].
 - A running worker keeps the DSNs and retry settings it booted with. Restart it after changing Queue Settings (inferred
@@ -141,14 +141,14 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
 - Hook into sending: add an `#[AsMessageHandler]` for `SendEmailMessage` with a priority (pattern
   `RemoveReportAttachmentHandler`, -1000) [code: app/bundles/MessengerBundle/MessageHandler/RemoveReportAttachmentHandler.php:13-22 @7.x].
 - Cache: inject `CacheProviderInterface` or `CacheProviderTagAwareInterface`, never `CacheStorageHelper` (removed in 8.x).
-  Treat both `null` and `false` as a miss to support 7.x and 8.x [code: app/bundles/CacheBundle/Config/services.php:38-40 @7.x] [code: UPGRADE-8.0.md:295-316 @8.x].
+  Treat both `null` and `false` as a miss to support 7.x and 8.x [code: app/bundles/CacheBundle/Config/services.php:38-40 @7.x] [code: UPGRADE-8.0.md:301-322 @8.x].
 - Keep BC: command names, aliases and option names are used in customers' crontabs. Add aliases rather than renaming
   (as with `mautic:campaigns:update`, `mautic:segments:rebuild`) [code: app/bundles/LeadBundle/Command/UpdateLeadListsCommand.php:22 @7.x].
 
 ## How to test it
 - Functional command tests: extend `MauticMysqlTestCase`, call `$this->testSymfonyCommand('name', [...])` and assert
   `getStatusCode()` and `getDisplay()`. `--bypass-locking` is added automatically, so test locking in a unit test
-  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:212-216 @7.x].
+  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:202-206 @7.x].
 - Locking: copy `app/bundles/CoreBundle/Tests/Unit/Command/ModeratedCommandTest.php` (pid, flock, redis, bypass)
   [code: app/bundles/CoreBundle/Tests/Unit/Command/ModeratedCommandTest.php:65-359 @7.x].
 - Messenger: the tests use `messenger_dsn_email=in-memory://default` (`assertQueuedEmailCount`) and `messenger_dsn_hit=sync://`.
@@ -173,7 +173,7 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
 - 7.0: separate non-tag-aware and tag-aware Redis cache providers; Segment counts move to the cache provider with `lead:list:count-cache-update` [PR #14724] [PR #15554] [PR #14911].
 - 7.1.3: Queue Settings rejects a retry multiplier < 1 [PR #16157]. 7.2: Messenger message and handler classes are `final` [PR #16897].
 - 8.x: `--lock_mode=file_lock` errors. `CacheStorageHelper` and `cache_items` are removed. `mautic.cache.adapter.*` ids are gone, so use class
-  names. A cache miss returns `null`. Symfony 8.1 and PHP 8.4 are required [code: UPGRADE-8.0.md:358 @8.x] [PR #17033] [PR #17155]. The
+  names. A cache miss returns `null`. Symfony 8.1 and PHP 8.4 are required [code: UPGRADE-8.0.md:364 @8.x] [PR #17033] [PR #17155]. The
   social monitoring commands are removed with `MauticSocialBundle`; drop their cron entries before upgrading
   [code: UPGRADE-8.0.md:9-21 @8.x] [PR #17473]. See references/version-notes.md.
 

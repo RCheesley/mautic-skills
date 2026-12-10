@@ -34,7 +34,7 @@
 - Inbound: the HTTP status for `/sms/twilio/callback`, a `lead_donotcontact` row (`channel = sms`, `reason = 1`), and a `lead_event_log` reply row [code: app/bundles/SmsBundle/EventListener/ReplySubscriber.php:36-56 @7.x].
 - Marketing Message: which pseudo event ran per Contact, the MM log's passed/failed state and the per-channel metadata [code: app/bundles/ChannelBundle/EventListener/CampaignSubscriber.php:187-238 @7.x].
 - Push: the request body in the Guzzle `MockHandler` history, the log metadata `status: delivered`, and the `push_notification_stats` row [code: app/bundles/NotificationBundle/EventListener/CampaignSubscriber.php:260-282 @7.x].
-- Focus: the JS response code and content type, and `focus_stats` rows after hitting the view pixel with a tracked Contact [code: plugins/MauticFocusBundle/Controller/PublicController.php:46-65 @7.x].
+- Focus: the JS response code and content type, and `focus_stats` rows after hitting the view pixel with a tracked Contact [code: plugins/MauticFocusBundle/Controller/PublicController.php:41-60 @7.x].
 
 ## Skeletons
 
