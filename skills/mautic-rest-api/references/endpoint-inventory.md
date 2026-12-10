@@ -623,7 +623,7 @@ Rows marked "derived" have no `uriTemplate`; API Platform derives the path from 
 
 - Users delete is the standard `DELETE /api/users/{id}/delete`; the docs show `DELETE /users/ID` with no suffix, which
   matches no route. [code: app/bundles/UserBundle/Config/config.php:79-84 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#delete-user]
+  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#delete-user] An open 8.0 docs PR corrects the path, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#771, open] (8.0).
 - Campaign export is `GET`; the plugin-extension docs say `POST /api/campaigns/export/{id}`.
   [code: app/bundles/CampaignBundle/Config/config.php:132-134 @7.x]
   [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/campaigns.html#exporting-via-api]

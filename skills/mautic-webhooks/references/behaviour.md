@@ -181,7 +181,7 @@ Serializer groups decide which nested properties appear. "none" means no groups 
 | `action` | string | `added` or `removed` |
 | `timestamp` | ISO-8601 string | |
 
-Not documented on devdocs (see §10). [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html]
+Not documented on devdocs (see §10). [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html] An open 8.0 docs PR documents it, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#781, open] (8.0).
 
 **10. `mautic.email_on_send`** — source `EMAIL_ON_SEND`. Internal/test sends and sends without a Contact are skipped. [code: app/bundles/EmailBundle/EventListener/WebhookSubscriber.php:52-75 @7.x]
 
@@ -368,7 +368,7 @@ Docs say the payload equals `email_on_send`; the code sends only `stat` (§10). 
 
 10.3 `company_soft_delete` is listed in the events index but is not a selectable webhook event type. [code: app/bundles/LeadBundle/LeadEvents.php:627-633 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html]
 
-10.4 `mautic.lead_list_change` is selectable in code but undocumented. [code: app/bundles/LeadBundle/EventListener/WebhookSubscriber.php:122-128 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html]
+10.4 `mautic.lead_list_change` is selectable in code but undocumented. [code: app/bundles/LeadBundle/EventListener/WebhookSubscriber.php:122-128 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html] An open 8.0 docs PR adds an event page whose label and `contact`, `segment` and `action` keys match the code, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#781, open] (8.0) [code: app/bundles/LeadBundle/EventListener/WebhookSubscriber.php:286-293 @7.x].
 
 10.5 REST docs list `triggers` as required on create; the entity accepts zero events. [code: app/bundles/WebhookBundle/Entity/Webhook.php:191-227 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/webhooks.html#create-webhook]
 
@@ -404,4 +404,4 @@ Full Campaign semantics belong to the `mautic-campaigns` skill.
 
 12.4 Other hooks: `WEBHOOK_QUEUE_ON_ADD` (rewrite queued payload), `WEBHOOK_KILL` (react to auto-disable), `WebhookNotificationEvent` (veto notifications), `WEBHOOK_POST_SAVE`/`POST_DELETE` (CRUD). `WEBHOOK_PRE_EXECUTE`/`WEBHOOK_POST_EXECUTE` are never dispatched. [code: app/bundles/WebhookBundle/WebhookEvents.php:19-110 @7.x]
 
-12.5 The devdocs plugin page for webhooks is a stub with no technical content. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/webhooks.html]
+12.5 The devdocs plugin page for webhooks is a stub with no technical content. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/webhooks.html] An open docs PR ports the legacy page to the 7.2 branch, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#591, open] (7.2).

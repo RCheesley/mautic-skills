@@ -192,8 +192,8 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
   Emails [code: app/bundles/ReportBundle/Model/ExportHandler.php:33 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#preventing-duplicate-report-emails].
 - The Queue Settings "Send test message" button cannot report success in 7.x, because no handler exists for the test messages
   [code: UPGRADE-7.0.md:15 @7.x] [code: app/bundles/MessengerBundle/Controller/AjaxController.php:26-38 @7.x].
-- Docs say only Email uses the queue, but the `hit` transport also queues email opens and page hits [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#purpose-of-the-queuing] [code: app/config/config.php:111-125 @7.x].
-- Docs document `mautic:campaigns:trigger --max-events`, which does not exist. The cap is `--campaign-limit` [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs] [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:84 @7.x].
+- Docs say only Email uses the queue, but the `hit` transport also queues email opens and page hits [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#purpose-of-the-queuing] [code: app/config/config.php:111-125 @7.x]. An open 8.0 docs PR documents the `hit` queue, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0).
+- Docs document `mautic:campaigns:trigger --max-events`, which does not exist. The cap is `--campaign-limit` [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs] [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:84 @7.x]. An open 8.0 docs PR corrects it, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0).
 - Emails count as sent once queued. A dead worker leaves "sent" Emails undelivered [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html].
 - KB articles that put a `messenger` → `transports` array in `local.php` do not match 7.x. Set `messenger_dsn_email` etc. or
   use the Queue Settings tab [code: app/bundles/MessengerBundle/Config/config.php:6-14 @7.x] [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html].
@@ -201,7 +201,7 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
   URL-encoded [code: app/bundles/CoreBundle/Helper/Dsn/Dsn.php:44-58 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#smtp-transport].
 - `CacheProvider::clear($prefix)` ignores the prefix and clears the whole pool [code: app/bundles/CacheBundle/Cache/AbstractCacheProvider.php:55-58 @7.x].
 - Docs and the CLI page list commands that are not in 7.x (`mautic:citrix:sync`, `mautic:integration:pipedrive:*`,
-  `mautic:queue:process`, `mautic:email:send`) [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html#mautic-commands] [docs: https://docs.mautic.org/en/7.2/queue/queue.html].
+  `mautic:queue:process`, `mautic:email:send`) [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html#mautic-commands] [docs: https://docs.mautic.org/en/7.2/queue/queue.html]. An open 8.0 docs PR removes them, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0).
 - Messenger messages are PHP-serialised. This reverses the 2.11 rule against object serialisation, so keep transports trusted
   [PR #3873] [PR #12648].
 - The lock key ignores `--min-contact-id`/`--max-contact-id`. Split Campaign work with `--thread-id`/`--max-threads`, and scale

@@ -14,6 +14,7 @@ exact snapshots the content was derived from, so the repository can be regenerat
 | `[devdocs: https://devdocs.mautic.org/en/7.2/...]` | Developer documentation (built from mautic/developer-documentation-new). |
 | `[kb: https://kb.mautic.org/article/...]` | Knowledge base article. |
 | `[PR #NNNN]` | A merged pull request on github.com/mautic/mautic. Add `(vX.Y)` for the release it landed in. |
+| `[docs PR: mautic/user-documentation#NNNN, open]`, `[devdocs PR: mautic/developer-documentation-new#NNNN, open]` | A pull request in a docs repository that was still open (not merged) when read; `draft` is added for draft PRs. It shows documentation that is written but not yet on the docs branch. It is never evidence of behaviour, only that docs are pending. |
 
 ### What "7.x" means in these skills
 
@@ -60,6 +61,7 @@ docs, then PR discussion. The disagreement is recorded where it occurs.
 | github.com/mautic/mautic merged pull requests (all base branches, #1 to #17840) | 7,422 PRs with descriptions, labels, files, review and issue comments | harvested 2026-10-15 |
 | github.com/mautic/mautic merged pull requests, delta (merged 2026-10-15 to 2026-11-23: 94 to `7.x`, 152 to `8.x`, 38 to `7.2`, 7 to other branches) | 291 PRs | harvested 2026-11-23 |
 | github.com/mautic/mautic merged pull requests, delta (merged 2026-11-23 to 2026-12-09: 53 to `7.x`, 69 to `8.x`, 14 to `7.2`), harvested over the REST API | 136 PRs | harvested 2026-12-09 |
+| Open pull requests in mautic/user-documentation (136) and mautic/developer-documentation-new (118), with their files and the core PRs they reference | GitHub REST API | read 2026-12-10 |
 | github.com/mautic/mautic milestones: membership of `7.3.0` (183 merged pull requests and 1 closed unmerged), `7.2.3` (34) and `7.2.4` (5); titles, state and due dates of the open `7.3.1` to `7.3.7`, `8.0.0-alpha`, `-beta`, `-rc`, `8.0.0` and `8.1.0` milestones | GitHub REST API | read 2026-12-09 |
 
 Previous snapshots: 2026-11-23 build, code 7.x `838c9c772ec` (7.2.2 plus 181 PRs) and 8.x `c79cf37a57b`; user docs 7.2 `a308c7f9`, 7.3 `79ae3d0c`, 8.0 `50f10873`; devdocs 7.2 `aa63e2e`, 7.3 `4a3be59`, 8.0 `2b27e13`. 2026-10-15 build, code 7.x `419a08a9b35` (7.2.1 plus 87 PRs) and 8.x `11599729491`; user docs 7.2 `4ad1d85`, 8.0 `5565491`; devdocs 7.2 `bb8818f`, 8.0 `4e37690`; KB 42 articles.

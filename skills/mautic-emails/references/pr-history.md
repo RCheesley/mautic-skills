@@ -416,7 +416,7 @@ Rows describe contracts still true in 7.x. Sorted by sub-topic.
 15. Minify may create lines over 998 octets; remote-image embedding is a security concern [PR #11947] [PR #13219].
 16. A test runs `mautic:broadcast:send`, which works only through Symfony's unambiguous-abbreviation matching, not an alias [code: app/bundles/EmailBundle/Tests/Controller/EmailControllerFunctionalTest.php:1364 @7.x] [code: app/bundles/ChannelBundle/Command/SendChannelBroadcastCommand.php:23 @7.x]. Earlier PRs write both spellings [PR #5715] [PR #11127].
 
-17. Traffic Weight: the 7.3 and 8.0 user docs still describe an even split; a docs update was proposed alongside [PR #18417] but is not on either branch as of 2026-12-04 [docs: github.com/mautic/user-documentation/blob/7.3/docs/channels/emails.rst].
+17. Traffic Weight: the 7.3 and 8.0 user docs still describe an even split; a docs update was proposed alongside [PR #18417] but is not on either branch as of 2026-12-04 [docs: github.com/mautic/user-documentation/blob/7.3/docs/channels/emails.rst]. It is an open docs PR, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1255, open] (7.3) [docs PR: mautic/user-documentation#1256, open] (8.0).
 18. Tracking choice: the label covers email opens only; the PR says link clicks and page visits "can follow it later" [PR #18009]. Untracked link clicks already exist as a separate global setting [PR #17995].
 
 ## 8. Coverage

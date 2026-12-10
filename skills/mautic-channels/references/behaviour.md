@@ -105,7 +105,7 @@ B4. The A/B winner sender also dispatches `CHANNEL_BROADCAST` [code: app/bundles
 
 B5. The docs require the "Send Scheduled Broadcasts" cron job for Segment Text Messages [docs: https://docs.mautic.org/en/7.2/channels/sms.html#segment-text-messages]. No frequency is suggested in the repository (see mautic-cron-and-queues).
 
-B6. **Docs differ:** the 7.2 devdocs prose names `CoreEvents::CHANNEL_BROADCAST`, but the event is `ChannelEvents::CHANNEL_BROADCAST`, which the devdocs example also uses [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/channels.html#extending-broadcasts] [code: app/bundles/ChannelBundle/ChannelEvents.php:25 @7.x].
+B6. **Docs differ:** the 7.2 devdocs prose names `CoreEvents::CHANNEL_BROADCAST`, but the event is `ChannelEvents::CHANNEL_BROADCAST`, which the devdocs example also uses [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/channels.html#extending-broadcasts] [code: app/bundles/ChannelBundle/ChannelEvents.php:25 @7.x]. An open devdocs PR corrects the prose, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#806, open] (7.2) [devdocs PR: mautic/developer-documentation-new#809, open] (7.3).
 
 ## 5. Expected behaviour: SMS / Text Messages
 
@@ -144,7 +144,7 @@ S15. Configuration needs the integration published, the `username` (Account SID)
 
 S16. The Twilio integration form shows `frequency_number`/`frequency_time` fields that no code reads. The docs tell users to "configure global frequency rules for the SMS channel" there [code: app/bundles/SmsBundle/Integration/TwilioIntegration.php:68-92 @7.x] [docs: https://docs.mautic.org/en/7.2/plugins/twilio.html#mautic-twilio-plugin].
 
-S17. MMS limits: media hosted on Mautic must total ≤ 5,000,000 bytes (external URLs are not counted), with at most 10 entries. Docs: `.gif/.png/.jpg/.jpeg`, MMS only to US/CA/AU numbers. The SMS page still says the image goes as a link elsewhere, but the Twilio page (revised on the 7.2 docs branch after 2026-10-15) says Mautic sends the same message to everyone and Twilio either converts it to an SMS with a link (**MMS Converter** on) or does not deliver it; the code sends the same `mediaUrl` payload to every number, which matches the Twilio page (S14) [code: app/bundles/SmsBundle/Form/Validator/Constraints/MediaMaxAllowedSizeValidator.php:16,38-66 @7.x] [docs: https://docs.mautic.org/en/7.2/channels/sms.html#sending-multimedia-messages-mms] [docs: https://docs.mautic.org/en/7.2/plugins/twilio.html#enabling-multimedia-messaging-mms].
+S17. MMS limits: media hosted on Mautic must total ≤ 5,000,000 bytes (external URLs are not counted), with at most 10 entries. Docs: `.gif/.png/.jpg/.jpeg`, MMS only to US/CA/AU numbers. The SMS page still says the image goes as a link elsewhere, but the Twilio page (revised on the 7.2 docs branch after 2026-10-15) says Mautic sends the same message to everyone and Twilio either converts it to an SMS with a link (**MMS Converter** on) or does not deliver it; the code sends the same `mediaUrl` payload to every number, which matches the Twilio page (S14) [code: app/bundles/SmsBundle/Form/Validator/Constraints/MediaMaxAllowedSizeValidator.php:16,38-66 @7.x] [docs: https://docs.mautic.org/en/7.2/channels/sms.html#sending-multimedia-messages-mms] [docs: https://docs.mautic.org/en/7.2/plugins/twilio.html#enabling-multimedia-messaging-mms]. An open docs PR drops the SMS page's link claim, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1040, open] (8.0).
 
 S18. Transports without `MMSTransportInterface` send plain SMS when media is present, without an error [code: app/bundles/SmsBundle/Sms/TransportChain.php:113-117 @7.x].
 
@@ -170,7 +170,7 @@ S27. Matching: every Contact whose `mobile` or `phone` equals any format of `Fro
 
 S28. Per Contact, `ON_REPLY` is dispatched with the trimmed message, and the last listener that sets a `Response` wins [code: app/bundles/SmsBundle/Helper/ReplyHelper.php:53-89 @7.x].
 
-S29. STOP: only a reply that lower-cases to exactly `stop` adds DNC `sms`/`UNSUBSCRIBED`. **Docs differ:** they list STOP, STOPALL, UNSUBSCRIBE, CANCEL, END and QUIT [code: app/bundles/SmsBundle/EventListener/StopSubscriber.php:25-33 @7.x] [docs: https://docs.mautic.org/en/7.2/channels/sms.html#managing-unsubscribes].
+S29. STOP: only a reply that lower-cases to exactly `stop` adds DNC `sms`/`UNSUBSCRIBED`. **Docs differ:** they list STOP, STOPALL, UNSUBSCRIBE, CANCEL, END and QUIT [code: app/bundles/SmsBundle/EventListener/StopSubscriber.php:25-33 @7.x] [docs: https://docs.mautic.org/en/7.2/channels/sms.html#managing-unsubscribes]. An open docs PR documents STOP alone, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1040, open] (8.0).
 
 S30. Each reply is written to `lead_event_log` (`sms`/`reply`) and appears in the timeline. It triggers decision `sms.reply`, which matches when the pattern is empty or matches through case-insensitive `fnmatch`, whether or not an SMS was sent first [code: app/bundles/SmsBundle/EventListener/ReplySubscriber.php:36-70 @7.x] [code: app/bundles/SmsBundle/EventListener/CampaignReplySubscriber.php:52-84 @7.x] [docs: https://docs.mautic.org/en/7.2/channels/sms.html#working-with-replies-to-text-messages].
 

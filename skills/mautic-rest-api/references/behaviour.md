@@ -509,7 +509,7 @@ R104. The same User-bound bearer token works on v1 and v2 (`/api/users` and `/ap
 ## 13. Docs-versus-code discrepancies
 
 D1. `publishedOnly` vs `published`: most devdocs pages and the PHP library name the list filter `publishedOnly`; the
-controller reads `published` (R36). [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/assets.html#list-assets]
+controller reads `published` (R36). [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/assets.html#list-assets] An open 8.0 docs PR renames it to `published` on the Companies, Contacts and Segments pages only, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#771, open] (8.0).
 
 D2. `searchFilter` appears in the Companies, Forms, Segments, Stages, Users and Webhooks docs; it is the PHP library
 argument name and the HTTP parameter is `search`. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/companies.html#query-parameters]
@@ -531,7 +531,7 @@ D7. The authentication docs say only the refresh-token lifetime is configurable;
 configurable (R17). [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#refreshing-tokens]
 
 D8. `DELETE /users/ID` (docs) does not exist; use `DELETE /api/users/{id}/delete`.
-[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#delete-user] [code: app/bundles/UserBundle/Config/config.php:79-84 @7.x]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#delete-user] [code: app/bundles/UserBundle/Config/config.php:79-84 @7.x] An open 8.0 docs PR corrects the path, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#771, open] (8.0).
 
 D9. Campaign export is GET, not POST. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/campaigns.html#exporting-via-api]
 [code: app/bundles/CampaignBundle/Config/config.php:132-134 @7.x]
@@ -548,7 +548,7 @@ D11. The plugin-extension docs say the permission-context event fires from `Maut
 D12. Several devdocs REST pages (data, dynamic_content, files, focus, messages, pages, point_actions, point_triggers)
 are stubs, and others carry a "legacy, potentially inaccurate" banner; use code and this inventory for those. The Roles
 page was a stub until the December 2026 docs snapshot and is now a full reference (D15).
-[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/data.html] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/pages.html]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/data.html] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/pages.html] Open docs PRs port all eight stub pages from the legacy docs to the 7.2 branch, not merged by 2026-12-10 and not checked against the code here [devdocs PR: mautic/developer-documentation-new#569, open] [devdocs PR: mautic/developer-documentation-new#570, open] [devdocs PR: mautic/developer-documentation-new#566, open] [devdocs PR: mautic/developer-documentation-new#568, open] [devdocs PR: mautic/developer-documentation-new#571, open] [devdocs PR: mautic/developer-documentation-new#574, open] [devdocs PR: mautic/developer-documentation-new#564, open] [devdocs PR: mautic/developer-documentation-new#567, open] (7.2).
 
 D13. The 7.3 docs branch Projects page lists the permissions as `project:projects:view|create|edit|delete`; the code
 permission base is `project:project` (standard set). [docs: github.com/mautic/developer-documentation-new/blob/7.3/docs/rest_api/projects.rst]

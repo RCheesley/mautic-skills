@@ -113,9 +113,9 @@ Sources: [code: app/bundles/CoreBundle/ @7.x] [code: app/release_metadata.json @
 
 ## Pitfalls
 
-- Docs tell Composer users to run `mautic:update:apply --finish`; with `composer_updates` on, it fails. Run `doctrine:migrations:migrate --no-interaction` and `cache:clear` instead [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:84-88 @7.x] [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#updating-mautic-composer-based-installs].
+- Docs tell Composer users to run `mautic:update:apply --finish`; with `composer_updates` on, it fails. Run `doctrine:migrations:migrate --no-interaction` and `cache:clear` instead [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:84-88 @7.x] [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#updating-mautic-composer-based-installs]. An open docs PR fixes the 8.0 page only, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1041, open] (8.0).
 - Docs still describe a browser updater "removed in 5.0" and a `/s/update/schema` tool; both existed until 6.0.x and are gone in 7.x [code: git ls-tree 6.0.0 / 7.0.0] [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html#checking-for-schema-updates].
-- Install docs still say PHP 7.4 and `recommended-project:^5` [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_install_mautic.html#how-can-you-specify-a-php-version].
+- Install docs still say PHP 7.4 and `recommended-project:^5` [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_install_mautic.html#how-can-you-specify-a-php-version]. Open docs PRs, not merged by 2026-12-10, fix the 8.0 page [docs PR: mautic/user-documentation#1041, open] (8.0) and the 7.2 Recommended Project version [docs PR: mautic/user-documentation#1121, open] (7.2).
 - Skipping phase 2 leaves new code on an old schema; errors look like random SQL failures [code: app/bundles/CoreBundle/Update/StepProvider.php @7.x].
 - `mautic:update:find` exit code 0 does not mean the check succeeded [code: app/bundles/CoreBundle/Command/FindUpdatesCommand.php @7.x].
 - `doctrine:schema:update --force --complete` (KB last resort) drops custom DB objects and the `migrations` table [kb: https://kb.mautic.org/article/understanding-migrations-and-schema-update-with-doctrine-in-mautic.html].

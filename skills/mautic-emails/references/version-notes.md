@@ -10,7 +10,7 @@ was merged into 8.x on 2026-11-17 [PR #18236], so 7.x work merged before then (f
 - 2.x used `app/console`; since Mautic 3 cron commands run from `bin/console`. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html]
 - `mautic:broadcasts:send` exists since 2.2.0. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#send-scheduled-broadcasts-segment-emails-cron-job]
 - Up to 4.x, Swiftmailer had a filesystem spool ("How the emails should be handled": queue vs immediate) flushed by `mautic:emails:send`; queued mail counted as sent once written to `var/spool`. [kb: https://kb.mautic.org/article/email-sending-doesn-039%3bt-work-here-are-10-things-to-check.html] [kb: https://kb.mautic.org/article/how-to-optimize-amazon-ses-send-rate-with-mautic.html]
-- The legacy Queue page (RabbitMQ/Beanstalkd `queue_protocol`, `mautic:queue:process -i email_hit`) describes pre-5 behaviour and is still in the 7.2 docs. [docs: https://docs.mautic.org/en/7.2/queue/queue.html]
+- The legacy Queue page (RabbitMQ/Beanstalkd `queue_protocol`, `mautic:queue:process -i email_hit`) describes pre-5 behaviour and is still in the 7.2 docs. [docs: https://docs.mautic.org/en/7.2/queue/queue.html] An open docs PR rewrites the 8.0 page for Symfony Messenger, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0).
 
 ## 5.x
 - Symfony Mailer replaced Swiftmailer; the transport is a DSN (`mailer_dsn`); the spool and `mautic:emails:send` were removed (commit `736b07fbba1`). Email transport configuration had to be redone on upgrade from 4.x. [code: UPGRADE-5.0.md:16 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#email-transport-settings] [kb: https://kb.mautic.org/article/update-from-mautic-4-to-5-1-when-installed-by-softaculous-quick-guide.html]
@@ -84,7 +84,7 @@ was merged into 8.x on 2026-11-17 [PR #18236], so 7.x work merged before then (f
 - `MonitoredEmail\Processor\Bounce\Definition\Rule` deleted (not in UPGRADE-8.0.md). [PR #17183]
 - `mautic:disable-tracking` links are tracked in 8.x. [docs: https://docs.mautic.org/en/8.0/channels/emails.html#tracking-links-in-emails]
 - `BuilderEvent::addTokensFromHelper()`/`getTokensFromHelper()` removed. [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/emails.html#deprecated-methods]
-- Custom Email list search commands via `SearchCommandEvent`/`SearchQueryEvent`/`SearchHelpEvent` with `checkContext('email')`. [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/emails.html#custom-search-commands]
+- Custom Email list search commands via `SearchCommandEvent`/`SearchQueryEvent`/`SearchHelpEvent` with `checkContext('email')`. [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/emails.html#custom-search-commands] The 8.x snapshot has no `SearchHelpEvent` [PR #18069]; an open devdocs PR removes it from the page, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#934, open] (8.0).
 - `CacheStorageHelper` is replaced by CacheBundle; a cache miss returns `null`, not `false` (affects email pending/delivered caches in plugins). [PR #17033] [PR #17155]
 - Emoji are stored/rendered as UTF-8 with no shortcode conversion. [PR #17026]
 - `--lock_mode=file_lock` fails on moderated commands such as `mautic:broadcasts:send` and `mautic:email:sendwinner`; use `flock`. [code: UPGRADE-8.0.md @8.x]

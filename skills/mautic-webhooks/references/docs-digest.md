@@ -65,10 +65,11 @@ Object reference highlights:
 - The 8.0 user docs already carry the same section; the code is not on the 8.x snapshot yet and arrives with the pending forward merge (behaviour 2.18). [docs: https://docs.mautic.org/en/8.0/search/search_operators.html#filter-webhooks-by-event-type]
 - The 7.2 user docs and the developer docs' Webhooks pages (7.2, 7.3 and 8.0 branches) did not change between the 2026-11-23 and 2026-12 docs snapshots. [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/getting_started.html]
 - 8.0 developer docs, event-listeners page (snapshot 2026-12-09): the note that `WebhookEvent` "still dispatches by its `WebhookEvents` constants" for the save, delete and kill events was replaced. It now says to subscribe to the generic entity events for Webhook saves and deletes and that `WebhookKillEvent` is dispatched by class name; `Webhook` is in the list of entities that use the generic events. Matches the 8.x code (version-notes.md). [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html] [PR #17824]
+- Not in the docs yet: the `mautic.lead_list_change` event (behaviour 10.4), for which an open docs PR adds an event page, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#781, open] (8.0); and the 7.3.0 list search placeholder and empty-list introduction [PR #17916] [PR #18484], for which open devdocs PRs add design template pages for the search input [devdocs PR: mautic/developer-documentation-new#1005, open] (7.3) [devdocs PR: mautic/developer-documentation-new#1006, open] (8.0) and the lead space [devdocs PR: mautic/developer-documentation-new#1003, open] (7.3) [devdocs PR: mautic/developer-documentation-new#1004, open] (8.0).
 
 ## Plugin extension docs
 
-- `plugin_extensions/webhooks` is a stub (banner only) in 7.2 and 8.0; how to register a webhook event type is undocumented. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/webhooks.html]
+- `plugin_extensions/webhooks` is a stub (banner only) in 7.2 and 8.0; how to register a webhook event type is undocumented. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/webhooks.html] An open docs PR ports the legacy page, with `WebhookEvents::WEBHOOK_ON_BUILD` and `addEvent()`, to the 7.2 branch only, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#591, open] (7.2).
 
 ## Gaps (use code instead)
 
