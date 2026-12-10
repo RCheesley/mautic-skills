@@ -57,6 +57,11 @@ Pull request content
 - `### 📋 Steps to test this PR:` must be annotated, step-by-step manual instructions for testers who may not be
   developers, with no steps the CI already performs. [code: .github/PULL_REQUEST_TEMPLATE.md:53-60 @7.x]
 - List each deprecation and BC break with its alternative. [code: .github/PULL_REQUEST_TEMPLATE.md:62-64 @7.x]
+- Deprecation policy (Community Handbook): deprecate in a minor and remove in the next major, with at least one minor of
+  notice (mark from the `x.2` before the major) and two for wide-impact changes. Each deprecation gets a `@deprecated`
+  tag naming the deprecation version, removal version and replacement with `@see` to the UPGRADE file, a suppressed
+  `@trigger_error(…, E_USER_DEPRECATED)`, and a front-end notice if users see the change. Tests are never deprecated.
+  Label the PR `deprecation`. Formats and detail in behaviour.md Q. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html]
 - Each PR needs two human testers who Approve or Request changes (KB wording; see Pitfalls for how review works in practice).
   [kb: https://kb.mautic.org/article/how-do-i-test-bug-fixes-and-new-features-in-mautic.html]
 
@@ -197,6 +202,10 @@ A good contribution test fails before the change and passes after it, through th
 Details: references/version-notes.md.
 
 ## Pitfalls
+- Do not copy the shape of existing `@deprecated` tags: none of the 98 in 7.3.0 use the policy's wording, 43 name no
+  removal version and 44 are past the removal version they promise. Write new ones to the handbook format and add the
+  runtime notice, which only seven places in 7.3.0 raise. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html#resources]
+  [code: grep -rn "@deprecated" app plugins --include=*.php @7.x]
 - The PR template's hidden comment says features go to "4.x" and gives "(e.g. 7.x)" as the c.x example; both are stale.
   Features go to 7.x, BC breaks to 8.x. [code: .github/PULL_REQUEST_TEMPLATE.md:11,35 @7.x]
 - `AGENTS.md` says bundle services live in `config.php`; PHPStan `NoServicesInBundleConfigRule` rejects that. Use

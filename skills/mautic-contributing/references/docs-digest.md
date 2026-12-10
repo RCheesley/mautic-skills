@@ -2,7 +2,8 @@
 
 The documentation sources for contributing are spread over the Community Handbook (contribute.mautic.org), the
 Knowledge Base (kb.mautic.org), the two documentation repositories and the in-repo files. The Community Handbook pages
-are linked from the repo but were not digested; treat their content as unverified until read.
+are linked from the repo but were not digested, apart from the deprecation policy (read 2026-12-10, behaviour.md Q);
+treat the others as unverified until read.
 
 ## 1. Where contribution guidance lives
 
@@ -13,6 +14,7 @@ are linked from the repo but were not digested; treat their content as unverifie
 | Working on a pull request | https://contribute.mautic.org/contributing-to-mautic/developer/code/pull-requests#work-on-your-pull-request | [code: .github/PULL_REQUEST_TEMPLATE.md:31 @7.x] |
 | Testing PRs | https://contribute.mautic.org/contributing-to-mautic/tester | [code: .github/PULL_REQUEST_TEMPLATE.md:59 @7.x] |
 | Reviewing Promptless documentation PRs | https://contribute.mautic.org/en/latest/contributing/developer.html#reviewing-documentation-prs-from-promptless | [code: .github/PULL_REQUEST_TEMPLATE.md:17 @7.x] |
+| Deprecation policy (what may be deprecated, notice period, three-part procedure, message formats) | https://contribute.mautic.org/en/latest/governance/deprecation_policy.html | Handbook governance section; not linked from the repo. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html] |
 | Backward-compatibility breaks | https://contribute.mautic.org/en/latest/contributing/developer.html#backward-compatibility-breaks | [code: .agents/skills/mautic-dev/SKILL.md:50 @7.x] |
 | Maintainer duties (governance model) | https://contribute.mautic.org/governance/governance#6-2-1-expectations-and-duties-of-maintainers | [code: MAINTAINERS.md @7.x] |
 | Supported releases | https://www.mautic.org/mautic-releases | [code: SECURITY.md:19 @7.x] |

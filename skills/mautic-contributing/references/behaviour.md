@@ -20,6 +20,7 @@ Authoritative for Mautic 7.x (the upstream `7.x` snapshot pinned in SOURCES.md).
 - N. Terminology and writing style
 - O. Tests (summary; detail in mautic-testing)
 - P. Contradictions and open questions
+- Q. Deprecation policy (Community Handbook) and how 7.3.0 follows it
 
 ---
 
@@ -597,3 +598,96 @@ several KB articles use British spelling. [docs: https://github.com/mautic/user-
 
 P.10 The FeatureList says "Activate/Deactivate", but the UI still says "Published" in places; describe UI labels as they
 appear on screen when writing test steps. [docs: https://github.com/mautic/user-documentation/blob/7.2/.github/styles/Mautic/FeatureList.yml]
+
+P.11 Policy against practice on deprecations: the handbook asks for a `@deprecated` tag with both versions, a runtime
+notice and, for UI removals, a front-end notice (Q.5), but most 7.3.0 deprecations have only the tag, 43 name no
+removal version and 44 are past their promised removal (Q.8). The PR template's hidden note still says "Features and
+deprecations must be submitted against the "4.x" branch". [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html#procedure]
+[code: .github/PULL_REQUEST_TEMPLATE.md:35 @7.x]
+
+## Q. Deprecation policy (Community Handbook) and how 7.3.0 follows it
+
+Q.1 The deprecation policy lives in the Community Handbook, not in the code repository. Upstream's own agent guidance
+points to the handbook for what counts as a BC break. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html] [code: .agents/skills/mautic-dev/SKILL.md:48-50 @7.x]
+
+Q.2 What may be deprecated: methods, method parameters, constructor parameter additions and removals (excluding
+services), return values, services, code paths and behaviour, classes, plugins, unintended behaviour, internal APIs,
+asset libraries, JavaScript, core settings, configuration schema and themes. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html#what-can-be-deprecated]
+
+Q.3 Test classes are never deprecated: a test that would be "deprecated" is removed or rewritten. A test that exercises
+deprecated code may be put in the `legacy` group to silence deprecation notices, with a follow-up issue filed to stop
+it exercising deprecated code (see mautic-testing for how the group works on each branch). [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html]
+
+Q.4 Notice period: Mautic aims for at least one minor release in which the thing is marked deprecated, and the
+community has been told, before it is removed in the next major. In practice that means marking it from the `x.2`
+release before the major (deprecated in 5.2, removed in 6.0), as semantic versioning requires. For a change likely to
+have wide impact, the aim is two minors of notice (deprecated in `x.1`, removed in the next major). The policy says
+"aims", so these are targets, not guarantees. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html#notice-period]
+
+Q.5 A deprecation has three parts. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html#procedure]
+  1. A `@deprecated` PHPdoc tag saying when it was deprecated, when it will be removed and what to use instead, with an
+     `@see` link to the relevant UPGRADE file where appropriate. The policy's example is the `AbstractIntegration`
+     deprecation. [PR #11050]
+  2. A runtime `@trigger_error('…', E_USER_DEPRECATED)` so developers are told when deprecated code runs. The `@`
+     suppression is the norm, so Mautic's error handler decides what to log and production logs are not flooded; the
+     `@` is left off only when developers must be alerted, for example for a critical issue. The policy's example is
+     `LegacyEventDispatcher`, which still raises these notices in 7.3.0.
+     [code: app/bundles/CampaignBundle/Executioner/Dispatcher/LegacyEventDispatcher.php:152,181 @7.x]
+  3. For a user-facing deprecation (a feature or function being removed from the UI), a notice shown when that feature
+     is used, explaining the change and linking to the user-friendly part of the change record. [PR #10907]
+
+Q.6 Message formats the policy asks for, where %cr-link% is the change record (usually the UPGRADE file for the
+version) and versions are written `project:major.minor.patch-modifier`. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html#resources]
+[handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html#definitions]
+```text
+@deprecated in %deprecation-version% and is removed from %removal-version%. %extra-info%.
+@see %cr-link%
+
+%thing% is deprecated in %deprecation-version% and is removed from %removal-version%. %extra-info%. See %cr-link%
+
+%thing% is currently deprecated since %deprecation-version% and will be removed in %removal-version%. %extra-info%(optional). See %cr-link% for more information.
+```
+The second line is the `trigger_error()` text when it matches a `@deprecated` tag; without a tag the wording may be
+freer. The third is the front-end notice.
+
+Q.7 How a deprecation PR is flagged: the PR template's "Deprecations?" row, the list of deprecations and BC breaks with
+their alternatives at the end of the description (B.7), and the `deprecation` label ("Includes deprecations"). The
+later removal is a BC break with the `bc-break` label ("A BC break PR for major release milestones only") and an entry
+in `UPGRADE-<major>.0.md`. [code: .github/PULL_REQUEST_TEMPLATE.md:23-24,62-64 @7.x] [code: UPGRADE-7.0.md @7.x]
+
+Q.8 Practice at 7.3.0, measured against Q.4 to Q.6 (PHP under `app/` and `plugins/`):
+  - 98 `@deprecated` tags. None uses the policy's "deprecated in X and is removed from Y" wording; 43 name no removal
+    version at all. [code: grep -rn "@deprecated" app plugins --include=*.php @7.x]
+  - 44 promise removal in 2.0, 3.0, 4.0 or 6.0 and are still present, for example `CoreBundle\Controller\FormController`
+    ("to be removed in 3.0"), `FormBundle\Entity\Field::$leadField` ("to be removed in Mautic 4"),
+    `RedisSentinelSessionHandler` ("to be removed in 6.0") and the policy's own example, `AbstractIntegration`
+    ("To be removed in Mautic 6.0"), which is still on 7.3.0 and 8.x.
+    [code: app/bundles/CoreBundle/Controller/FormController.php:8,29 @7.x]
+    [code: app/bundles/FormBundle/Entity/Field.php:166 @7.x]
+    [code: app/bundles/CoreBundle/Session/Storage/Handler/RedisSentinelSessionHandler.php:14 @7.x]
+    [code: app/bundles/PluginBundle/Integration/AbstractIntegration.php:54 @7.x]
+  - Only seven places raise a runtime `E_USER_DEPRECATED` notice (`RedirectModel`, `ServicePass` for the `models`
+    config key, `LegacyEventDispatcher` twice, `DecisionHelper`, and the Segment `QueryBuilder`), so most deprecated code
+    runs silently. [code: grep -rn E_USER_DEPRECATED app plugins --include=*.php @7.x]
+    [code: app/bundles/CoreBundle/DependencyInjection/Compiler/ServicePass.php:49 @7.x]
+    [code: app/bundles/LeadBundle/Segment/Query/QueryBuilder.php:45 @7.x]
+  - 20 Symfony service aliases are deprecated with `->deprecate()`, which does raise a notice when the alias is used.
+    [code: grep -rn -- "->deprecate(" app plugins --include=*.php @7.x]
+  - Two methods use PHP's native `#[\Deprecated]` attribute, which raises a notice by itself on PHP 8.4 and later.
+    [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:666-672 @7.x] [code: app/bundles/UserBundle/Entity/User.php:392 @7.x]
+  - No test uses the `legacy` group. [code: grep -rnE "@group legacy|Group\('legacy'\)" app plugins @7.x]
+
+Q.9 The deprecations that name 8.0 as their removal version are all gone from the 8.x snapshot: `EmojiHelper`,
+`SearchHelpEvent`, `NotificationHelper::unsubscribe()`, the Form type property and its accessors, the `$formType`
+parameter of `FormRepository::getFormList()`, `CampaignRepository::fetchEmailIdsById()`,
+`LeadBundle` `AjaxController::addLeadUtmTagsAction()` and the `mautic:disable-tracking` link attribute (8.x reads
+only `data-mautic-disable-tracking`). 8.x keeps 10 `@deprecated` tags. [code: app/bundles/CoreBundle/Helper/EmojiHelper.php:10 @7.x]
+[code: app/bundles/CoreBundle/Event/SearchHelpEvent.php:8 @7.x] [code: app/bundles/PageBundle/Model/TrackableModel.php:645 @8.x]
+[code: grep -rn "@deprecated" app plugins --include=*.php @8.x]
+
+Q.10 Larger 8.0 removals arrive without the in-code notice Q.4 and Q.5 aim for: the per-entity save and delete event
+constants and classes replaced by the generic entity events (for example `LeadEvents::LEAD_POST_SAVE` and
+`LeadEvent`), and the Social Monitoring and Clearbit plugins, carry no `@deprecated` tag or front-end notice in 7.3.0
+(Clearbit has only a deprecated service alias). For these the change record is `UPGRADE-8.0.md` on 8.x.
+[code: app/bundles/LeadBundle/LeadEvents.php:30 @7.x] [code: app/bundles/LeadBundle/Event/LeadEvent.php:10 @7.x]
+[code: plugins/MauticClearbitBundle/Config/services.php:25 @7.x] [code: UPGRADE-8.0.md @8.x] [PR #17824] [PR #17473] [PR #17785]

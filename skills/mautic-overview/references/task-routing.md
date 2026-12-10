@@ -7,7 +7,7 @@ The "Why" column states the cross-area fact that makes the combination necessary
 ## Contents
 1. Testing and QA (1–10)
 2. Diagnosing problems (11–20, 49–50)
-3. Changing core (21–30)
+3. Changing core (21–30, 51)
 4. Building plugins, integrations and themes (31–40)
 5. Operating an instance (41–48)
 
@@ -57,6 +57,7 @@ The "Why" column states the cross-area fact that makes the combination necessary
 | 28 | Add an AJAX action to an admin screen | mautic-architecture → mautic-testing | mautic-architecture (AJAX, CSRF) | An invalid `X-CSRF-Token` returns HTTP 200 with a flashes error [code: app/bundles/CoreBundle/EventListener/RequestSubscriber.php:27-63 @7.x] |
 | 29 | Add a new Report data source or column | mautic-reports-and-dashboard → area skill | mautic-reports-and-dashboard code-map | Bundles contribute contexts through events [code: app/bundles/ReportBundle/Model/ReportModel.php:187-224 @7.x] |
 | 30 | Prepare and submit a core PR | mautic-contributing → mautic-testing → mautic-dev-environment | mautic-contributing SKILL | Branch targeting and the checklist decide mergeability |
+| 51 | Deprecate or remove core code, or plan for a removal | mautic-contributing → mautic-upgrades-and-versions → mautic-plugin-development | mautic-contributing behaviour Q | The handbook policy (tag, runtime notice, front-end notice, one minor of notice before the next major) is not what most 7.3.0 code does, and most 8.0 removals had no 7.x warning, so contributors and plugin authors read different files [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html] [code: UPGRADE-8.0.md @8.x] |
 
 ## 4. Building plugins, integrations and themes
 

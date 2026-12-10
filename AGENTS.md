@@ -31,6 +31,7 @@ Every statement carries a source tag. SOURCES.md defines the tags and the pinned
   as `@419a08a9b35` means the claim was checked at that older commit and has not been re-checked since.
 - `[docs: …]`, `[devdocs: …]` and `[kb: …]` are docs.mautic.org, devdocs.mautic.org and kb.mautic.org URLs.
 - `[PR #N]` is a merged pull request on github.com/mautic/mautic.
+- `[handbook: …]` is a Mautic Community Handbook page (contribute.mautic.org), for governance and process policy.
 - `[docs PR: …]` and `[devdocs PR: …]` name a docs pull request that was still open when read. They show that docs are written but not merged; never use them as evidence of behaviour.
 
 When the code and the documentation disagree about current behaviour, the skills follow the code and record the

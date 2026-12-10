@@ -295,7 +295,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - The PR that lowered `composer test` from 4G [PR #9523] to 1G (4.4.0) and later raised it to 2G (6.0.0) is not in the inputs [code: composer.json:152 @6.0.0].
 - `NoServiceInMethodParameterRule` [PR #16984] is not registered in `phpstan.neon`; whether it will be enabled is open.
 - Reducing the E2E flakiness workflow from 10 to 4 runs was discussed [PR #16724]; 7.x still runs 10.
-- No default `SYMFONY_DEPRECATIONS_HELPER` level was agreed [PR #13150]; whether contributors must act on runtime deprecations is unstated.
+- No default `SYMFONY_DEPRECATIONS_HELPER` level was agreed in review [PR #13150]; both branches now set `weak` [code: app/phpunit.xml.dist:66 @7.x]. The handbook's deprecation policy covers only tests that exercise deprecated code (`legacy` group plus a follow-up issue); whether contributors must act on other runtime deprecations is still unstated. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html]
 - Codeception silences deprecations [PR #14061] while PHPUnit aims for zero [PR #15280]; the suites follow different policies.
 - [PR #17407] (8.x table-shape check) has no description; how an intended schema change is allowed is unknown.
 - `NoPropertyToPropertyAssignRule` [PR #16766] has no description; read the rule source before relying on its intent.
