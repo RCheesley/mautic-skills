@@ -97,6 +97,7 @@ code wins; discrepancies are flagged with **Code differs** and repeated in SKILL
 
 ## 8. Gaps in the docs
 
+- The Roles page does not describe the 7.3.0 "File Manager - User has access to" Core permission or what the upgrade grants (B146). An open docs PR documents this, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1064, open] (7.3) [docs PR: mautic/user-documentation#1065, open] (8.0). [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html] [PR #17870]
 - No full permission matrix; rely on code-map.md §8. [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html]
 - No docs on account lockout/throttling, 2FA, user deactivation, last-login tracking, or how Role changes affect logged-in sessions. [docs: https://docs.mautic.org/en/7.2/users_roles/managing_users.html]
 - SAML docs do not say how existing Users are matched (code: username or email). [docs: https://docs.mautic.org/en/7.2/authentication/authentication.html] [code: app/bundles/UserBundle/Security/SAML/User/UserCreator.php:34-67 @7.x]

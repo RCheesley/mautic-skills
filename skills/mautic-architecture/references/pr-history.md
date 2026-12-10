@@ -433,7 +433,7 @@ BC policy
 - A new option's default keeps the old behaviour [PR #3549] [PR #6422]; adapt code rather than rename user data or identifiers [PR #5548].
 - Build tooling is not a BC break when plugins consume only compiled output. [PR #16143]
 - Large UI migrations ship a compatibility layer in a minor, migrate in stages, and remove the layer in the next major. [PR #17767] [PR #17826] [PR #17872] [PR #17873]
-- Migrations that backfill data do it in `up()` with DBAL reads and parameterised `addSql()`, never ORM writes in `postUp()`, because Doctrine runs `postUp()` during `--dry-run` too. [PR #17870]
+- A migration that writes data outside `addSql()` must return early under `--dry-run`, because Doctrine runs `up()` and `postUp()` during a dry run too. `Version20261015121426` writes through the ORM in `postUp()` and checks `--dry-run` first, added in a follow-up commit before merge. [PR #17870] [code: app/migrations/Version20261015121426.php:17-21 @7.x]
 - Twig component includes pass explicit inputs with `only`, so parent variables such as `required` do not leak into the component. [PR #17843]
 - Diagnostics during kernel boot use `error_log()`, because the debug error handler converts `trigger_error()` warnings into exceptions. [PR #18025]
 - Exception: the 7.2.0 `final` sweep landed in a minor without deprecation notices, weeks after [PR #16323] asked to keep typing changes off classes "meant to be extended". "No children" was judged against core only. [PR #16754] [PR #16883] [PR #16894] [PR #16898] [PR #16885] [PR #16821] The working policy is to extend through events, interfaces and decoration (VirtualPermissions [PR #14016], `EntityValidateEvent` [PR #13812], batch-save events [PR #14503]), not inheritance.

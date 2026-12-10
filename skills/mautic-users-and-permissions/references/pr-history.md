@@ -63,6 +63,7 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 - A Role can be cloned. The clone opens as a new, unsaved form named "Clone of {name}" with the same permissions. Why: re-ticking every permission by hand [PR #15402] (v7.2.0).
 - Roles and permission rows carry a UUID, filled for existing rows by migration and on creation. Why: the campaign library import needs global ids. It was retargeted to 6.x as a bug fix so 6.x data has no rows without UUIDs [PR #14751] (v6.0).
 - The "User management" header in the admin menu shows only with `user:users:view` or `user:roles:view` [PR #14851] (v7.0.0).
+- The file manager (elFinder) needs its own Core permission, `core:file_manager:full`. Why: until 7.3 any logged-in User could browse and upload files through it. The upgrade migration grants it to Roles that already create or edit Emails, Landing Pages, Assets or Dynamic Content so their workflows keep working; a follow-up commit made it skip `--dry-run` [PR #17870] (v7.3.0).
 - Calendar events show only when the viewer may view the underlying item [PR #2719] (v2.5).
 - Background imports run as the importing User, so permission checks apply to that User [PR #13469] (v5.1).
 - In a Contact import, an `ownerusername` that matches no active User fails only that row, with "Unable to find an active user by the username or email "X"". Owner lookup accepts a username or an email [PR #15877] (v7.1.0).
@@ -215,6 +216,7 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 | 7.2.3 | User edit 500 from Role audit activity fixed | [PR #17855] |
 | 7.2.3 | Old role-permission migration tolerates `[Role, user_count]` rows | [PR #17274] |
 | 7.2.3 | `/api` access rule anchored to the path boundary | [PR #18058] |
+| 7.3.0 | File Manager Role permission gates elFinder | [PR #17870] |
 | 7.3.0 | Delete confirmation lists consequences | [PR #17444] |
 | 7.3.0 | "Never logged in" filter, `is:never_logged_in` | [PR #17452] |
 | 7.3.0 | OpenID Connect login, registration, linking and required mode | [PR #17527] |
