@@ -3,7 +3,7 @@
 ## Base classes and helpers
 | Use | Class | Source |
 |---|---|---|
-| DB-backed functional (HTTP client, `$this->em`, `testSymfonyCommand()`) | `Mautic\CoreBundle\Test\MauticMysqlTestCase` | [code: plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php:21-80 @838c9c772ec] |
+| DB-backed functional (HTTP client, `$this->em`, `testSymfonyCommand()`) | `Mautic\CoreBundle\Test\MauticMysqlTestCase` | [code: plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php:15-107 @7.x] |
 | Kernel without DB reset (Marketplace commands/services) | `Mautic\CoreBundle\Test\AbstractMauticTestCase` | [code: app/bundles/MarketplaceBundle/Tests/Functional/Command/InstallCommandTest.php @7.x] |
 | Legacy integration unit tests (16 mocked collaborators: dispatcher, cache, em, session, request, router, translator, logger, encryptionHelper, leadModel, companyModel, pathsHelper, notificationModel, fieldModel, integrationEntityModel, doNotContact...) | `Mautic\PluginBundle\Tests\Integration\AbstractIntegrationTestCase` | [code: app/bundles/PluginBundle/Tests/Integration/AbstractIntegrationTestCase.php:31-56 @7.x] |
 | Iterate every legacy integration (form settings, OAuth headers) | `KernelTestCase` | [code: app/bundles/PluginBundle/Tests/ConfigFormTest.php:55-111 @7.x] |
@@ -14,7 +14,7 @@ Fixtures: `LeadFieldData` and `LoadLeadData` for the sync service test. Marketpl
 
 ## Representative tests to copy
 1. `app/bundles/PluginBundle/Tests/Helper/ReloadHelperTest.php`: install, update, disable and enable rules and the events they dispatch.
-2. `app/bundles/PluginBundle/Tests/Controller/PluginControllerTest.php`: legacy config validation (`/s/plugins/config/Twilio`).
+2. `app/bundles/PluginBundle/Tests/Controller/PluginControllerTest.php`: legacy config validation (`/s/plugins/config/Twilio`) and, since 7.3.0, the grouped Plugins grid and the Apply response.
 3. `app/bundles/PluginBundle/Tests/Entity/IntegrationEntityRepositoryTest.php`: `findLeadsToUpdate`, `markAsDeleted`.
 4. `app/bundles/IntegrationsBundle/Tests/Functional/EventListener/LeadSubscriberTest.php`: change rows written on save, with a stubbed `SyncIntegrationsHelper`.
 5. `app/bundles/IntegrationsBundle/Tests/Unit/Sync/SyncProcess/Direction/{Internal,Integration}/ObjectChangeGeneratorTest.php`: direction, required and judge outcomes.
@@ -27,11 +27,14 @@ Fixtures: `LeadFieldData` and `LoadLeadData` for the sync service test. Marketpl
 12. `app/bundles/MarketplaceBundle/Tests/Functional/Command/InstallCommandTest.php`, `Tests/Functional/Service/ResourceInstallerTest.php`: dry-run, 404, wrong type, unsafe URLs, size cap, rollback.
 Source list: [code: app/bundles/IntegrationsBundle/Tests/Unit/Sync/SyncJudge/Modes/HardEvidenceTest.php @7.x] and the code analysis test list.
 
-Added on 7.x (7.3.0-rc), worth copying:
+Added in 7.3.0, worth copying:
 - `app/bundles/EmailBundle/Tests/Functional/PluginTrackingGifFunctionalTest.php`: signed, badly signed and unknown-integration tracking pixel requests for Gmail and Outlook. [PR #18065] [code: app/bundles/EmailBundle/Tests/Functional/PluginTrackingGifFunctionalTest.php @7.x]
 - `plugins/MauticOutlookBundle/Tests/Functional/Controller/ConfigControllerTest.php`: saves the Outlook secret, asserts encryption at rest and that it is shown again. [PR #16848] [code: plugins/MauticOutlookBundle/Tests/Functional/Controller/ConfigControllerTest.php @7.x]
 - `app/bundles/PluginBundle/Tests/Functional/Command/ReloadCommandFunctionalTest.php`: plugin install with `messenger_messages` already present. [PR #17977] [code: app/bundles/PluginBundle/Tests/Functional/Command/ReloadCommandFunctionalTest.php @7.x]
 - `app/bundles/MarketplaceBundle/Tests/Functional/Controller/ListControllerTest.php` with `Tests/ApiResponse/list_{all_types,plugin,theme,resource}.json`: type filter request parameters, AJAX updates, reset and session persistence against the mock HTTP client. [PR #17764] [code: app/bundles/MarketplaceBundle/Tests/Functional/Controller/ListControllerTest.php @7.x]
+- `app/bundles/PluginBundle/Tests/Controller/PluginControllerTest.php`: `testManagePluginsRendersEnabledIntegrationsInTheirOwnSection` runs `mautic:plugins:install`, publishes Twilio and Gmail and asserts the section order (`enabled`, `other`), the hidden empty section and the kept sort order through `#integrationCards [data-integration-name]`; two Apply tests post with AJAX headers and assert `name`/`enabled` are present only for a valid form and `closeModal` is absent. [PR #18479] [PR #18480] [code: app/bundles/PluginBundle/Tests/Controller/PluginControllerTest.php:14-39,80-136 @7.x]
+- `plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php::testApplyReturnsSavedIntegrationStateWithoutClosingModal`: the same Apply contract for the modern config modal. [PR #18480] [code: plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php:78-107 @7.x]
+- `app/bundles/MarketplaceBundle/Tests/Functional/Controller/DetailControllerTest.php`: banner data providers (no banner, empty, `'0'`, `http`, `javascript:` fall back to the placeholder; a `package-media/` path and an absolute `https` URL resolve to the same registry URL). The header selector is now `.leadspace h1`, not `.marketplace-header h1`. [PR #18483] [code: app/bundles/MarketplaceBundle/Tests/Functional/Controller/DetailControllerTest.php:96-143 @7.x]
 
 `SyncServiceTest` is skipped ("disabled for now"), so there is no end-to-end DB test of the engine. Its `TestExamples/Integration/ExampleIntegration.php` and `TestExamples/Sync/SyncDataExchange/ExampleSyncDataExchange.php` are the canonical minimal sync implementation. [code: app/bundles/IntegrationsBundle/Tests/Functional/Services/SyncService/TestExamples/Sync/SyncDataExchange/ExampleSyncDataExchange.php:124-169 @7.x]
 
@@ -67,7 +70,7 @@ final class MyIntegrationConfigTest extends MauticMysqlTestCase
     }
 }
 ```
-This pattern follows the Clearbit config test, which also shows that the reloaded form re-displays the decrypted key (`#integration_config_apiKeys_apikey`). [code: plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php:20-80 @838c9c772ec]
+This pattern follows the Clearbit config test, which also shows that the reloaded form re-displays the decrypted key (`#integration_config_apiKeys_apikey`). [code: plugins/MauticClearbitBundle/Tests/Functional/Controller/ConfigControllerTest.php:41-76 @7.x]
 
 ## Skeleton: sync field direction (unit)
 Build an `ObjectMappingDAO` with `addFieldMapping('email', 'Email', ObjectMappingDAO::SYNC_BIDIRECTIONALLY, true)`, feed a `ReportObjectDAO` to the internal `ObjectChangeGenerator`, and assert the resulting `ObjectChangeDAO` fields. Copy the setup from `ObjectChangeGeneratorTest`. [code: app/bundles/IntegrationsBundle/Tests/Unit/Sync/SyncProcess/Direction/Internal/ObjectChangeGeneratorTest.php @7.x] [code: app/bundles/IntegrationsBundle/Sync/DAO/Mapping/MappingManualDAO.php:159-183 @7.x]
@@ -76,7 +79,8 @@ Build an `ObjectMappingDAO` with `addFieldMapping('email', 'Email', ObjectMappin
 - **Tracking**: the exact `sync_object_field_change_report` rows (column name, type, encoded value) after a Contact save, and no rows for anonymous Contacts or during a sync. [code: app/bundles/IntegrationsBundle/EventListener/LeadSubscriber.php:53-197 @7.x]
 - **Mapping**: a `sync_object_mapping` row is created on match, `is_deleted` is honoured, and `last_sync_date` advances. [code: app/bundles/IntegrationsBundle/Sync/Helper/MappingHelper.php:40-234 @7.x]
 - **Legacy**: `integration_entity` markers (`lead-error`, `lead-deleted`) and the `failed`/`reason` campaign log metadata from `plugin.leadpush`. [code: app/bundles/PluginBundle/EventListener/PushToIntegrationTrait.php:44-81 @7.x]
-- **Config**: encrypted `api_keys`, validity only enforced when published, and that unpublished saves still succeed. [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:48-262 @838c9c772ec]
+- **Config**: encrypted `api_keys`, validity only enforced when published, and that unpublished saves still succeed. [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:48-263 @7.x]
+- **Plugins page** (7.3.0): which section a card is in, which status tag is hidden, and that an invalid Apply returns neither `name` nor `enabled`. Select cards by `data-integration-name`, not by the removed `.integration-<name>` and `.integration-disabled` classes. [PR #18480] [code: app/bundles/PluginBundle/Resources/views/Integration/grid.html.twig:63-71 @7.x]
 - **Marketplace**: HTTP status codes (400/403/500), no Composer call when `composer_updates` is false, and resource rollback. [code: app/bundles/MarketplaceBundle/Controller/AjaxController.php:52-225 @7.x]
 - **8.x note**: CRM integration classes become `final`; mock through interfaces or use `dg/bypass-finals`. [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
 

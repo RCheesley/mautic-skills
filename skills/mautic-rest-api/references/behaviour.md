@@ -10,14 +10,14 @@ Code wins over docs where they disagree; each disagreement is listed in section 
 3. Routing conventions (R23–R29)
 4. List endpoints (R30–R42)
 5. Single read, create and edit (R43–R55)
-6. Batch endpoints (R56–R62)
+6. Batch endpoints (R56–R62, with R58a–R58d added for 7.2.3 and 7.3.0)
 7. Delete (R63–R65)
 8. Errors and status codes (R66–R74)
 9. Serialization and response shape (R75–R82)
 10. Locking (R83–R86)
 11. Rate limiting, versions and headers (R87–R90)
 12. API Platform v2 (R91–R104)
-13. Docs-versus-code discrepancies (D1–D12)
+13. Docs-versus-code discrepancies (D1–D15)
 
 ## 1. Enabling the API and request classification
 
@@ -42,16 +42,18 @@ false gets 403 `{"errors":[{"message":"Basic Auth disabled. ...","code":403,"typ
 to bool when the configuration is saved. [code: app/bundles/ApiBundle/EventListener/ApiSubscriber.php:70-89 @7.x]
 [code: app/bundles/ApiBundle/EventListener/ConfigSubscriber.php:32-40 @7.x]
 
-R6. `/api/*` requires `IS_AUTHENTICATED_FULLY`. The 7.2.2 and 7.x rule is the unanchored regex `^/api`, so it also
-catches public paths that merely start with `api` (for example `/api-keys`), which are served by the `public` firewall
-and return 401 to anonymous callers instead of 404. On the 7.2 branch after 7.2.2 the rule is `^/api(?:/|$)`.
-[code: app/config/security.php:171 @838c9c772ec] [PR #18058]
+R6. `/api/*` requires `IS_AUTHENTICATED_FULLY`. Since 7.2.3 (and in 7.3.0) the rule is `^/api(?:/|$)`: an anonymous
+`GET /api/users` gets 401 and an anonymous `GET /api-keys` gets the normal 404. Up to 7.2.2 the rule was the unanchored
+regex `^/api`, which also caught public paths that merely start with `api` (for example `/api-keys`); those are served by
+the `public` firewall and returned 401 to anonymous callers instead of 404. 8.x still has the unanchored rule.
+[code: app/config/security.php:171 @7.x] [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:104-117 @7.x]
+[code: app/config/security.php:177 @8.x] [PR #18058]
 
 ## 2. Authentication: Basic and OAuth2
 
 R7. The v1 `api` firewall (`^/api/`) is stateless and accepts, in order, an OAuth2 bearer token (`fos_oauth`), plugin
 authentication (`mautic_plugin_auth`), and HTTP Basic, all loading Users from `user_provider` (named explicitly on the
-firewall since [PR #17527], unreleased on 7.x). [code: app/config/security.php:71-79 @7.x]
+firewall since [PR #17527], 7.3.0). [code: app/config/security.php:71-79 @7.x]
 
 R8. The v2 `v2api` firewall (`^/api/v2`) has the same authenticators but is not stateless and shares the `mautic` session
 context, so a logged-in UI session cookie authenticates v2 calls. [code: app/config/security.php:62-70 @7.x]
@@ -110,10 +112,12 @@ authorizations. [code: app/bundles/ApiBundle/Entity/oAuth2/AccessToken.php:27-29
 [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:79-84 @7.x]
 
 R22. Saving a client writes an audit-log entry (bundle `api`, object `client`) only when `name` or `redirectUris`
-changed; deleting always logs, with the deleted client's id from `deletedId`. On 7.2.2 and 7.x `Client` does not
-declare `deletedId`, so deleting a client logs a PHP 8.2 "dynamic property" deprecation; the 7.2 branch after 7.2.2
-declares it [PR #18085]. The generated client id and secret are shown once in a flash message after creation.
-[code: app/bundles/ApiBundle/EventListener/ClientSubscriber.php:32-65 @7.x]
+changed; deleting always logs, with the deleted client's id from `deletedId`. Up to 7.2.2 `Client` did not declare
+`deletedId`, so deleting a client logged a PHP 8.2 "dynamic property" deprecation; 7.2.3 and 7.3.0 declare
+`public ?int $deletedId = null` [PR #18085]. The generated client id and secret are shown once in a flash message after
+creation. [code: app/bundles/ApiBundle/EventListener/ClientSubscriber.php:32-65 @7.x]
+[code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:54 @7.x]
+[code: app/bundles/ApiBundle/Tests/Functional/Controller/ClientControllerTest.php:34-52 @7.x]
 [code: app/bundles/ApiBundle/Controller/ClientController.php:212-225 @7.x]
 
 Send tokens as `Authorization: Bearer <token>`. The alternative is `access_token` in a form-encoded POST body. Do not put
@@ -265,12 +269,39 @@ R56. Every `/batch/*` payload is capped at `api_batch_max_limit` items (default 
 R57. `POST /batch/new` takes a list or map of entity payloads. `<base>:create` is checked once up front. Each item is
 processed like a POST, except when `getNewEntity()` resolves an existing entity (Contacts and Companies deduplicate on
 unique fields): then the item is treated as PATCH, needs edit access, and its status is 200.
-[code: app/bundles/ApiBundle/Controller/CommonApiController.php:274-331,412-450 @838c9c772ec]
+[code: app/bundles/ApiBundle/Controller/CommonApiController.php:274-331,412-456 @7.x]
 [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/companies.html#create-batch-companies]
 
 R58. Batch create returns 201 with `{"<multi>": [...], "statusCodes": [...], "errors": {<index>: {...}}}`; items keep the
 keys of the request; `errors` appears only when an item failed. A batch with failed items still returns 201.
 [code: app/bundles/ApiBundle/Controller/CommonApiController.php:274-331 @7.x]
+
+R58a. Since 7.2.3 a batch item that ends in an error is removed from the `<multi>` list, so the response never shows
+request values that were not saved; read `statusCodes` and `errors` for those items. Before 7.2.3 an item whose error
+came back as an error array (for example from `preSaveEntity`) stayed in the list with its unsaved values. Example:
+`PATCH /api/forms/batch/edit` with one invalid item returns 200, `statusCodes: [400]` and `forms: []`.
+[code: app/bundles/ApiBundle/Controller/CommonApiController.php:446-452 @7.x]
+[code: app/bundles/FormBundle/Tests/Controller/Api/FormApiControllerFunctionalTest.php:439-478 @7.x] [PR #18163]
+
+R58b. A controller's `preSaveEntity()` can stop the save by returning an error. `processForm()` returns it unchanged when
+it is a `Response` (single calls) or, since 7.2.3, an array with `code` and `message` (what `returnError()` produces in
+batch mode). Up to 7.2.2 only a `Response` stopped the save, so in a batch the entity was saved despite the error.
+[code: app/bundles/ApiBundle/Controller/CommonApiController.php:563-571 @7.x]
+[code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:611-628 @7.x] [PR #18163]
+
+R58c. Summary (owner: mautic-forms). Since 7.2.3 the Forms API checks every field `type` against the registered field
+types (core types, `button`, and custom types from Plugins): an unknown type returns 400 "Form field type "%type%" is not
+registered." before a new Form is saved, and a batch item with one is not created or changed. `isCustom` and
+`customParameters` sent by the client are discarded and set from the server-side registry.
+[code: app/bundles/FormBundle/Controller/Api/FormApiController.php:147-161,229-252,374-390 @7.x]
+[code: app/bundles/FormBundle/Model/FormModel.php:671-674 @7.x]
+[code: app/bundles/FormBundle/Translations/en_US/validators.ini:6 @7.x] [PR #18163]
+
+R58d. Summary (owner: mautic-assets-categories-projects). New in 7.3.0: Assets have a `trackDownloads` option. On
+`POST /api/assets/new` and `PUT /api/assets/{id}/edit` a request without `trackDownloads` keeps the entity's current
+value (the global `track_asset_downloads` setting for a new Asset, the Asset's own option on a `PUT`) instead of
+resetting it. [code: app/bundles/AssetBundle/Controller/Api/AssetApiController.php:104-107 @7.x]
+[code: app/bundles/AssetBundle/Tests/Controller/Api/AssetApiControllerFunctionalTest.php:148-225 @7.x] [PR #17987]
 
 R59. Entities are detached from the EntityManager after each batch item, so memory does not grow with the batch.
 [code: app/bundles/ApiBundle/Controller/CommonApiController.php:657-660 @7.x]
@@ -325,7 +356,7 @@ R69. A validation failure returns 422 if any form error's cause has code 422, ot
 
 R70. Status codes used by the v1 framework: 200 read/edit/delete/actions, 201 create and PUT-create, 400 validation or
 bad batch, 401 bad token, 403 API disabled / Basic disabled / permission denied, 404 not found, 409 locked or entity in
-use, 422 validation with a 422 cause, 500 uncaught exceptions. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:137-348,491-617 @838c9c772ec]
+use, 422 validation with a 422 cause, 500 uncaught exceptions. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:137-348,495-623 @7.x]
 [code: app/bundles/ApiBundle/EventListener/ApiSubscriber.php:36-176 @7.x]
 
 R71. `GET /api/smses/{id}/contact/{contactId}/send` returns a singular `{"error":{"message":"SMS transport is
@@ -491,8 +522,8 @@ D4. `where`/`order`/`select` are documented only for Contacts; the base controll
 D5. `api_batch_max_limit` is documented only for the 8.0 batch add-contacts endpoint; it caps every batch endpoint on
 7.x (R56). [devdocs: https://devdocs.mautic.org/en/8.0/rest_api/companies.html#batch-add-contacts-to-companies]
 
-D6. `POST /api/companies/batch/addcontacts` is unreleased on 7.x (7.3.0-rc; [PR #16512]); it is documented in the 8.0 docs and
-on the unreleased 7.3 docs branch, not in the 7.2 docs.
+D6. `POST /api/companies/batch/addcontacts` is new in 7.3.0 ([PR #16512]); it is documented in the 8.0 docs and
+on the 7.3 docs branch, not in the 7.2 docs.
 [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:122-124 @7.x]
 
 D7. The authentication docs say only the refresh-token lifetime is configurable; the access-token lifetime is also
@@ -513,8 +544,9 @@ D11. The plugin-extension docs say the permission-context event fires from `Maut
 [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html#api-permission-context-event]
 [code: app/bundles/ApiBundle/ApiPlatform/EventListener/MauticDenyAccessListener.php:35-80 @7.x]
 
-D12. Several devdocs REST pages (data, dynamic_content, files, focus, messages, pages, point_actions, point_triggers,
-roles) are stubs, and others carry a "legacy, potentially inaccurate" banner; use code and this inventory for those.
+D12. Several devdocs REST pages (data, dynamic_content, files, focus, messages, pages, point_actions, point_triggers)
+are stubs, and others carry a "legacy, potentially inaccurate" banner; use code and this inventory for those. The Roles
+page was a stub until the December 2026 docs snapshot and is now a full reference (D15).
 [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/data.html] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/pages.html]
 
 D13. The 7.3 docs branch Projects page lists the permissions as `project:projects:view|create|edit|delete`; the code
@@ -524,3 +556,12 @@ permission base is `project:project` (standard set). [docs: github.com/mautic/de
 D14. The KB article "What is Mautic's API?" says the API needs OAuth 1a or 2 and links the retired developer.mautic.org
 site. OAuth1a was removed in 4.0; 7.x accepts OAuth2 bearer tokens and HTTP Basic only (R7).
 [kb: https://kb.mautic.org/article/what-is-mautic-039%3bs-api.html] [code: app/config/security.php:71-79 @7.x]
+
+D15. The rewritten Roles page (7.2, 7.3 and 8.0 branches) agrees with the code on the points checked: the working list
+filter is `published`, not the library's `publishedOnly` (D1); deleting a Role that still has Users returns 428; and an
+edit without `rawPermissions` strips the Role's permission rows while the response still shows the old `rawPermissions`.
+Its statements that a `PUT` without `isAdmin` and batch calls mixing existing and missing ids fail with 500 were not
+re-checked here [unverified]. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/roles.html]
+[code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:167 @7.x]
+[code: app/bundles/UserBundle/Model/RoleModel.php:56-70,98-110 @7.x]
+[code: app/bundles/UserBundle/Controller/Api/RoleApiController.php:60-65 @7.x]

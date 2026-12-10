@@ -16,6 +16,7 @@
 | `/mtc/event` | `PageBundle/Tests/Controller/PublicControllerTest.php` | `testMtcTrackingEvent`, `testTrackingActionWithInvalidCt`, `testAssetRedirectUrlWithClickThrough`, `testVariantPageWeightsAreAppropriate` |
 | Pixel, XSS | `PageBundle/Tests/Controller/PublicControllerFunctionalTest.php` | `testTrackingImageAction`, `testContactTrackingTagsXss`, `testMtcEventCompanyXss` |
 | Redirects | `PageBundle/Tests/Controller/PublicControllerRedirectTest.php`, `PageControllerSqlRollbackFunctionalTest::testRedirectNotPersistClickthrough` | `/r/{id}` |
+| Click counts without tracking (7.3.0) | `PageBundle/Tests/Controller/RedirectClickCountFunctionalTest.php` | DNT/GPC click counted but not linked; `track_link_clicks` off; `aggregate_analytics` off; bot, missing or broken `ct` not counted; `Blocked-Tracking` value |
 | Cookies | `PageBundle/Tests/Functional/Model/PageHitCookieTest.php`, `Tests/Controller/DeviceTrackingServiceClearCookiesTest.php` | `mautic_referer_id`/`date_left`; cookie clearing |
 | IP anonymisation | `PageBundle/Tests/Controller/VisitPageWitIpAnonymizationOnFunctionalTest.php` / `...OffFunctionalTest.php` | `*.*.*.*` |
 | UTM | `PageBundle/Tests/Controller/PageControllerTest::testLandingPageWithUtmTracking` | `lead_utmtags` from a landing-page visit |
@@ -33,9 +34,10 @@
 - `/mtracking.gif` returns an empty 200 in `test`; assert on DB rows. [code: app/bundles/PageBundle/Controller/PublicController.php:395-400 @7.x]
 - The default `hit` transport is `sync://`, so `processPageHit` runs inside the request; a test that configures an async transport must consume the message before asserting enrichment. [code: app/bundles/MessengerBundle/Config/config.php:8 @7.x]
 - Requests from a logged-in admin client are not tracked; use an anonymous client (or log out) for hit tests. [code: app/bundles/PageBundle/Model/PageModel.php:416-418 @7.x]
-- Loopback/private IPs are untrackable unless `track_private_ip_ranges` is true or a public `REMOTE_ADDR`/`HTTP_X_FORWARDED_FOR` is supplied in server params [unverified how the test env sets this]. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:58,67-100 @838c9c772ec]
-- `DNT: 1` or `Sec-GPC: 1` server headers make the request untrackable, which is the cheapest negative test. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:257-290 @838c9c772ec]
-- For `/mtc` and `/mtc/event` with a privacy signal, copy `PageBundle/Tests/Controller/UntrackedVisitorPixelFunctionalTest.php`: a previously tracked visitor (cookie kept) sending DNT/GPC, or on an excluded IP, must get null `id`/`sid`/`device_id`, no tracking cookie and no new hit, and a tracked visitor must still be recognised (unreleased on 7.x (7.3.0-rc) [PR #18013]). [code: app/bundles/PageBundle/Tests/Controller/UntrackedVisitorPixelFunctionalTest.php:59-155 @7.x]
+- Loopback/private IPs are untrackable unless `track_private_ip_ranges` is true or a public `REMOTE_ADDR`/`HTTP_X_FORWARDED_FOR` is supplied in server params [unverified how the test env sets this]. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:61-73,80-120 @7.x]
+- `DNT: 1` or `Sec-GPC: 1` server headers make the request untrackable, which is the cheapest negative test. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:270-302 @7.x]
+- For `/mtc` and `/mtc/event` with a privacy signal, copy `PageBundle/Tests/Controller/UntrackedVisitorPixelFunctionalTest.php`: a previously tracked visitor (cookie kept) sending DNT/GPC, or on an excluded IP, must get null `id`/`sid`/`device_id`, no tracking cookie and no new hit, and a tracked visitor must still be recognised (new in 7.3.0 [PR #18013]). [code: app/bundles/PageBundle/Tests/Controller/UntrackedVisitorPixelFunctionalTest.php:59-155 @7.x]
+- Tracking switches are plain parameters: set `$this->configParams['track_link_clicks'] = false;` or `['aggregate_analytics'] = false` before `parent::setUp()` (`RedirectClickCountFunctionalTest::setUp()` derives both from the test name) and assert the counters in `page_redirects` and `channel_url_trackables` as well as the absence of a `page_hits` row (7.3.0). [code: app/bundles/PageBundle/Tests/Controller/RedirectClickCountFunctionalTest.php:49-164 @7.x] [PR #17991] [PR #17995]
 
 ## Skeleton: functional hit test
 
@@ -77,6 +79,7 @@ Copy a case from `TrackableModelTest.php`: build the model with mocked `Redirect
 - Side tables: `lead_utmtags`, `channel_url_trackables` counters, `dynamic_content_stats`.
 - Response: status, JSON keys (`success`, `id`, `sid`, `device_id`, `events`), and cookies (`mautic_device_id`, `mtc_id`, `mautic_referer_id`, `Blocked-Tracking`).
 - Negative paths: logged-in user, `DNT: 1`, bot UA, invalid `ct` (must not 500).
+- Since 7.3.0, for `/r/{id}`: the redirect always happens; a DNT/GPC click raises `hits` but not `unique_hits` and leaves `{contactfield=…}` in the destination unfilled; `Blocked-Tracking` is "1" for an untrackable request. [PR #17991]
 
 ## Regression tests worth adding
 No test in `PageBundle/Tests`, `DynamicContentBundle/Tests`, `CoreBundle/Tests` or `EmailBundle/Tests` matched a one-line grep for these regression-catalogue rows in pr-history.md. Check by eye before writing one.

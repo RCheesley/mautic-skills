@@ -112,6 +112,11 @@ and prints "Script in progress"; (2) a run with a different key is not blocked; 
 4. `app/bundles/LeadBundle/Tests/Command/ImportCommandTest.php` — command with signal handling.
 5. `app/bundles/MessengerBundle/Tests/MessageHandler/EmailHitNotificationHandlerTest.php` — handler retry semantics.
 6. `app/bundles/ReportBundle/Tests/Controller/ReportControllerFunctionalTest.php:553-596` — queue DSN end to end.
+7. `app/bundles/FormBundle/Tests/Command/DeleteSubmissionsOfDeletedContactsCommandTest.php` (7.3.0) — a destructive batch
+   command: deletion across Forms, `--dry-run` deletes nothing, `--form-id` and `--exclude`, several batches, what must be
+   kept (no Contact, merged Contact, Contact deleted without the model, file that cannot be deleted), exit 1 for an
+   unknown Form, and a data provider that expects `InvalidOptionException` for bad option values
+   [code: app/bundles/FormBundle/Tests/Command/DeleteSubmissionsOfDeletedContactsCommandTest.php:28-382 @7.x] [PR #18232].
 
 [code: app/bundles/ReportBundle/Tests/Scheduler/Command/ExportSchedulerCommandTest.php @7.x]
 

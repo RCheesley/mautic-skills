@@ -5,8 +5,8 @@ All paths relative to the Mautic repository root. 8.x notes marked `@8.x`.
 ## 1. Discovery and metadata
 | What | Where | Notes |
 |---|---|---|
-| Plugin bundle scan | `app/AppKernel.php:158-187` | depth-1 `*Bundle.php`, `MauticPlugin\<dir>\<file>`, `MINIMUM_MAUTIC_VERSION` [code: app/AppKernel.php:158-187 @838c9c772ec] |
-| Local extra bundles | `config/bundles_local.php` via `app/AppKernel.php:199-202` | [code: app/AppKernel.php:211-214 @7.x] |
+| Plugin bundle scan | `app/AppKernel.php:158-199` | depth-1 `*Bundle.php`, `MauticPlugin\<dir>\<file>`, `MINIMUM_MAUTIC_VERSION`; unreadable paths skipped and logged since 7.2.3 (160-177) [code: app/AppKernel.php:158-199 @7.x] [PR #18025] |
+| Local extra bundles | `config/bundles_local.php` via `app/AppKernel.php:211-214` | [code: app/AppKernel.php:211-214 @7.x] |
 | Bundle metadata | `app/bundles/CoreBundle/DependencyInjection/Builder/BundleMetadataBuilder.php:53-133`, `BundleMetadata.php` | `isPlugin`, `base`, `directory`, `namespace`, `config`, `permissionClasses` [code: app/bundles/CoreBundle/DependencyInjection/Builder/BundleMetadataBuilder.php:53-119 @7.x] |
 | `config.php` parser | `app/bundles/CoreBundle/DependencyInjection/Builder/Metadata/ConfigMetadata.php:17-116` | routes, menu, services, parameters, ip_lookup_services [code: app/bundles/CoreBundle/DependencyInjection/Builder/Metadata/ConfigMetadata.php:17-116 @7.x] |
 | Permission class scan | `app/bundles/CoreBundle/DependencyInjection/Builder/Metadata/PermissionClassMetadata.php:20-49` | [code: app/bundles/CoreBundle/DependencyInjection/Builder/Metadata/PermissionClassMetadata.php:20-49 @7.x] |
@@ -51,12 +51,13 @@ All paths relative to the Mautic repository root. 8.x notes marked `@8.x`.
 | Facade | `app/bundles/PluginBundle/Facade/ReloadFacade.php:24-49` | order of operations [code: app/bundles/PluginBundle/Facade/ReloadFacade.php:24-49 @7.x] |
 | Helper | `app/bundles/PluginBundle/Helper/ReloadHelper.php` — disable 26-39, update 67-95, install 102-126, config mapping 128-153 | [code: app/bundles/PluginBundle/Helper/ReloadHelper.php:26-153 @7.x] |
 | Core install/update subscriber | `app/bundles/PluginBundle/EventListener/PluginSubscriber.php:20-37` | [code: app/bundles/PluginBundle/EventListener/PluginSubscriber.php:20-37 @7.x] |
-| Schema helper | `app/bundles/PluginBundle/Bundle/PluginDatabase.php` — `installPluginSchema()` 35-75 (skips tables that already exist, unreleased 7.3 [PR #17977]), `onPluginUpdate()` 80-90, `dropPluginSchema()` 95-113 (no caller) | [code: app/bundles/PluginBundle/Bundle/PluginDatabase.php:35-113 @7.x] |
+| Schema helper | `app/bundles/PluginBundle/Bundle/PluginDatabase.php` — `installPluginSchema()` 35-75 (skips tables that already exist, since 7.3.0 [PR #17977]), `onPluginUpdate()` 80-90, `dropPluginSchema()` 95-113 (no caller) | [code: app/bundles/PluginBundle/Bundle/PluginDatabase.php:35-113 @7.x] |
 | Migration engine | `app/bundles/IntegrationsBundle/Migration/Engine.php:26-95` | [code: app/bundles/IntegrationsBundle/Migration/Engine.php:26-95 @7.x] |
 | Migration base | `app/bundles/IntegrationsBundle/Migration/AbstractMigration.php:17-127` | [code: app/bundles/IntegrationsBundle/Migration/AbstractMigration.php:17-127 @7.x] |
 | Events | `app/bundles/PluginBundle/PluginEvents.php` — `ON_PLUGIN_UPDATE` :128, `ON_PLUGIN_INSTALL` :137, `PLUGIN_IS_PUBLISHED_STATE_CHANGING` :146 (all three removed @8.x, use the event classes) | [code: app/bundles/PluginBundle/PluginEvents.php:128,137,146 @7.x] [code: app/bundles/PluginBundle/PluginEvents.php:14-36 @8.x] |
 | Event classes | `app/bundles/PluginBundle/Event/{PluginInstallEvent,PluginUpdateEvent,PluginIsPublishedEvent}.php` | [code: app/bundles/PluginBundle/Event/PluginUpdateEvent.php:12-50 @7.x] |
 | Plugin Manager UI | `app/bundles/PluginBundle/Controller/PluginController.php` (`/s/plugins`, info modal, reload action) | [code: app/bundles/PluginBundle/Config/config.php:17-29 @7.x] [code: app/bundles/PluginBundle/Controller/PluginController.php:410 @7.x] |
+| Plugins page grid (7.3.0) | `app/bundles/PluginBundle/Resources/views/Integration/grid.html.twig`; `app/bundles/PluginBundle/Assets/js/plugin.js` (`Mautic.integrationOnLoad` moves a card between sections, `Mautic.filterIntegrations`) | sections 'Enabled integrations' / 'Other plugins' built with `@MauticCore/Components/card-group.html.twig` [code: app/bundles/PluginBundle/Resources/views/Integration/grid.html.twig:60-97 @7.x] [code: app/bundles/PluginBundle/Assets/js/plugin.js:74-93,148-172 @7.x] [PR #18479] [PR #18480] |
 
 ## 6. Tables
 | Table | Entity | Key columns |
@@ -80,6 +81,7 @@ All paths relative to the Mautic repository root. 8.x notes marked `@8.x`.
 | `composer_updates` | `false` | gates Marketplace plugin install/remove in UI | [code: app/bundles/CoreBundle/Config/config.php:807 @7.x] |
 | `marketplace_enabled` | `true` | Marketplace pages and menu | [code: app/bundles/MarketplaceBundle/Config/config.php:41 @7.x] [code: app/bundles/MarketplaceBundle/Service/Config.php:26 @7.x] |
 | `marketplace_registry_url` | `https://marketplace.mautic.org` | registry API base | [code: app/bundles/MarketplaceBundle/Config/config.php:43 @7.x] |
+| `marketplace_media_url` (7.3.0) | `https://marketplace-api.mautic.org/storage/v1/object/public` | base URL for package banners given as `package-media/…` paths | [code: app/bundles/MarketplaceBundle/Config/config.php:44 @7.x] [code: app/bundles/MarketplaceBundle/Service/Config.php:46-61 @7.x] [PR #18483] |
 | your plugin `parameters` | as declared | `%mautic.<key>%`, env `MAUTIC_<KEY>` | [code: app/config/parameters.php:16-47 @7.x] |
 
 ## 9. Event constant files (7.x) used by plugins
@@ -99,8 +101,9 @@ All paths relative to the Mautic repository root. 8.x notes marked `@8.x`.
 |---|---|---|
 | `app/bundles/PluginBundle/Tests/Helper/ReloadHelperTest.php` | disable/enable/update/install rules | [code: app/bundles/PluginBundle/Tests/Helper/ReloadHelperTest.php:83-160 @7.x] |
 | `app/bundles/PluginBundle/Tests/Helper/PluginBundleBaseStub.php` | stub bundle for helper tests | [code: app/bundles/PluginBundle/Tests/Helper/PluginBundleBaseStub.php @7.x] |
-| `app/bundles/PluginBundle/Tests/Controller/PluginControllerTest.php` | `/s/plugins/info/MauticFocusBundle` after `mautic:plugins:install` | [code: app/bundles/PluginBundle/Tests/Controller/PluginControllerTest.php:138-140 @7.x] |
-| `app/bundles/PluginBundle/Tests/Functional/Command/ReloadCommandFunctionalTest.php` | first reload of an entity plugin when `messenger_messages` already exists (unreleased 7.3) | [code: app/bundles/PluginBundle/Tests/Functional/Command/ReloadCommandFunctionalTest.php:37 @7.x] [PR #17977] |
+| `app/bundles/PluginBundle/Tests/Controller/PluginControllerTest.php` | `/s/plugins/info/MauticFocusBundle` after `mautic:plugins:install`; since 7.3.0 the Plugins page sections and the integration state returned by Apply | [code: app/bundles/PluginBundle/Tests/Controller/PluginControllerTest.php:14,80,109,138-140 @7.x] [PR #18480] |
+| `app/bundles/PluginBundle/Tests/Functional/Command/ReloadCommandFunctionalTest.php` | first reload of an entity plugin when `messenger_messages` already exists (7.3.0) | [code: app/bundles/PluginBundle/Tests/Functional/Command/ReloadCommandFunctionalTest.php:37 @7.x] [PR #17977] |
+| `app/bundles/CoreBundle/Tests/Unit/AppKernelTest.php` | an unreadable plugin directory or `plugins/` root does not stop bundle registration (7.2.3) | [code: app/bundles/CoreBundle/Tests/Unit/AppKernelTest.php:64,99 @7.x] [PR #18025] |
 | `app/bundles/CoreBundle/Tests/Unit/DependencyInjection/Builder/BundleMetadataBuilderTest.php` | plugin metadata shape | [code: app/bundles/CoreBundle/Tests/Unit/DependencyInjection/Builder/BundleMetadataBuilderTest.php:59-82 @7.x] |
 | `app/bundles/SmsBundle/Tests/DependencyInjection/Compiler/SmsTransportPassTest.php` | tagged transport collection | [code: app/bundles/SmsBundle/Tests/DependencyInjection/Compiler/SmsTransportPassTest.php @7.x] |
 | `plugins/*/Tests/` | plugin-level unit and functional tests (TagManager, Focus, CRM, Gmail, Outlook) | [code: app/phpunit.xml.dist:23,53 @7.x] |

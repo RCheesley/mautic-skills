@@ -28,8 +28,10 @@ the general harness (database reset, fixtures, Codeception).
 
 | Test | Copy it for |
 |---|---|
-| `app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php` | OAuth2 flows: authorize redirect, invalid client/token envelopes, client-credentials end to end, bearer token on v1 and v2. [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-183 @838c9c772ec] |
+| `app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php` | OAuth2 flows: authorize redirect, invalid client/token envelopes, client-credentials end to end, bearer token on v1 and v2. [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-198 @7.x] |
 | `app/bundles/ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php` | Locking (409), per-user permissions, batch edit item errors. [code: app/bundles/ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php:20-116 @7.x] |
+| `app/bundles/FormBundle/Tests/Controller/Api/FormApiControllerFunctionalTest.php` (7.2.3) | A `preSaveEntity` refusal on single and batch calls: 400 on the single call; on the batch call 200 or 201 with `statusCodes[0] = 400`, an empty entity list and unchanged database rows. [code: app/bundles/FormBundle/Tests/Controller/Api/FormApiControllerFunctionalTest.php:358-478 @7.x] [PR #18163] |
+| `app/bundles/ApiBundle/Tests/Functional/Controller/ClientControllerTest.php` (7.2.3) | Deleting an API credential through the UI and asserting the audit-log row carries the deleted id. [code: app/bundles/ApiBundle/Tests/Functional/Controller/ClientControllerTest.php:34-52 @7.x] [PR #18085] |
 | `app/bundles/ApiBundle/Tests/Functional/Serializer/PutOperationTest.php` | v2 requests: create with the EntityManager, call `/api/v2/...`, assert JSON. [code: app/bundles/ApiBundle/Tests/Functional/Serializer/PutOperationTest.php:22-93 @7.x] |
 | `app/bundles/AssetBundle/Tests/Functional/ApiPlatform/DownloadOwnershipApiV2AuthorizationRegressionTest.php` | v2 own/other item and collection regressions, including `?page=1&itemsPerPage=10` totals. [code: app/bundles/AssetBundle/Tests/Functional/ApiPlatform/DownloadOwnershipApiV2AuthorizationRegressionTest.php:19-218 @7.x] |
 | `app/bundles/ApiBundle/Tests/Controller/CommonApiControllerTest.php` | Unit tests of `where` sanitising and alias prefixing. [code: app/bundles/ApiBundle/Tests/Controller/CommonApiControllerTest.php:28-246 @7.x] |

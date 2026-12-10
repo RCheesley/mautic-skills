@@ -6,7 +6,9 @@ The general harness (test DB, fixtures, Codeception, CI) is in mautic-testing.
 ## Running tests
 - `composer test` runs `bin/phpunit -d memory_limit=2G --bootstrap vendor/autoload.php --configuration app/phpunit.xml.dist`; append a path to run one file, for example `ddev exec composer test app/bundles/CoreBundle/Tests/Unit/Model/FormModelTest.php`. [code: composer.json:164-212 @7.x]
 - Under DDEV the PHPUnit database is `test` (from `.ddev/.env.test.local`). [code: .ddev/.env.test.local @7.x]
-- PHPUnit ^11.5 on 7.x (11.5.56 locked in 7.2.2, 11.5.57 on the 7.x branch); PHPUnit 13 and `dg/bypass-finals` on 8.x. [code: composer.json:28-54 @7.x] [PR #17004] [PR #17366]
+- PHPUnit ^11.5 on 7.x (11.5.56 locked in 7.2.2 to 7.2.4, 11.5.57 in 7.3.0); PHPUnit 13 and `dg/bypass-finals` on 8.x. [code: composer.json:28-54 @7.x] [PR #17004] [PR #17366]
+- Since 7.2.3 `AbstractMauticTestCase` has no `tearDown()` that calls `restore_exception_handler()`; the leaked-handler problem is handled by requiring `symfony/error-handler` 7.4.19 or newer. Do not re-add the call in a subclass. [PR #18053] (v7.2.3) [code: app/composer.json:117-120 @7.x]
+- 8.x only: CI runs the suite in parallel with paratest, and a `MauticMysqlTestCase` test that needs a full database reset declares `#[ResetDatabase]` on the method instead of being listed by name in `setUp()`. Detail: mautic-testing. [PR #18432] [PR #18338] [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:28-45 @8.x]
 
 ## Base classes
 | Class | Use for | Notes |
@@ -27,6 +29,9 @@ The general harness (test DB, fixtures, Codeception, CI) is in mautic-testing.
 | `app/bundles/CoreBundle/Tests/Unit/Helper/SearchStringHelperTest.php` | Negated groups, missing values [code: app/bundles/CoreBundle/Tests/Unit/Helper/SearchStringHelperTest.php:11-29 @7.x] |
 | `app/bundles/CoreBundle/Tests/Unit/EventListener/RequestSubscriberTest.php` | CSRF matrix: regular POST, AJAX GET, public route, missing/invalid/valid token [code: app/bundles/CoreBundle/Tests/Unit/EventListener/RequestSubscriberTest.php:59-123 @7.x] |
 | `app/bundles/CoreBundle/Tests/Functional/Controller/AjaxControllerTest.php` | `xmlHttpRequest()` to `/s/ajax?action=globalSearch`, admin vs non-admin results [code: app/bundles/CoreBundle/Tests/Functional/Controller/AjaxControllerTest.php:50-467 @7.x] |
+| `app/bundles/CoreBundle/Tests/Unit/Helper/IpLookupHelperTest.php` | `isRequestCountable()` matrix by data provider: headers and method, bots, excluded and private addresses, trusted and untrusted proxies, conflicting forwarded headers (new in 7.3.0) [code: app/bundles/CoreBundle/Tests/Unit/Helper/IpLookupHelperTest.php:223-328 @7.x] [PR #17982] |
+| `app/bundles/CoreBundle/Tests/Unit/Helper/PathsHelperTest.php` | Root precedence: explicit `images_root` over `local_root`, root matched only at the start of a path, filesystem root `/` (7.2.4) [code: app/bundles/CoreBundle/Tests/Unit/Helper/PathsHelperTest.php:76-148 @7.x] [PR #17954] |
+| `app/bundles/CoreBundle/Tests/Unit/Helper/InputHelperTest.php` | Console option validators accept digits and throw `InvalidOptionException` otherwise (new in 7.3.0) [code: app/bundles/CoreBundle/Tests/Unit/Helper/InputHelperTest.php:396-440 @7.x] [PR #18232] |
 | `app/bundles/CoreBundle/Tests/Unit/EventListener/EnvironmentSubscriberTest.php` | Locale/timezone from session [code: app/bundles/CoreBundle/Tests/Unit/EventListener/EnvironmentSubscriberTest.php:41-86 @7.x] |
 | `app/bundles/CoreBundle/Tests/Unit/Helper/DateTimeHelperTest.php` | Mutating vs cloning helpers [code: app/bundles/CoreBundle/Tests/Unit/Helper/DateTimeHelperTest.php:153-377 @7.x] |
 | `app/bundles/CoreBundle/Tests/Unit/ErrorHandler/ErrorHandlerTest.php` | Offline template rendering [code: app/bundles/CoreBundle/Tests/Unit/ErrorHandler/ErrorHandlerTest.php:47 @7.x] |

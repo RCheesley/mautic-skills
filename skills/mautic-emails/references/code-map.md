@@ -84,7 +84,7 @@ Defined in [code: app/bundles/EmailBundle/Config/config.php:6-119 @7.x].
 | Route | Path | Controller |
 |---|---|---|
 | `mautic_email_index` | `/emails/{page}` | `EmailController::indexAction` |
-| `mautic_email_action` | `/emails/{objectAction}/{objectId}` | new, edit, view, clone, cloneWithTranslations, delete, builder, abtest, winner, send, scheduleSend, sendExample |
+| `mautic_email_action` | `/emails/{objectAction}/{objectId}` | new, edit, view, clone, cloneWithTranslations, delete, builder, abtest, winner, send, scheduleSend, sendExample, batchSendExample (7.3.0; `?ids=[...]`, POST with `X-CSRF-Token`) [code: app/bundles/EmailBundle/Controller/EmailController.php:1647-1730 @7.x] |
 | `mautic_email_contacts` | `/emails/view/{objectId}/contact/{page}` | `contactsAction` |
 | `mautic_abtest_generate` | `/email/abtest/generate/{objectId}` | `ABTestController::generateABTestAction` |
 | `mautic_email_tracker` | `/email/{idHash}.gif` | `PublicController::trackingImageAction` |
@@ -102,7 +102,7 @@ Defined in [code: app/bundles/EmailBundle/Config/config.php:6-119 @7.x].
 | API `mautic_api_reply` | `POST /api/emails/reply/{trackingHash}` | Create reply (201) |
 | AJAX `email:*` | `/s/ajax?action=email:<name>` | `sendBatch`, `getEmailCountStats`, `getEmailDeliveredCount`, `generatePlaintText`, `sendTestEmail`, `testMonitoredEmailServerConnection`, `heatmap`, `getEmailUsages`, ... [code: app/bundles/EmailBundle/Controller/AjaxController.php:43-347 @7.x] |
 
-Twig views: `app/bundles/EmailBundle/Resources/views/` (`Email/*`, `Send/*`, `Lead/preference_options.html.twig`, `Tokens/tokens_help_bundle.html.twig`).
+Twig views: `app/bundles/EmailBundle/Resources/views/` (`Email/*`, `Send/*`, `Lead/preference_options.html.twig`, `Tokens/tokens_help_bundle.html.twig`). Since 7.3.0 the empty-list introduction is the partial `Email/List/introduction.html.twig` [PR #18484] [code: app/bundles/EmailBundle/Resources/views/Email/_list.html.twig:254 @7.x], and the Preference Centre tracking choice is the slot `@MauticCore/Slots/trackingpreference.html.twig` [PR #18009] [code: app/bundles/CoreBundle/Resources/views/Slots/trackingpreference.html.twig:1-26 @7.x].
 
 ## 5. Console commands
 
@@ -159,6 +159,7 @@ Messenger [code: app/bundles/MessengerBundle/Config/config.php:6-14 @7.x]: `mess
 - Doctrine fixture: `app/bundles/EmailBundle/DataFixtures/ORM/LoadEmailData.php`.
 - Test transports: `Tests/Helper/Transport/{BatchTransport,BcInterfaceTokenTransport,SmtpTransport}.php`, `Tests/MonitoredEmail/Transport/TestTransport.php`; sample bounce/FBL mails in `Tests/_data/`.
 - Messenger tests: `app/bundles/MessengerBundle/Tests/MessageHandler/EmailHitNotificationHandlerTest.php`.
+- Added with 7.2.3 and 7.3.0: `Tests/Controller/PreferenceCentreTrackingChoiceFunctionalTest.php`, `Tests/EventListener/ConfigSubscriberTest.php`, batch cases in `Tests/Controller/EmailExampleFunctionalTest.php`, embedded-image cases in `Tests/Helper/MailHelperTest.php` [code: app/bundles/EmailBundle/Tests/Controller/PreferenceCentreTrackingChoiceFunctionalTest.php:37-106 @7.x] [code: app/bundles/EmailBundle/Tests/Helper/MailHelperTest.php:1252-1420 @7.x].
 
 ## 9. Extension points
 

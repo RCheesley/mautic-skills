@@ -19,7 +19,8 @@ All paths are relative to the repository root. Neither ConfigBundle nor InstallB
 | `ConfigType` (root form) | `app/bundles/ConfigBundle/Form/Type/ConfigType.php` | One child per tab; escape transformer; restriction pass; OAuth2 lifetime hack. [code: app/bundles/ConfigBundle/Form/Type/ConfigType.php:26-107 @7.x] |
 | `ConfigChangeLogger` | `app/bundles/ConfigBundle/Service/ConfigChangeLogger.php` | Writes the audit-log diff. [code: app/bundles/ConfigBundle/Service/ConfigChangeLogger.php:48-82 @7.x] |
 | `SysinfoModel` | `app/bundles/ConfigBundle/Model/SysinfoModel.php` | phpinfo, requirements, folders, log tail, DB info. [code: app/bundles/ConfigBundle/Model/SysinfoModel.php:40-141 @7.x] |
-| `InstallService` (`mautic.install.service`) | `app/bundles/InstallBundle/Install/InstallService.php` | Step constants 0–3 and the per-step methods. [code: app/bundles/InstallBundle/Install/InstallService.php:41-547 @838c9c772ec] |
+| `InstallService` (`mautic.install.service`) | `app/bundles/InstallBundle/Install/InstallService.php` | Step constants 0–3 and the per-step methods; `createFinalConfigStep()` (`:514-525`) writes `secret_key`, `site_url` and, since 7.3.0, `form_track_submitters = false`. [code: app/bundles/InstallBundle/Install/InstallService.php:41-550 @7.x] |
+| `PathsHelper` | `app/bundles/CoreBundle/Helper/PathsHelper.php` | `getSystemPath($name, $fullPath)`; root precedence `<name>_root`, then `local_root` for webroot-relative names, then the project root (fixed in 7.2.4 [PR #17954]). Paths come from `app/config/paths.php` and `config/paths_local.php`. [code: app/bundles/CoreBundle/Helper/PathsHelper.php:240-266 @7.x] [code: app/config/paths.php:3-32 @7.x] |
 | `SchemaHelper` | `app/bundles/InstallBundle/Helper/SchemaHelper.php` | Connection test, DB creation, schema install, version check, table backup. [code: app/bundles/InstallBundle/Helper/SchemaHelper.php:70-312 @7.x] |
 | `CheckStep`, `DoctrineStep`, `UserStep` | `app/bundles/InstallBundle/Configurator/Step/` | `StepInterface` implementations (priorities 0/1/2). [code: app/bundles/InstallBundle/Config/services.php:31-36 @7.x] |
 | `InstallCommandPass` | `app/bundles/InstallBundle/DependencyInjection/Compiler/InstallCommandPass.php` | Injects `--db_table_prefix`. [code: app/bundles/InstallBundle/DependencyInjection/Compiler/InstallCommandPass.php:16-34 @7.x] |
@@ -54,7 +55,7 @@ The `ConfigEvents.php:16` docblock names a non-existent `ConfigGenerateEvent`. [
 | `leadconfig`, `segment_config`, `companyconfig` | `app/bundles/LeadBundle/EventListener/ConfigSubscriber.php:27-72` | LeadBundle, split |
 | `messengerconfig` | `app/bundles/MessengerBundle/EventListener/ConfigSubscriber.php:21-30` | MessengerBundle |
 | `notification_config` | `app/bundles/NotificationBundle/EventListener/ConfigSubscriber.php:21-30` | NotificationBundle |
-| `pageconfig`, `trackingconfig` | `app/bundles/PageBundle/EventListener/ConfigSubscriber.php:25-64` | Literal lists, incl. undeclared `anonymize_ip` |
+| `pageconfig`, `trackingconfig` | `app/bundles/PageBundle/EventListener/ConfigSubscriber.php:25-67` | Literal lists, incl. undeclared `anonymize_ip`; since 7.3.0 also `aggregate_analytics`, `track_asset_downloads` and `track_link_clicks`. A new tracking parameter must be added to this list as well as to `config.php`. |
 | `reportconfig` | `app/bundles/ReportBundle/EventListener/ConfigSubscriber.php:21-30` | ReportBundle |
 | `smsconfig` | `app/bundles/SmsBundle/EventListener/ConfigSubscriber.php:21-30` | SmsBundle |
 | `userconfig` | `app/bundles/UserBundle/EventListener/ConfigSubscriber.php:31-43` | UserBundle; file fields `saml_idp_metadata`, `saml_idp_own_certificate`, `saml_idp_own_private_key` |
@@ -102,10 +103,10 @@ There is no `mautic:config:*` command and no API for the Configuration UI. [code
 | `MAUTIC_<KEY>` | Per-key override. [code: app/bundles/CoreBundle/Loader/EnvVars/ConfigEnvVars.php:26 @7.x] |
 | `MAUTIC_TABLE_PREFIX` | Constant/env table prefix. [code: app/AppKernel.php:234-244 @7.x] |
 | `MAUTIC_CUSTOM_DEV_HOSTS`, `DDEV_TLD` | Dev front-controller access. [code: app/middlewares/Dev/IpRestrictMiddleware.php:37-51 @7.x] |
-| `app/release_metadata.json` | Version and PHP/DB minimums. [code: app/release_metadata.json:2-7 @838c9c772ec] |
+| `app/release_metadata.json` | Version (7.3.0, stable) and PHP/DB minimums. [code: app/release_metadata.json:2-8 @7.x] |
 
 ## Permissions
 There is no Permissions class. Access is admin-only via `isAdmin()` checks, and `/installer` sits outside the firewall. [code: app/bundles/ConfigBundle/Controller/ConfigController.php:41 @7.x] [code: app/config/security.php:6-11 @7.x]
 
 ## Tests directories
-`app/bundles/ConfigBundle/Tests/`, `app/bundles/InstallBundle/Tests/`, `app/bundles/CoreBundle/Tests/Unit/Loader/`, `app/middlewares/Tests/`. See test-patterns.md.
+`app/bundles/ConfigBundle/Tests/`, `app/bundles/InstallBundle/Tests/`, `app/bundles/CoreBundle/Tests/Unit/Loader/`, `app/middlewares/Tests/`; also `app/bundles/CoreBundle/Tests/Unit/AppKernelTest.php` and `Tests/Unit/Helper/PathsHelperTest.php`. See test-patterns.md.

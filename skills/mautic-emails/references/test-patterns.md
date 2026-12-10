@@ -30,6 +30,10 @@
 | `MonitoredEmail/Processor/{BounceTest,UnsubscribeTest,ReplyTest,FeedbackLoopTest}.php` | Inbox processing |
 | `Functional/BotRatioHelperFunctionalTest.php` | Bot-filtered opens |
 | `Functional/EmailTokenTest.php` | Tokens rendered in a real send |
+| `Controller/EmailExampleFunctionalTest.php` | Send example with and without a Contact; since 7.3.0 batch **Send tests to me** (`:24`), CSRF rejection (`:52`), list offers the action (`:67`) |
+| `Controller/PreferenceCentreTrackingChoiceFunctionalTest.php` (7.3.0) | Tracking choice: turn off in the default Preference Centre (`:37`), unchanged save records nothing (`:59`), back on (`:70`), landing page with (`:88`) and without (`:106`) `{trackingpreference}` |
+| `Helper/MailHelperTest.php` embedded images (7.2.3) | Images embedded again after `reset(true)` (`:1252`), query string and `%20` URLs (`:1329`), null byte and non-image content not embedded (`:1379`), content type and `<md5>.png` name (`:1615`) |
+| `EventListener/ConfigSubscriberTest.php` (7.2.3) | Restored monitored-inbox password keeps its stored `%%` form (`:15`) |
 
 Line references from [code: app/bundles/EmailBundle/Tests/ @7.x] as recorded in the code analysis.
 

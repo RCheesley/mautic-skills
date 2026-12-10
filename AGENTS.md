@@ -8,7 +8,7 @@ an index and open the files it points to.
 
 A behaviour specification and code map of Mautic, the open-source marketing automation platform, written for agents
 that test Mautic, build on it, or change its core. Mautic 7.x is authoritative: the `7.x` branch head, which is
-release 7.2.2 plus 181 unreleased pull requests bound for 7.3. Mautic 8.x is in development,
+release 7.3.0 (tagged 2026-12-09), with the 7.2.3 and 7.2.4 patch releases merged in. Mautic 8.x is in development,
 and every skill notes what changes there. Differences in 5.x and 6.x are called out where known.
 
 ## How to use it

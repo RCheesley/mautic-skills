@@ -7,7 +7,7 @@ LB = `app/bundles/LeadBundle/` in the tables below. Citations use full paths.
 |---|---|---|
 | `Mautic\LeadBundle\Entity\LeadList` | `lead_lists` (+ `lead_list_projects_xref`) | `filters` is a Doctrine `array` (PHP-serialised). `is_global` defaults to true. Soft delete via `deleted`. Indexes `lead_list_alias` and `segment_deleted` [code: app/bundles/LeadBundle/Entity/LeadList.php:139-196 @7.x] |
 | `ListLead` | `lead_lists_leads` | PK (`leadlist_id`, `lead_id`); `date_added`, `manually_added`, `manually_removed`; indexes `manually_removed` and `lead_id_lists_id_removed` [code: app/bundles/LeadBundle/Entity/ListLead.php:49-68 @7.x] |
-| Repositories | — | `LeadListRepository` (counts, visibility, search commands, dependency lookups) and `ListLeadRepository` (merge re-point, batch deletes of 5 000) [code: app/bundles/LeadBundle/Entity/ListLeadRepository.php:13-101 @7.x] |
+| Repositories | — | `LeadListRepository` (counts, visibility, search commands, dependency lookups; `getEntities()` left-joins the category since 7.3.0 [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:52-63 @7.x] [PR #18273]) and `ListLeadRepository` (merge re-point, batch deletes of 5 000) [code: app/bundles/LeadBundle/Entity/ListLeadRepository.php:13-101 @7.x] |
 
 ## Services
 | Class | Path | Role |
@@ -21,7 +21,7 @@ LB = `app/bundles/LeadBundle/` in the tables below. Citations use full paths.
 | Query builders | LB/Segment/Query/Filter/ (`Base`, `ForeignValue`, `ForeignFunc`, `DoNotContact`, `ChannelClick`, `Sessions`, `IntegrationCampaign`, `AbstractCompanyRelationValue`, `AnyCompanyRelationValue`, `ComplexRelationValue`) | SQL per filter kind; registered in LB/Config/services.php:186-200 [code: app/bundles/LeadBundle/Config/services.php:186-200 @7.x] |
 | `OperatorOptions` | LB/Segment/OperatorOptions.php | Canonical operator table |
 | `ContactSegmentFilterDictionary` | LB/Services/ContactSegmentFilterDictionary.php | Behaviour-filter alias → table map |
-| `SegmentDependencyTreeFactory` | LB/Services/SegmentDependencyTreeFactory.php | Dependency tree on the detail page |
+| `SegmentDependencyTreeFactory` | LB/Services/SegmentDependencyTreeFactory.php | Dependency tree on the detail page; since 7.2.3 takes `CorePermissions` and drops child Segments the user may not view [code: app/bundles/LeadBundle/Services/SegmentDependencyTreeFactory.php:22-27 @7.x] [code: app/bundles/LeadBundle/Services/SegmentDependencyTreeFactory.php:81-88 @7.x] [PR #17924] |
 | `SegmentCountCacheHelper` | LB/Helper/SegmentCountCacheHelper.php | Count cache and recount marker |
 | `SegmentDependencies` | LB/Segment/Stat/SegmentDependencies.php | Emails, campaigns, segments, reports, forms and triggers that use a Segment |
 | Providers | LB/Provider/{TypeOperatorProvider,FilterOperatorProvider,FieldChoicesProvider,FormAdjustmentsProvider}.php | Operators and value widgets |
@@ -50,7 +50,7 @@ LB = `app/bundles/LeadBundle/` in the tables below. Citations use full paths.
 | Name | Path | Controller |
 |---|---|---|
 | `mautic_segment_index` | `/s/segments/{page}` | `ListController::indexAction` |
-| `mautic_segment_action` | `/s/segments/{objectAction}/{objectId}` | new/edit/clone/view/delete/batchDelete/removeLead/addLead; `segmentStats` on 7.x (unreleased, 7.3.0-rc) [PR #16350] |
+| `mautic_segment_action` | `/s/segments/{objectAction}/{objectId}` | new/edit/clone/view/delete/batchDelete/removeLead/addLead; `segmentStats` since 7.3.0 [PR #16350] |
 | `mautic_segment_batch_contact_set` / `_view` | `/s/segments/batch/contact/set` / `view` | `BatchSegmentController` |
 | `mautic_api_segmentsstandard` | `/api/segments` | `Api\ListApiController` |
 | `mautic_api_segmentaddcontact` / `…addcontacts` / `…removecontact` | `/api/segments/{id}/contact/{leadId}/add`, `/contacts/add`, `/contact/{leadId}/remove` | `ListApiController` |
@@ -59,14 +59,14 @@ LB = `app/bundles/LeadBundle/` in the tables below. Citations use full paths.
 
 [code: app/bundles/LeadBundle/Config/config.php:23-240 @7.x]
 
-The `mautic_segment_contacts` route (`/s/segment/view/{objectId}/contact/{page}`, `ListController::contactsAction`) exists at 7.2.2 but was removed on 7.x (unreleased, 7.3.0-rc) with the Contacts tab [PR #18216].
+The `mautic_segment_contacts` route (`/s/segment/view/{objectId}/contact/{page}`, `ListController::contactsAction`) exists up to 7.2.x and was removed in 7.3.0 with the Contacts tab [PR #18216]. It is still present on the 8.x head [code: app/bundles/LeadBundle/Controller/ListController.php:955 @8.x].
 
-AJAX actions [code: app/bundles/LeadBundle/Controller/AjaxController.php:175-850 @838c9c772ec]:
+AJAX actions [code: app/bundles/LeadBundle/Controller/AjaxController.php:176-880 @7.x]:
 - `loadSegmentFilterForm`
 - `toggleLeadList` (manual)
 - `getLeadCount` (cached count plus the "Building" label)
-- `getSegmentDependencyTree`
-- `getCampaignShareStats`
+- `getSegmentDependencyTree` (404 for an unknown Segment; since 7.2.3 403 without view access to the root Segment [PR #17924])
+- `getCampaignShareStats` (called in batches of 10 ids by `Mautic.loadCampaignShare` since 7.3.0 [code: app/bundles/LeadBundle/Assets/js/lead.js:1765-1837 @7.x] [PR #18231])
 
 ## Commands
 | Command | Class | Notes |
@@ -103,7 +103,7 @@ AJAX actions [code: app/bundles/LeadBundle/Controller/AjaxController.php:175-850
 - Validators: `SegmentInUse`, `SegmentUsedInCampaigns`, `UniqueUserAlias`, `SegmentDate`.
 
 ## Views
-`LB/Resources/views/List/{list,_list,_list_row,details,form,filterpropform}.html.twig` [code: app/bundles/LeadBundle/Resources/views/List/_list_row.html.twig:5-76 @838c9c772ec], plus `_segment_stats.html.twig` for the detail stat cards on 7.x (unreleased, 7.3.0-rc) [code: app/bundles/LeadBundle/Resources/views/List/_segment_stats.html.twig:1-32 @838c9c772ec] [PR #16350].
+`LB/Resources/views/List/{list,_list,_list_row,details,form,filterpropform}.html.twig` [code: app/bundles/LeadBundle/Resources/views/List/_list_row.html.twig:5-90 @7.x], plus, since 7.3.0, `_segment_stats.html.twig` for the detail stat cards [code: app/bundles/LeadBundle/Resources/views/List/_segment_stats.html.twig:1-39 @7.x] [PR #16350] [PR #18214] and `List/introduction.html.twig` for the empty-list introduction [code: app/bundles/LeadBundle/Resources/views/List/List/introduction.html.twig:1-16 @7.x] [PR #18484].
 
 ## Consumers in other bundles
 - `CampaignRepository` joins `lead_lists_leads` with `manually_removed = 0` [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:622-642 @7.x].

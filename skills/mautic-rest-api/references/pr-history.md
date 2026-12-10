@@ -58,6 +58,9 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - One batch edit request can edit the same entity more than once; items are applied in order. Detaching the entity after the first edit had broken later edits [PR #14928] (v5.2.7).
 - PUT on a device (and similar entities) with a missing id no longer throws a PHP 8 TypeError [PR #11873] (v5.0) [PR #11957] (v4.4.7).
 - Clicking Apply when creating API Credentials does not regenerate the secret [PR #708] (~v1.2.0).
+- In batch mode `returnError()` gives an array, not a `Response`, so a controller's `preSaveEntity()` refusal was ignored and the item was saved. `processForm()` now returns that array, and `processBatchForm()` removes the failed item from the entity list so a response cannot show values that were not saved. Why: found while fixing plugin Form fields created through the API [PR #18163] (v7.2.3).
+- API input is not trusted for server-derived metadata: the Forms API drops client-sent `isCustom`/`customParameters` and resolves them from the registered field types [PR #18163] (v7.2.3).
+- A `PUT` that omits a newly added option must not reset it: the Asset API fills `trackDownloads` from the entity when the request leaves it out [PR #17987] (v7.3.0).
 
 ### Locking
 - Models opt in to API edit locking with `ApiLockAwareInterface` and `ApiEntityLockTrait`, which reuse `FormModel::isLocked()`. An edit to an entity checked out by another User returns 409 with a translated message. Only `EmailModel` opts in; Contacts stay editable. The goal was that API writes do not silently overwrite an open editor session [PR #15299] (v7.1.0). The PR description says `LockableModelInterface`; the merged names are `ApiLockAware*`.
@@ -114,8 +117,10 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | Apply on new API Credentials wiped the secret | Secret kept | [PR #708] | ~1.2.0 |
 | API Credentials pagination and batch broken | Pagination and sorting work; check-all removed | [PR #14167] | 5.2 |
 | Call to removed OAuth1 `deleteAccessTokens()` | Call removed | [PR #16516] | 7.2.0 |
-| Anonymous `/api-keys` (any path starting `/api` without a slash) got 401 instead of 404 | Access rule `^/api(?:/|$)`; `/api/...` still 401 | [PR #18058] | 7.2 branch, after 7.2.2 |
-| Deleting an API credential logged a dynamic-property deprecation for `Client::$deletedId` | Property declared; audit row keeps the id | [PR #18085] | 7.2 branch, after 7.2.2 |
+| Anonymous `/api-keys` (any path starting `/api` without a slash) got 401 instead of 404 | Access rule `^/api(?:/|$)`; `/api/...` still 401 | [PR #18058] | 7.2.3 |
+| Deleting an API credential logged a dynamic-property deprecation for `Client::$deletedId` | Property declared; audit row keeps the id | [PR #18085] | 7.2.3 |
+| A plugin Form field created through the API was saved without its server-side metadata; in a batch, a `preSaveEntity` error did not stop the save and the response listed unsaved values | Unregistered field type → 400; metadata resolved on the server; error array from `preSaveEntity` stops the save; failed batch items leave the entity list | [PR #18163] | 7.2.3 |
+| `PUT /api/assets/{id}/edit` without `trackDownloads` would reset the Asset's download-tracking option | The entity's current value is kept (new Assets start from the global setting) | [PR #17987] | 7.3.0 |
 
 ## Feature timeline
 
@@ -134,7 +139,8 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | 7.1.0 | API locking (409) | #15299 |
 | 7.1.2-7.1.3 | v2 ownership scoping (security release); user-bound bearer tokens on v2 | #16175, #16245 |
 | 7.2.0 | v2 permission-context event; OAuth listener subscribes itself; voter `$vote` argument | #16837, #16879, #16566 |
-| 7.2 branch, after 7.2.2 | API access rule anchored to the `/api` path boundary; `Client::$deletedId` declared | #18058, #18085 |
+| 7.2.3 | API access rule anchored to the `/api` path boundary; `Client::$deletedId` declared; batch `preSaveEntity` errors honoured and failed items dropped from batch responses; Forms API field-type check | #18058, #18085, #18163 |
+| 7.3.0 | `POST /api/companies/batch/addcontacts`; legacy `/api/projects`; `trackDownloads` on Assets | #16512, #15569, #17987 |
 | 8.0 (unreleased) | Ownership parent marked by `#[OwnershipParent]` entity attribute under Doctrine ORM 3 | #17361 |
 
 ## Removed, deprecated, replaced
@@ -186,3 +192,4 @@ Chunk 1 has 92 PRs (74 substantive); chunk 2 has 66 (40 substantive, 22 refactor
 [PR #7606] is a Campaigns change filed in this area and is left out. A further 869 noise PRs across all areas were excluded upstream before chunking.
 Delta 2026-10-15 to 2026-11-23: 2 PRs in the api-webhooks bucket, both used ([PR #18058] [PR #18085]); [PR #17527] from the
 users bucket touches the API firewalls.
+Delta 2026-11-23 to 2026-12-09: the api-webhooks bucket holds 1 PR ([PR #18074], a Webhooks list change, see mautic-webhooks). API changes were found through the code diff of `ApiBundle` and every `Controller/Api/` directory: [PR #18163] (7.2.3, merged 2026-11-12 on `7.2`) and [PR #17987] (7.3.0). [PR #18058] and [PR #18085] were relabelled to 7.2.3. On 8.x, [PR #18303] and [PR #18419] change types and tests only.

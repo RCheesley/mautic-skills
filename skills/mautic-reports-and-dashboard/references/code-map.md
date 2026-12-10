@@ -24,7 +24,7 @@ All paths are relative to the repo root at 7.2.1. `RB` = `app/bundles/ReportBund
 | `Mautic\DashboardBundle\Entity\Widget` (extends `FormEntity`) | `widgets` | `name`, `type`, `width`, `height`, `cache_timeout`, `ordering`, `params` (array). Runtime-only fields: `template`, `errorMessage`, `cached`, `loadTime`, `templateData`. `toArray()` defines the export JSON shape. | [code: app/bundles/DashboardBundle/Entity/Widget.php:53-104,331-342 @7.x] |
 | StatsBundle | none | In-memory DAOs: `StatsDAO`, `StatDAO`, `YearStat`…`HourStat`, `WeekStat` | [code: app/bundles/StatsBundle/Aggregate/Collection/DAO/StatsDAO.php:34-129 @7.x] |
 
-Repositories: `ReportRepository` handles search commands and the widget Report list [code: app/bundles/ReportBundle/Entity/ReportRepository.php:42-143 @838c9c772ec]. `SchedulerRepository::getScheduledReportsForExport()` returns due schedulers [code: app/bundles/ReportBundle/Entity/SchedulerRepository.php:16-40 @7.x]. `WidgetRepository::updateOrdering()` [code: app/bundles/DashboardBundle/Entity/WidgetRepository.php:17-41 @7.x].
+Repositories: `ReportRepository` handles search commands and the widget Report list [code: app/bundles/ReportBundle/Entity/ReportRepository.php:42-143 @7.x]. `SchedulerRepository::getScheduledReportsForExport()` returns due schedulers [code: app/bundles/ReportBundle/Entity/SchedulerRepository.php:16-40 @7.x]. `WidgetRepository::updateOrdering()` [code: app/bundles/DashboardBundle/Entity/WidgetRepository.php:17-41 @7.x].
 
 ## 2. Services and models
 | Class / service id | Path | Role |
@@ -64,9 +64,11 @@ Other ReportBundle service ids: `.csv_exporter`, `.excel_exporter`, `.report_exp
 | `REPORT_SCHEDULE_SEND` | `ReportScheduleSendEvent` | `ReportExporter.php:85-87` | `SchedulerSubscriber::onScheduleSend` → `SendSchedule::send` |
 | `REPORT_ON_COLUMN_COLLECT` | `ColumnCollectEvent` | `ReportHelper.php:119-120` | LeadBundle `ReportSubscriber::onReportColumnCollect:654-684` |
 | `REPORT_PERMANENT_FILE_CREATED` | `PermanentReportFileCreatedEvent` | `SendSchedule.php:50-51` | none |
-| (no constant; dispatched by class, unreleased on 7.x, 7.3.0-rc) | `ReportFilterConditionEvent` (context = Report source; `getFilter()`, `getFilterDefinition()`, `getQueryBuilder()`, `setCondition()` stops propagation) | `MauticReportBuilder.php:613-620`, once per non-empty filter | none in core; plugin hook [PR #18233] |
+| (no constant; dispatched by class, new in 7.3.0) | `ReportFilterConditionEvent` (context = Report source; `getFilter()`, `getFilterDefinition()`, `getQueryBuilder()`, `setCondition()` stops propagation) | `MauticReportBuilder.php:613-620`, once per non-empty filter | none in core; plugin hook [PR #18233] |
 
 [code: app/bundles/ReportBundle/ReportEvents.php @7.x] [code: app/bundles/ReportBundle/Model/ReportModel.php:145-629 @7.x] [code: app/bundles/ReportBundle/Event/ReportFilterConditionEvent.php:11-50 @7.x]
+
+On 8.x the three save and delete rows above no longer exist: `ReportModel` uses the default `FormModel::dispatchEvent()`, which dispatches `Mautic\CoreBundle\Event\EntityPreSave`, `EntityPostSave`, `EntityPreDelete` and `EntityPostDelete`, and `ReportSubscriber` and `ReportSchedulerSubscriber` listen to those and return unless the entity is a `Report` [PR #18347] [code: app/bundles/ReportBundle/EventListener/ReportSubscriber.php:25-58 @8.x] [code: app/bundles/ReportBundle/Scheduler/EventListener/ReportSchedulerSubscriber.php:19-30 @8.x] [code: app/bundles/CoreBundle/Model/FormModel.php:393-399 @8.x].
 
 `AbstractReportEvent::checkContext()` is true when the event has no context, or when its context equals or starts with one of the given contexts. `ReportBuilderEvent::addTable()` stops propagation when the added context equals the requested one [code: app/bundles/ReportBundle/Event/AbstractReportEvent.php:37-53 @7.x] [code: app/bundles/ReportBundle/Event/ReportBuilderEvent.php:90-92 @7.x].
 

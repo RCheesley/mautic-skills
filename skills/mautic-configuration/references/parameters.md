@@ -32,7 +32,7 @@
 - **UI** is the Configuration tab `formAlias`, followed by the docs label in quotes where the docs name the field. "—" means local.php or env only. [code: app/bundles/ConfigBundle/Controller/ConfigController.php:55 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html]
 - **Meaning** marked *(inferred)* comes from the name and default only; the rest was traced in code or docs.
 - **Citation** gives the declaration (bundle `config.php` line range) plus the main consumer where it was traced.
-- Tab labels: coreconfig = System Settings, themeconfig = Theme Settings, privacyconfig = Privacy Centre (unreleased on 7.x, 7.3.0-rc; [PR #17781]), apiconfig = API Settings, assetconfig = Asset Settings, campaignconfig = Campaign Settings, emailconfig = Email Settings, formconfig = Form Settings, leadconfig = Contact Settings, segment_config = Segment Settings, companyconfig = Company Settings, messengerconfig = Queue Settings, notification_config = Notification Settings, pageconfig = Landing Page Settings, trackingconfig = Tracking Settings, reportconfig = Report Settings, smsconfig = Text Message Settings, userconfig = User/Authentication Settings, webhookconfig = Webhook Settings, social_config = Social Settings.
+- Tab labels: coreconfig = System Settings, themeconfig = Theme Settings, privacyconfig = Privacy Centre (new in 7.3.0; [PR #17781]), apiconfig = API Settings, assetconfig = Asset Settings, campaignconfig = Campaign Settings, emailconfig = Email Settings, formconfig = Form Settings, leadconfig = Contact Settings, segment_config = Segment Settings, companyconfig = Company Settings, messengerconfig = Queue Settings, notification_config = Notification Settings, pageconfig = Landing Page Settings, trackingconfig = Tracking Settings, reportconfig = Report Settings, smsconfig = Text Message Settings, userconfig = User/Authentication Settings, webhookconfig = Webhook Settings, social_config = Social Settings.
 
 ## 2. CoreBundle
 Owning bundle: CoreBundle. Declared in `app/bundles/CoreBundle/Config/config.php:249-812`. Abbreviated citation: `[code: app/bundles/CoreBundle/Config/config.php:249-812 @7.x]` = **[C]**.
@@ -54,7 +54,7 @@ Owning bundle: CoreBundle. Declared in `app/bundles/CoreBundle/Config/config.php
 | `brand_name` | `'Your Brand (configurable)'` | string | themeconfig | Brand name in the UI *(inferred)*. | Core | [C] |
 | `primary_brand_color` | `'000000'` | string | themeconfig | Brand colour hex *(inferred)*. | Core | [C] |
 | `rounded_corners` | `'0'` | string | themeconfig | UI corner style *(inferred)*. | Core | [C] |
-| `gravatar_enabled` | `false` | bool | privacyconfig | Load Contact profile images from Gravatar (the 7.3 docs label is "Load profile images from Gravatar"). Unreleased on 7.x (7.3.0-rc) [PR #17781]. | Core | [C] [code: app/bundles/CoreBundle/EventListener/ConfigPrivacySubscriber.php:21-34 @7.x] |
+| `gravatar_enabled` | `false` | bool | privacyconfig | Load Contact profile images from Gravatar (the 7.3 docs label is "Load profile images from Gravatar"). New in 7.3.0 [PR #17781]. | Core | [C] [code: app/bundles/CoreBundle/EventListener/ConfigPrivacySubscriber.php:21-34 @7.x] |
 | `db_driver` | `'pdo_mysql'` | string | — (restricted) | Always forced to `pdo_mysql`. | Core | [C] [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:219 @7.x] |
 | `db_host` | `'127.0.0.1'` | string | — (restricted) | DBAL host. | Core | [C] [code: app/config/config.php:151 @7.x] |
 | `db_port` | `3306` | int | — (restricted) | DBAL port. | Core | [C] [code: app/config/config.php:152 @7.x] |
@@ -64,7 +64,7 @@ Owning bundle: CoreBundle. Declared in `app/bundles/CoreBundle/Config/config.php
 | `db_table_prefix` | `''` | string | — (restricted) | Table prefix; becomes constant `MAUTIC_TABLE_PREFIX` and the migrations table prefix. | Core | [C] [code: app/AppKernel.php:234-244 @7.x] [code: app/bundles/CoreBundle/Loader/EnvVars/MigrationsEnvVars.php:14 @7.x] |
 | `db_host_ro` | `null` | null | — | Read-replica host; when set, the connection uses `PrimaryReadReplicaConnectionWrapper` (compile time). | Core | [C] [code: app/config/config.php:172-185 @7.x] |
 | `locale` | `'en_US'` | string | coreconfig "Default language" | Default locale; saving downloads the language pack. | Core | [C] [code: app/config/config.php:84 @7.x] [code: app/bundles/CoreBundle/EventListener/ConfigSubscriber.php:54-74 @7.x] |
-| `secret_key` | `'temp'` | string | — (restricted) | `framework.secret`, encryption key, session-name salt, remember-me key, mail hash. Generated at install and on save if missing. | Core | [C] [code: app/config/config.php:74 @7.x] [code: app/bundles/CoreBundle/Helper/EncryptionHelper.php:39 @7.x] [code: app/bundles/InstallBundle/Install/InstallService.php:518 @838c9c772ec] |
+| `secret_key` | `'temp'` | string | — (restricted) | `framework.secret`, encryption key, session-name salt, remember-me key, mail hash. Generated at install and on save if missing. | Core | [C] [code: app/config/config.php:74 @7.x] [code: app/bundles/CoreBundle/Helper/EncryptionHelper.php:39 @7.x] [code: app/bundles/InstallBundle/Install/InstallService.php:520 @7.x] |
 | `dev_hosts` | `[]` | array | — | Extra IPs allowed to use the dev front controller. | Core | [C] [code: app/middlewares/Dev/IpRestrictMiddleware.php:33-35 @7.x] |
 | `trusted_hosts` | `[]` | array | coreconfig "Trusted hosts" | Host allow-list (`Request::setTrustedHosts`); domains or regexps. | Core | [C] [code: app/middlewares/TrustMiddleware.php:38-40 @7.x] [code: app/bundles/CoreBundle/Form/Type/ConfigType.php:190-250 @7.x] |
 | `trusted_proxies` | `[]` | array | coreconfig "Trusted proxies" | Proxy IPs/CIDRs; mandatory behind an SSL-terminating proxy. | Core | [C] [code: app/middlewares/TrustMiddleware.php:34-36 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#cors-settings] |
@@ -214,14 +214,14 @@ Declared in `app/bundles/EmailBundle/Config/config.php:137-224` = **[E]**. Behav
 | `resubscribe_message` | `null` | null | emailconfig "Resubscribed confirmation message" | Default text. | Email | [E] |
 | `email_default_preference_center_id` | `null` | null | emailconfig "Default Preference Center Landing Page" | Resolved at unsubscribe time. | Email | [E] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#unsubscribe-settings] |
 | `email_default_utm_source` / `_medium` / `_campaign` / `_content` | `null` | null | emailconfig "Default UTM ..." | Pre-fill new Emails only. | Email | [E] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#message-settings] |
-| `monitored_email` | nested `general`, `EmailBundle_bounces`, `EmailBundle_unsubscribes`, `EmailBundle_replies` | array | emailconfig "Monitored inbox" | IMAP mailboxes; passwords preserved and incomplete entries reset on save. | Email | [E] [code: app/bundles/EmailBundle/EventListener/ConfigSubscriber.php:43-62 @838c9c772ec] |
+| `monitored_email` | nested `general`, `EmailBundle_bounces`, `EmailBundle_unsubscribes`, `EmailBundle_replies` | array | emailconfig "Monitored inbox" | IMAP mailboxes; passwords preserved and incomplete entries reset on save. Since 7.2.3 a password containing `%` is kept as stored (`%%`) [PR #18018]. | Email | [E] [code: app/bundles/EmailBundle/EventListener/ConfigSubscriber.php:44-65 @7.x] |
 | `mailer_is_owner` | `false` | bool | emailconfig "Mailer is owner" | Send as the Contact owner; excluded from the audit log. | Email | [E] [code: app/bundles/ConfigBundle/Service/ConfigChangeLogger.php:21 @7.x] |
 | `disable_unsubscribe_link_header` | `false` | bool | emailconfig "Disable unsubscribe link in header" | Suppress RFC 8058 List-Unsubscribe headers. | Email | [E] |
 | `default_signature_text` | `null` | null | emailconfig "Default Email signature" | Signature. | Email | [E] |
 | `email_frequency_number` | `0` | int | emailconfig "Do Not Contact more than" | Global frequency rule count. | Email | [E] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#default-frequency-rule] |
 | `email_frequency_time` | `'DAY'` | string | emailconfig "each" | Frequency period. | Email | [E] |
 | `show_contact_preferences` / `_frequency` / `_pause_dates` / `_preferred_channels` / `_categories` / `_segments` | `false` | bool | emailconfig "Show Contact preference settings" etc. | Preference Center toggles. | Email | [E] |
-| `validate_unsubscribe_emails` | `true` | bool | emailconfig ("Require email validation for unsubscribe", 8.0 docs) | Unsubscribe confirmation page. Unreleased on 7.x (7.3.0-rc) [PR #16870]. | Email | [E] [docs: https://docs.mautic.org/en/8.0/configuration/settings.html#unsubscribe-settings] |
+| `validate_unsubscribe_emails` | `true` | bool | emailconfig ("Require email validation for unsubscribe", 8.0 docs) | Unsubscribe confirmation page. New in 7.3.0 [PR #16870]. | Email | [E] [docs: https://docs.mautic.org/en/8.0/configuration/settings.html#unsubscribe-settings] |
 | `disable_trackable_urls` | `false` | bool | emailconfig "Disable trackable URLs" | Click tracking off. | Email | [E] |
 | `email_draft_enabled` | `false` | bool | emailconfig | Email drafts *(inferred)*. | Email | [E] |
 | `theme_email_default` | `'blank'` | string | — | Default Email theme. | Email | [E] |
@@ -235,7 +235,7 @@ Declared in `app/bundles/EmailBundle/Config/config.php:137-224` = **[E]**. Behav
 | `smime_certificates_path` | `'%kernel.project_dir%/var/smime_certificates'` | string | — | Certificate dir. | Email | [E] |
 
 ## 10. FormBundle
-Declared in `app/bundles/FormBundle/Config/config.php:143-149` = **[F]**.
+Declared in `app/bundles/FormBundle/Config/config.php:143-150` = **[F]**.
 
 | Parameter | Default | Type | UI | Meaning | Bundle | Citation |
 |---|---|---|---|---|---|---|
@@ -246,6 +246,7 @@ Declared in `app/bundles/FormBundle/Config/config.php:143-149` = **[F]**.
 | `form_results_data_sources` | `false` | bool | formconfig | *(inferred)* | Form | [F] |
 | `successful_submit_action` | `'top'` | string | formconfig | Where the success message shows *(inferred)*. | Form | [F] |
 | `form_field_autofill` | `false` | bool | formconfig "Enable form field auto-fill from contact data" | Global auto-fill gate. | Form | [F] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#form-settings] |
+| `form_track_submitters` | `true` (the installer writes `false` into local.php on a new install) | bool | formconfig "Track submitters on form submission" (UI label; not in the docs) | When false, no Form tracks its submitter, as in kiosk mode: no tracking cookie, device or IP address is stored and existing tracking cookies are ignored. The submission is still saved and mapped fields still update the Contact. The visitor lookup while rendering a Form is skipped too. New in 7.3.0 [PR #17908]. | Form | [F] [code: app/bundles/FormBundle/Model/SubmissionModel.php:426-435 @7.x] [code: app/bundles/FormBundle/Model/FormModel.php:407-413 @7.x] [code: app/bundles/InstallBundle/Install/InstallService.php:517-523 @7.x] [code: app/bundles/FormBundle/Translations/en_US/messages.ini:358-359 @7.x] |
 
 ## 11. LeadBundle
 Declared in `app/bundles/LeadBundle/Config/config.php:336-374` = **[L]**. Behaviour is covered in mautic-contacts and mautic-segments.
@@ -281,6 +282,7 @@ Declared in `app/bundles/LeadBundle/Config/config.php:336-374` = **[L]**. Behavi
 | `marketplace_enabled` | `true` | bool | — | Marketplace on/off. | Marketplace | [code: app/bundles/MarketplaceBundle/Config/config.php:41 @7.x] |
 | `marketplace_website_url` | `'https://marketplace.mautic.org'` | string | — | Website URL (also declared in CampaignBundle). | Marketplace | [code: app/bundles/MarketplaceBundle/Config/config.php:42 @7.x] |
 | `marketplace_registry_url` | `'https://marketplace.mautic.org'` | string | — | Registry URL. | Marketplace | [code: app/bundles/MarketplaceBundle/Config/config.php:43 @7.x] |
+| `marketplace_media_url` | `'https://marketplace-api.mautic.org/storage/v1/object/public'` | string | — | Base URL put in front of a package banner path that starts with `package-media/`; a banner that is already an https URL is used as it is. New in 7.3.0 [PR #18483]. | Marketplace | [code: app/bundles/MarketplaceBundle/Config/config.php:44 @7.x] [code: app/bundles/MarketplaceBundle/Service/Config.php:46-61 @7.x] |
 
 ## 13. MessengerBundle
 Declared in `app/bundles/MessengerBundle/Config/config.php:7-13` = **[M]**. Behaviour is covered in mautic-cron-and-queues.
@@ -311,7 +313,7 @@ Declared in `app/bundles/NotificationBundle/Config/config.php:113-124` = **[NO]*
 | `webhook_notification_email_addresses` | `null` | null | notification_config | Extra recipients. | Notification | [NO] |
 
 ## 15. PageBundle
-Declared in `app/bundles/PageBundle/Config/config.php:94-107` = **[P]**. Behaviour is covered in mautic-pages-and-tracking.
+Declared in `app/bundles/PageBundle/Config/config.php:94-109` = **[P]**. Behaviour is covered in mautic-pages-and-tracking.
 
 | Parameter | Default | Type | UI | Meaning | Bundle | Citation |
 |---|---|---|---|---|---|---|
@@ -324,7 +326,9 @@ Declared in `app/bundles/PageBundle/Config/config.php:94-107` = **[P]**. Behavio
 | `facebook_pixel_trackingpage_enabled` / `_landingpage_enabled` | `false` | bool | trackingconfig | Pixel placement. | Page | [P] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#facebook-pixel] |
 | `do_not_track_404_anonymous` | `false` | bool | trackingconfig "Do Not Track 404 error for anonymous Contacts" | Skip 404 hits. | Page | [P] |
 | `append_segment_id_tracking_url` | `false` | bool | trackingconfig "Append Segment IDs to Tracking URLs" | Segment ids in Email links. | Page | [P] |
-| `aggregate_analytics` | `true` | bool | trackingconfig "Record aggregate analytics" | Record totals not linked to any Contact (for example Form submission counts); features check it through `AggregateAnalyticsHelper`. Contact tracking is unaffected. Unreleased on 7.x (7.3.0-rc). | Page | [P] [code: app/bundles/PageBundle/Helper/AggregateAnalyticsHelper.php:14-23 @7.x] [PR #17965] |
+| `aggregate_analytics` | `true` | bool | trackingconfig "Record aggregate analytics" | Record totals not linked to any Contact (for example Form submission counts); features check it through `AggregateAnalyticsHelper`. Contact tracking is unaffected. New in 7.3.0. | Page | [P] [code: app/bundles/PageBundle/Helper/AggregateAnalyticsHelper.php:14-23 @7.x] [PR #17965] |
+| `track_asset_downloads` | `true` | bool | trackingconfig "Track asset downloads" | The value a new Asset starts with for its own "Track downloads" option; changing it does not change existing Assets. The upgrade migration turns tracking off on existing Assets only when local.php already holds `false`. An Asset that does not track still downloads and is still counted. New in 7.3.0 [PR #17983] [PR #17987]. | Page | [P] [code: app/bundles/AssetBundle/Model/AssetModel.php:364-372 @7.x] [code: app/migrations/Version20261028145757.php:40-59 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.3/docs/configuration/settings.rst] |
+| `track_link_clicks` | `true` | bool | trackingconfig "Track link clicks" (UI label; not in the docs) | When false, tracked links still redirect and clicks are still counted, but every click is handled as untracked: the visitor is not looked up, so no cookie, IP address or Contact-linked hit is stored. New in 7.3.0 [PR #17995]. | Page | [P] [code: app/bundles/PageBundle/Controller/PublicController.php:506-511 @7.x] [code: app/bundles/PageBundle/Translations/en_US/messages.ini:68-69 @7.x] |
 | `validate_page_hit_required_data` | `false` | bool | — | Validate required hit data *(inferred)*. | Page | [P] |
 
 ## 16. ReportBundle
@@ -346,7 +350,7 @@ Declared in `app/bundles/PageBundle/Config/config.php:94-107` = **[P]**. Behavio
 | `sms_disable_trackable_urls` | `false` | bool | smsconfig | Disable SMS link tracking. | Sms | same |
 
 ## 18. UserBundle
-Declared in `app/bundles/UserBundle/Config/config.php:145-164` (`[code: app/bundles/UserBundle/Config/config.php:145-164 @7.x]`) = **[U]**; the `open_id_*` keys are unreleased on 7.x (7.3.0-rc) [PR #17527]. Behaviour is covered in mautic-users-and-permissions.
+Declared in `app/bundles/UserBundle/Config/config.php:145-164` (`[code: app/bundles/UserBundle/Config/config.php:145-164 @7.x]`) = **[U]**; the `open_id_*` keys are new in 7.3.0 [PR #17527]. Behaviour is covered in mautic-users-and-permissions.
 
 | Parameter | Default | Type | UI | Meaning | Bundle | Citation |
 |---|---|---|---|---|---|---|
@@ -401,7 +405,7 @@ These keys have no typed default, no `mautic.<key>` container parameter and no e
 
 | Key | Where | Meaning | Citation |
 |---|---|---|---|
-| `anonymize_ip` | trackingconfig "Anonymize IP" (form default false) | Stop storing full IPs; turning it on anonymises existing IPs. | [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:42-65 @838c9c772ec] [code: app/bundles/ConfigBundle/EventListener/ConfigSubscriber.php:43-49 @7.x] |
+| `anonymize_ip` | trackingconfig "Anonymize IP" (form default false) | Stop storing full IPs; turning it on anonymises existing IPs. | [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:42-67 @7.x] [code: app/bundles/ConfigBundle/EventListener/ConfigSubscriber.php:43-49 @7.x] |
 | `accent` | themeconfig | Theme accent colour *(inferred)*. | [code: app/bundles/CoreBundle/EventListener/ConfigThemeSubscriber.php:21-38 @7.x] |
 | `sysinfo_disabled` | local.php | Hides and denies `/s/sysinfo`. | [code: app/bundles/ConfigBundle/Controller/SysinfoController.php:23 @7.x] |
 | `transifex_username`, `transifex_password` | local.php | Restricted in prod; the password is excluded from the audit log. | [code: app/config/security.php:213-215 @7.x] |

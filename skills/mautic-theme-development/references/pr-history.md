@@ -33,7 +33,7 @@ Source: merged pull requests on github.com/mautic/mautic, harvested 2026-10-15. 
 
 ### Theme sandbox (added in the November 2026 update)
 - The `@themes/` sandbox moved from a function/filter deny-list to also restricting objects: methods and properties only on `Mautic\`/`MauticPlugin\` classes (parents included, for Doctrine proxies), methods only as existing `get`/`is`/`has` accessors minus a sensitive deny-list, six form-template methods allowed by name, `Twig\Markup::__toString` allowed. Why: security advisory GHSA-h7pm-79gc-8867 (theme template escape); method calls were previously all allowed. The fix was prepared privately and reached the public `7.2` branch with the 7.2.2 release PR [PR #17934], which also denies `less_compile` because Less `@import (inline)` reads arbitrary files. Separately, Mautic's own `map`/`filter`/`reduce` deny-list was dropped because Twig's sandbox already accepts only closures, which unblocked `sort` and arrow-function use in themes [PR #17620]. (v7.2.2) [code: app/bundles/CoreBundle/Twig/Sandbox/ThemeSandboxPolicy.php:24-217 @7.x]
-- Core templates rendered in the sandbox must not read properties of non-Mautic objects; the email-validation controller passes the `FormView` children and their state as separate variables. Why: the 7.2.2 sandbox broke the core `email-validation.html.twig` when 7.2.2 was merged into 7.x. [PR #17953] (unreleased on 7.x, 7.3.0-rc)
+- Core templates rendered in the sandbox must not read properties of non-Mautic objects; the email-validation controller passes the `FormView` children and their state as separate variables. Why: the 7.2.2 sandbox broke the core `email-validation.html.twig` when 7.2.2 was merged into 7.x. [PR #17953] (v7.3.0)
 
 ### Theme manager and install
 - Theme zip install extracts only whitelisted file types and drops everything else, notably PHP. Why: security. [PR #2066] (v2.1). The list is now the `theme_import_allowed_extensions` parameter without `tiff` [code: app/bundles/CoreBundle/Config/config.php:261 @7.x].
@@ -97,7 +97,7 @@ Source: merged pull requests on github.com/mautic/mautic, harvested 2026-10-15. 
 - Code Mode content can be opened in the builder after a warning. Originally the builder button was blocked [PR #11102] (v4.2.2); changed by [PR #11339] (v5.0). Why: users want to tweak code and continue in the builder.
 - Tags in the head with `data-source="mautic"` (builder JS/CSS) are stripped before save. Why: live pages loaded builder assets. [PR #10360] (v4.0)
 - Saving a parent email must not overwrite translation children's content. [PR #10620] (v4.2.1)
-- Email components with styles can be copied and pasted between emails through a localStorage clipboard. [PR #15124] (v7.0.0). Multi-section selection and paste in document order: [PR #17590] (unreleased on 7.x, 7.3.0-rc).
+- Email components with styles can be copied and pasted between emails through a localStorage clipboard. [PR #15124] (v7.0.0). Multi-section selection and paste in document order: [PR #17590] (v7.3.0).
 - Landing Page images have `href`, `target` and `rel` traits and are wrapped in `<a>` when `href` is set; the email builder keeps its own image linking. [PR #16267] (v7.2.0). The extended type must keep an `isComponent` detector [PR #16330]; bare domains get `https://` [PR #16369] (v7.2.0).
 
 ### Asset manager and API
@@ -106,12 +106,15 @@ Source: merged pull requests on github.com/mautic/mautic, harvested 2026-10-15. 
 - The email API returns and accepts `grapesjsbuilder.customMjml`, through a JMS serializer subscriber in GrapesJsBuilderBundle. Rejected: reusing the legacy `Email` builder property, a separate REST endpoint, an API save subscriber. [PR #13775] (v5.2)
 - Custom fonts from `editor_fonts` appear in the Style Manager, and only used fonts are written to the saved head. [PR #12067] (v5.0)
 
-- Users can star favourite themes; favourites are per user and per type (`email`, `page`) in the existing `users.preferences` JSON under `theme_favorites`, so no migration is needed and the account appearance keys are untouched. The picker keeps alphabetical order in both sections and Code Mode has no star. Reviewers checked that hiding a starred theme just drops it from the favourites list. [PR #18138] (unreleased on 7.x, 7.3.0-rc)
-- After an in-builder Apply the form's CSRF token is refreshed from the response alongside the optimistic-lock version. [PR #15403] (unreleased on 7.x, 7.3.0-rc)
-- Apply and save include the `editor_fonts` links in both MJML and HTML mode, keep the generated `<html>` attributes (`lang`, `dir`, `xmlns:o`), stop wrapping inline MJML spans and links in block containers, and restore dynamic content after a failed MJML conversion. A reviewer requested the `<html>` attribute fix before approval. Kept separate from the save-error work of #17608. [PR #17794] (fixed on the 7.2 branch after 7.2.2, milestone 7.2.3)
-- CKEditor's initial content is cleaned of GrapesJS editor-only attributes (generated ids, `draggable`, `data-gjs-*`, `gjs-*` classes); affected content is cleaned on its next edit. Why: `draggable="true"` reached sent emails and made text hard to copy. [PR #18016] (fixed on the 7.2 branch after 7.2.2, milestone 7.2.3)
-- The disabled Apply button of a segment email without a segment shows a translated reason instead of the raw key. [PR #18014] (fixed on the 7.2 branch after 7.2.2, milestone 7.2.3)
-- The admin UI moves to Bootstrap 5.3.8 with SCSS and JavaScript compatibility layers for Bootstrap 3 classes, attributes and jQuery plugin calls; templates are migrated in follow-up PRs, and the spacing utilities move to a single pixel scale with logical `ms`/`me`/`ps`/`pe` classes while old aliases stay defined so custom templates keep working. [PR #17767] [PR #17827] [PR #17829] [PR #17830] [PR #18060] (unreleased on 7.x, 7.3.0-rc)
+- Users can star favourite themes; favourites are per user and per type (`email`, `page`) in the existing `users.preferences` JSON under `theme_favorites`, so no migration is needed and the account appearance keys are untouched. The picker keeps alphabetical order in both sections and Code Mode has no star. Reviewers checked that hiding a starred theme just drops it from the favourites list. [PR #18138] (v7.3.0)
+- After an in-builder Apply the form's CSRF token is refreshed from the response alongside the optimistic-lock version. [PR #15403] (v7.3.0)
+- Apply and save include the `editor_fonts` links in both MJML and HTML mode, keep the generated `<html>` attributes (`lang`, `dir`, `xmlns:o`), stop wrapping inline MJML spans and links in block containers, and restore dynamic content after a failed MJML conversion. A reviewer requested the `<html>` attribute fix before approval. Kept separate from the save-error work of #17608. [PR #17794] (v7.2.3)
+- An MJML conversion error is shown to the user and stops Apply and Close before they overwrite the saved email. Why: `mjmlToHtml()` swallowed the error and the command then threw an uncaught `Could not generate html from MJML`, leaving the builder open with no explanation (issue mautic/mautic#17575). The fix lets the exception reach the existing template-error alert and makes Apply and Close return without writing or submitting, so the last saved content is preserved. Review rounds added: dynamic-content components are restored in a `finally` block after a failed Apply and after a failed Close, the code-editor rollback runs only when its `:before` hook ran, and the result guard listens on `command:run:<id>`, the event the installed GrapesJS 0.22 emits. A commenter traced a real case to an entity-encoded quote in an inline `style` value combined with the `<mj-style inline="inline">` block; normalising such content before conversion was left to a separate follow-up, so 7.2.3 makes the failure visible but does not make that content save. [PR #17608] (v7.2.3)
+- Explicit per-path roots such as `images_root` and `translations_root` take precedence over `local_root` again; the order is explicit `<name>_root`, then `local_root` for webroot-relative paths (themes, media, plugins, assets, images, translations), then the project root. Why: the change that made webroot-relative paths resolve from `local_root` for `recommended-project` installs bypassed explicit roots, so installs keeping writable or shared content outside the webroot resolved those paths wrongly. [PR #17954] (v7.2.4)
+- A preference centre Landing Page can show the Contact's tracking choice through the `{trackingpreference}` token. [PR #18009] (v7.3.0)
+- CKEditor's initial content is cleaned of GrapesJS editor-only attributes (generated ids, `draggable`, `data-gjs-*`, `gjs-*` classes); affected content is cleaned on its next edit. Why: `draggable="true"` reached sent emails and made text hard to copy. [PR #18016] (v7.2.3)
+- The disabled Apply button of a segment email without a segment shows a translated reason instead of the raw key. [PR #18014] (v7.2.3)
+- The admin UI moves to Bootstrap 5.3.8 with SCSS and JavaScript compatibility layers for Bootstrap 3 classes, attributes and jQuery plugin calls; templates are migrated in follow-up PRs, and the spacing utilities move to a single pixel scale with logical `ms`/`me`/`ps`/`pe` classes while old aliases stay defined so custom templates keep working. [PR #17767] [PR #17827] [PR #17829] [PR #17830] [PR #18060] (v7.3.0)
 
 ### Legacy builder (historical)
 - The Froala/slot builder decisions (drag-and-drop slots, clone button, Mailchimp column stacking, editor-safe inline styles) no longer apply: the legacy builder was removed in 6.0. [PR #1921] [PR #1941] [PR #3587] [PR #5635] [PR #2474]
@@ -161,11 +164,13 @@ Source: merged pull requests on github.com/mautic/mautic, harvested 2026-10-15. 
 | Apply errored and did not save a new email | Apply saves and switches to edit URL | [PR #13665] | v5.1 |
 | Restore prompt right after a clean save | No prompt | [PR #16383] | v7.2.0 |
 | Users unsure if content survived failed Apply | Modal says preserved but unsaved | [PR #17604] | v7.2.2 |
-| 500 on save, inline content split, fonts or `lang`/`dir`/`xmlns:o` lost with MJML themes such as Brienz | Content, fonts, attributes and DC kept | [PR #17794] | 7.2 branch after 7.2.2 |
-| `draggable="true"`, `data-gjs-type`, generated ids in sent text | Editor-only attributes stripped on edit | [PR #18016] | 7.2 branch after 7.2.2 |
-| Disabled Apply tooltip shows `grapesjsbuilder.panelsViewsButtonsApplyTitleError` | Readable reason | [PR #18014] | 7.2 branch after 7.2.2 |
-| Form kept a stale CSRF token after an in-builder Apply | CSRF token refreshed from the response | [PR #15403] | unreleased 7.x |
-| Unsubscribe validation page fails under the 7.2.2 sandbox | Controller passes field views as variables | [PR #17953] | unreleased 7.x |
+| 500 on save, inline content split, fonts or `lang`/`dir`/`xmlns:o` lost with MJML themes such as Brienz | Content, fonts, attributes and DC kept | [PR #17794] | v7.2.3 |
+| `draggable="true"`, `data-gjs-type`, generated ids in sent text | Editor-only attributes stripped on edit | [PR #18016] | v7.2.3 |
+| Disabled Apply tooltip shows `grapesjsbuilder.panelsViewsButtonsApplyTitleError` | Readable reason | [PR #18014] | v7.2.3 |
+| MJML email could not be saved from the builder and nothing explained why (uncaught `Could not generate html from MJML`) | Template error alert; Apply and Close leave the saved email untouched and the builder open | [PR #17608] | v7.2.3 |
+| With `local_root` set, an explicit `images_root` or `themes_root` was ignored | Explicit per-path root wins over `local_root` | [PR #17954] | v7.2.4 |
+| Form kept a stale CSRF token after an in-builder Apply | CSRF token refreshed from the response | [PR #15403] | v7.3.0 |
+| Unsubscribe validation page fails under the 7.2.2 sandbox | Controller passes field views as variables | [PR #17953] | v7.3.0 |
 | Landing Page "Edit code" save removed styling | HTML mode not reparsed as MJML | [PR #15971] | v7.1.2 |
 | Live pages loaded builder JS/CSS | `data-source="mautic"` head tags stripped | [PR #10360] | v4.0 |
 | Parent save overwrote translations | Translations keep content | [PR #10620] | v4.2.1 |
@@ -202,8 +207,9 @@ Source: merged pull requests on github.com/mautic/mautic, harvested 2026-10-15. 
 | 7.2.0 | MJML theme tokens and core-theme rollout; canvas `mj-class`/`mj-font`/`mj-style`; Typography blocks; theme `tags`; SVG listing; Landing Page image links; in-repo preset; build-time assets | [PR #16042] [PR #16778] [PR #16403] [PR #15694] [PR #15691] [PR #15954] [PR #16267] [PR #16436] [PR #16435] |
 | 7.2.1 | Plugins-path asset lookup | [PR #17375] |
 | 7.2.2 | `<mj-style>` verbatim; failed-Apply message; theme sandbox allow-list for methods and properties, arrow-function-only collection filters | [PR #17474] [PR #17604] [PR #17620] |
-| 7.2 branch after 7.2.2 (milestone 7.2.3) | Inline MJML content and editor fonts kept; editor-only attributes stripped; segment-email Apply tooltip | [PR #17794] [PR #18016] [PR #18014] |
-| Unreleased on 7.x (7.3.0-rc) | Multi-section copy/paste; favourite themes; Bootstrap 5.3.8 with Bootstrap 3 compatibility layers; Apply refreshes CSRF token; `email-validation.html.twig` variables for the sandbox | [PR #17590] [PR #18138] [PR #17767] [PR #15403] [PR #17953] |
+| 7.2.3 | Inline MJML content and editor fonts kept; editor-only attributes stripped; segment-email Apply tooltip; MJML conversion errors shown instead of a silent failed save | [PR #17794] [PR #18016] [PR #18014] [PR #17608] |
+| 7.2.4 | Explicit per-path roots (`themes_root`, `images_root`) win over `local_root` again | [PR #17954] |
+| 7.3.0 (tagged 2026-12-09) | Multi-section copy/paste; favourite themes; Bootstrap 5.3.8 with Bootstrap 3 compatibility layers; Apply refreshes CSRF token; `email-validation.html.twig` variables for the sandbox; `{trackingpreference}` preference centre token | [PR #17590] [PR #18138] [PR #17767] [PR #15403] [PR #17953] [PR #18009] |
 
 ## 5. Removed, deprecated, replaced
 
@@ -260,3 +266,4 @@ Source: merged pull requests on github.com/mautic/mautic, harvested 2026-10-15. 
 ## 8. Coverage
 - 169 PRs in 3 chunks (84, 60, 25); 147 substantive after excluding 20 noise PRs, the 7.1→7.x branch merge [PR #16327] (used for norms only) and the misfiled search fix [PR #9679]. [PR #16327] [PR #9679]
 - 869 noise PRs were excluded upstream before chunking. [unverified: upstream filter count from the harvest brief]
+- December 2026 delta (136 PRs merged 2026-11-23 to 2026-12-09): the builders and themes bucket holds one PR, [PR #17608]; also used here are the path fix [PR #17954], the preference centre token [PR #18009] and, for the 8.x delta in version-notes.md, [PR #17824] [PR #18347] [PR #18255] [PR #18261] [PR #18267] [PR #18274] [PR #18401].

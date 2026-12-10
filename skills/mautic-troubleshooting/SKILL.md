@@ -5,8 +5,8 @@ description: "Symptom-first diagnostic guide for Mautic 7.x (with 8.x notes). Fo
 # Mautic troubleshooting
 
 ## Scope
-This skill maps observed symptoms to causes, checks and fixes across all Mautic areas, for Mautic 7.x (7.2.2 plus the
-unreleased 7.3 work on the `7.x` branch) with 8.x notes. It routes to the area skills for the underlying behaviour and does not repeat their full specifications.
+This skill maps observed symptoms to causes, checks and fixes across all Mautic areas, for Mautic 7.x (release 7.3.0, tagged 2026-12-09,
+with the 7.2.3 and 7.2.4 patch releases noted) and with 8.x notes. It routes to the area skills for the underlying behaviour and does not repeat their full specifications.
 Development-environment and test failures are covered only briefly (see mautic-testing, mautic-dev-environment and the
 upstream `.agents/skills/mautic-dev/SKILL.md`). [code: .agents/skills/mautic-dev/SKILL.md @7.x]
 
@@ -36,6 +36,7 @@ Start with the first check; the full cause list for each symptom is in reference
 | 17 | 8.x listener silently not firing | Subscriber keyed on a constant instead of the event class | mautic-plugin-development, mautic-upgrades-and-versions |
 | 18 | Development-time failures (tests, PHPStan, DDEV) | `-c app/phpunit.xml.dist`; `composer phpstan`; delete `var/cache` | mautic-testing, mautic-dev-environment |
 | 19 | 8.x: Campaign, Form or plugin broken after upgrading | Leftover `twitter.tweet` actions or Social Login fields; removed classes; `TypeError` from native types | mautic-upgrades-and-versions, mautic-plugin-development |
+| 20 | 7.3.0: a download, click, Focus view or form submission is counted but not linked to a Contact | The Asset's "Track downloads"; `track_link_clicks`; `form_track_submitters` (off on new installs); DNT/GPC; tracking script on the page | mautic-pages-and-tracking, mautic-assets-categories-projects, mautic-forms, mautic-channels |
 
 ### Cross-cutting facts behind most symptoms
 - Mautic has no internal scheduler; Segments, Campaign membership and events, Segment Emails/SMS, background imports and
@@ -52,8 +53,11 @@ Start with the first check; the full cause list for each symptom is in reference
 - Logged-in Mautic Users, `Blocked-Tracking` cookies, bots and console contexts are never tracked; test public
   behaviour in a private window. [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:49-60 @7.x]
 - `DNT: 1` and `Sec-GPC: 1` requests are never tracked. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:288-298 @7.x]
-  On 7.x (unreleased, 7.3) such visitors, bots and prefetches are also not recognised from old cookies, and their form
+  New in 7.3.0: such visitors, bots and prefetches are also not recognised from old cookies, and their form
   submissions are not linked to the tracked Contact. [PR #18013] [PR #17868]
+- New in 7.3.0: "counted" and "tracked" are separate. A link click or Asset download from an untracked visitor still
+  raises the total (unless "Record aggregate analytics" is off) but writes nothing on a Contact and fires no Campaign
+  decision. [code: app/bundles/AssetBundle/Model/AssetModel.php:139-150,317-321 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:741-757 @7.x] [PR #17982] [PR #17991]
 - Anonymous Contacts never fire Campaign decisions. [code: app/bundles/CampaignBundle/Executioner/RealTimeExecutioner.php:168-176 @7.x]
 - A manually removed Contact is never re-added by a Segment rebuild or a Campaign rebuild. [code: app/bundles/LeadBundle/Segment/Query/ContactSegmentQueryBuilder.php:137-156 @7.x] [code: app/bundles/CampaignBundle/Membership/Action/Adder.php:66-82 @7.x]
 - The Mautic log is `var/logs/mautic_<env>.php`, rotated daily, 7 files, `notice` and above unless `debug`. [code: app/bundles/CoreBundle/Monolog/Handler/FileLogHandler.php:12-25 @7.x]
@@ -109,13 +113,23 @@ Start with the first check; the full cause list for each symptom is in reference
 - 7.2.2 (2026-10-26): Form return URLs must be relative, same-origin or in CORS Valid Domains; `pushleadactivity`
   pushes again; send failures are no longer ignored; Composer releases ship the GrapesJS assets.
   [PR #16507] [PR #17815] [PR #17666] [PR #17831]
-- Fixed on the 7.2 branch after 7.2.2 (not yet released): the Gmail/Outlook tracking pixel 500, the 7.1 → 7.2
-  migration failures in `Version20211209022550` and `Version20260616075543`, and several 500s (see symptoms §2, §9, §10).
-  [PR #18061] [PR #17274] [PR #17907]
-- 7.x (unreleased, 7.3): privacy work stops tracking DNT/GPC/bot visitors and kiosk or untrackable form submitters,
+- Fixed in 7.2.3 (2026-11-25): the Gmail/Outlook tracking pixel 500, the 7.1 → 7.2 migration failures in
+  `Version20211209022550` and `Version20260616075543`, several 500s (see symptoms §2, §9, §10), embedded images missing
+  after the first send batch, the silent MJML builder save failure and a merge dropping the Stage (§1, §11, §5).
+  [PR #18061] [PR #17274] [PR #17907] [PR #18272] [PR #17608] [PR #17573]
+- Fixed in 7.2.4 (2026-12-09): an explicit `images_root` or `translations_root` is honoured again when `local_root` is
+  set (§11); the release also updates the Symfony 7.4 packages. [PR #17954] [PR #18394]
+- 7.3.0 (tagged 2026-12-09) contains every 7.2.3 and 7.2.4 fix. [PR #18382] [PR #18559]
+- New in 7.3.0: privacy work stops tracking DNT/GPC/bot visitors and kiosk or untrackable form submitters,
   and skips opens for Contacts who turned tracking off; Segment Emails without a schedule show "Ready to send".
   [PR #18013] [PR #17868] [PR #17847] [PR #18006] [PR #18011]
-- 8.x: core events dispatch by class; listeners on constants go silent. [code: UPGRADE-8.0.md:860-882 @c79cf37a57b] [code: app/bundles/LeadBundle/Model/LeadModel.php:2023-2025 @8.x]
+- New in 7.3.0: settings can switch off linking clicks, downloads and form submissions to Contacts while the totals keep
+  counting, a fresh install starts with `form_track_submitters` off, and Focus Items track only after the tracking
+  script is enabled (§20). [PR #17995] [PR #17987] [PR #17908] [PR #18057]
+- 8.x: core events dispatch by class; listeners on constants go silent. [code: UPGRADE-8.0.md:1040-1065 @8.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:2023-2025 @8.x]
+- 8.x: save and delete events for most entities, Contacts included, are the generic `EntityPreSave`, `EntityPostSave`,
+  `EntityPreDelete` and `EntityPostDelete`; a listener on a per-entity event class or constant no longer fires (§17).
+  [code: app/bundles/CoreBundle/Model/FormModel.php:393-420 @8.x] [code: UPGRADE-8.0.md:524,756 @8.x] [PR #17824] [PR #18416]
 - 8.x: the `services` array in `config.php` is no longer read. [code: UPGRADE-8.0.md:211 @8.x] [code: app/bundles/CoreBundle/DependencyInjection/Builder/Metadata/ConfigMetadata.php:30-52 @8.x]
 - 8.x: `--lock_mode=file_lock` is an error (7.x maps it to `flock`). [code: UPGRADE-8.0.md:364 @8.x]
 - 8.x removes MauticSocialBundle; a retained `twitter.tweet` Campaign action can interrupt the rest of the Campaign and
@@ -131,7 +145,9 @@ Start with the first check; the full cause list for each symptom is in reference
 - `--timeout` does nothing in the default `pid` lock mode. [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:64,85-88,209 @7.x]
 - `mautic:install` exits 0 when the requirements step fails. [code: app/bundles/InstallBundle/Command/InstallCommand.php:243 @7.x]
 - An empty failure DSN discards exhausted Messenger messages, so `messenger:failed:show` is always empty. [code: app/bundles/MessengerBundle/DependencyInjection/EnvProcessor/MessengerNullableEnvVarProcessor.php:11-21 @7.x]
-- Retrying open or page-hit messages double-counts and re-fires Campaign listeners. [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-711 @838c9c772ec]
+- Retrying open or page-hit messages double-counts and re-fires Campaign listeners. [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:618-710 @7.x]
+- Since 7.3.0, changing "Track asset downloads" in Configuration does not change existing Assets; each Asset keeps its
+  own "Track downloads" value. [code: app/bundles/AssetBundle/Model/AssetModel.php:139-150,366-369 @7.x] [PR #17987]
 - A Webhook edited in the last 2 days is never auto-killed, which hides a broken endpoint during testing. [code: app/bundles/WebhookBundle/Entity/Webhook.php:507-516 @7.x]
 - A UI AJAX CSRF failure is HTTP 200 with a `flashes` error, not 403. [code: app/bundles/CoreBundle/EventListener/RequestSubscriber.php:34-63 @7.x]
 - The "pending" count of a Segment Email is cached and not refreshed on DNC changes. [code: app/bundles/EmailBundle/Model/EmailModel.php:2421-2458 @7.x]

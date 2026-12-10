@@ -4,7 +4,7 @@ Numbered rules. Each ends with its source. "inferred" marks Symfony behaviour th
 analysed tree has no `vendor/`. Per-command details (options, exit codes) are in `commands.md`.
 
 ## Contents
-- A. Cron in general (A1–A12)
+- A. Cron in general (A1–A13)
 - B. ModeratedCommand locking and signals (B1–B15)
 - C. Messenger: transports, routing, configuration (C1–C14)
 - D. Messenger: email sending, sync vs async (D1–D7)
@@ -64,6 +64,19 @@ A11. In cron, pass `--no-interaction --no-ansi` and append output to a log file;
 A12. `mautic:maintenance:cleanup` asks for confirmation unless `--dry-run` or `--no-interaction` is given, and exits 0
 without deleting anything when the answer is "no". It writes an audit-log row as user `system` when it deleted data.
 [code: app/bundles/CoreBundle/Command/CleanupMaintenanceCommand.php:110-179 @7.x]
+
+A13. New in 7.3.0: when a Contact is deleted through the Contact model (UI, API or batch delete; in a merge the loser's
+submissions move to the winner first, so nothing is recorded), FormBundle's `LEAD_PRE_DELETE` listener writes the Contact id into
+`form_submissions.deleted_lead_id` before the foreign key sets `lead_id` to NULL. `mautic:forms:delete-submissions-of-deleted-contacts`
+then deletes, per Form and in batches of `--batch-limit` (1000), the submissions with `lead_id IS NULL` and a recorded
+`deleted_lead_id`, their `form_results_*` rows and their uploaded files, and lowers `forms.submission_count` in the same
+transaction. A submission whose uploaded file cannot be deleted is kept for the next run. Submissions that never had a
+Contact, Contacts deleted before the column existed, and Contacts removed without the Contact model (for example by
+`mautic:maintenance:cleanup`, also with `--gdpr`) are never touched. The command is a plain `Command`: it has no lock and
+nothing schedules it. [code: app/bundles/FormBundle/EventListener/LeadSubscriber.php:92-99 @7.x]
+[code: app/bundles/FormBundle/Entity/SubmissionRepository.php:604-612,721-773 @7.x]
+[code: app/bundles/FormBundle/Command/DeleteSubmissionsOfDeletedContactsCommand.php:24-254 @7.x]
+[code: app/migrations/Version20261119000000.php:11-45 @7.x] [PR #18232]
 
 ## B. ModeratedCommand locking
 
@@ -173,7 +186,7 @@ C9. The `messenger_messages` table is not created by any Mautic migration; Symfo
 (auto-setup, inferred). [code: app/migrations (no reference to messenger_messages) @7.x]
 Symfony's Messenger schema listener also adds `messenger_messages` to any schema Doctrine builds from metadata, so with a
 Doctrine queue DSN the first install of a Plugin with new entities failed with "Table 'messenger_messages' already exists"
-and left the Plugin's tables without foreign keys. On unreleased 7.x (7.3.0-rc) `PluginDatabase::installPluginSchema()`
+and left the Plugin's tables without foreign keys. Since 7.3.0 `PluginDatabase::installPluginSchema()`
 drops tables that already exist from the generated schema before running it. [code: app/bundles/PluginBundle/Bundle/PluginDatabase.php:35-53 @7.x] [PR #17977]
 
 C10. DSNs stored via the UI escape `%` as `%%`; the `urlencoded-dsn` env processor unescapes them and turns an
@@ -233,7 +246,7 @@ lock-file-guarded script (540 s stale-lock timeout), and warns that `messenger_m
 ## E. Messenger: email-open and page-hit processing
 
 E1. The tracking pixel dispatches `EmailHitNotification($idHash, $request)` and always returns the pixel; `eventTime`
-is captured at dispatch. On unreleased 7.x (7.3.0-rc) it first checks `EmailModel::allowsOpenTracking($idHash)` and, when
+is captured at dispatch. Since 7.3.0 it first checks `EmailModel::allowsOpenTracking($idHash)` and, when
 the stat's Contact has turned activity tracking off, returns the pixel without dispatching anything, so no message is
 queued. [code: app/bundles/EmailBundle/Controller/PublicController.php:138-157 @7.x] [code: app/bundles/EmailBundle/Model/EmailModel.php:679-691 @7.x] [PR #18006]
 
@@ -264,7 +277,7 @@ set to it. [code: app/bundles/PageBundle/Model/PageModel.php:474-495 @7.x]
 E9. If the page-hit dispatch throws, `processPageHit` runs synchronously. [code: app/bundles/PageBundle/Model/PageModel.php:506-512 @7.x]
 
 E10. Until the message is consumed the hit row has no page/redirect, Contact, URL, title, referrer, UTM, geo or source
-data, and the previous hit's `date_left` is not set. [code: app/bundles/PageBundle/Model/PageModel.php:522-664 @838c9c772ec]
+data, and the previous hit's `date_left` is not set. [code: app/bundles/PageBundle/Model/PageModel.php:528-678 @7.x]
 
 E11. A missing page/redirect, missing Contact or vanished hit id raises `InvalidPayloadException`
 (unrecoverable): the message goes to `failed` without retries. [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:49-84 @7.x]
@@ -274,7 +287,8 @@ E12. The page-hit handler always passes `activeRequest=false`; listeners of `PAG
 system Contact. [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:92 @7.x]
 
 E13. Page-hit processing is not idempotent: hit counters increase and `PAGE_ON_HIT` (Campaign decisions) fires on every
-run. [code: app/bundles/PageBundle/Model/PageModel.php:622-654,708-711 @838c9c772ec]
+run. Since 7.3.0 the redirect and trackable click totals are increased only while `aggregate_analytics` is on; the
+Contact-linked hit row is stored either way. [code: app/bundles/PageBundle/Model/PageModel.php:622-659,707-710 @7.x] [PR #17991]
 
 E14. Final page-hit persistence errors are logged and swallowed in `prod` (the message is acked, data may be lost) and
 rethrown in `dev`; unlike opens, page-hit deadlocks are not retried. [code: app/bundles/PageBundle/Model/PageModel.php:688-704 @7.x]
@@ -283,7 +297,7 @@ E15. `lead.last_active` only moves forward (message `eventTime` newer than store
 move it back. [code: app/bundles/EmailBundle/Model/EmailModel.php:555-557 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:711-730 @7.x]
 
 E16. `/mtc/event` returns `success:1` immediately after `hitPage()`; `ON_CONTACT_TRACKED` fires before the queued hit
-is processed. On unreleased 7.x (7.3.0-rc) an untrackable request gets `id`, `sid` and `device_id` null and no events, and
+is processed. Since 7.3.0 an untrackable request gets `id`, `sid` and `device_id` null and no events, and
 `ON_CONTACT_TRACKED` is not dispatched [PR #18013]; when no Contact is available the response is `success:0` instead of
 a 500 [PR #18028]. [code: app/bundles/PageBundle/Controller/PublicController.php:402-460 @7.x]
 

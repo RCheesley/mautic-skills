@@ -34,7 +34,7 @@ Owned by LeadBundle but central here: `lead_devices` (device `tracking_id`), `le
 
 | Class | Responsibility | Source |
 |---|---|---|
-| `PageBundle/Model/PageModel.php` | page CRUD (alias, revision, variants), URL/slug, hit pipeline `hitPage`/`processPageHit`/`getHitQuery`, `setUtmTags`, builder tokens, `convertWinnerVariant`; service `mautic.page.model.page` | [code: app/bundles/PageBundle/Model/PageModel.php:73-77,157-160 @7.x] |
+| `PageBundle/Model/PageModel.php` | page CRUD (alias, revision, variants), URL/slug, hit pipeline `hitPage`/`processPageHit`/`getHitQuery`, `countUntrackedClick` (7.3.0, `:741-758` [PR #17991]), `setUtmTags`, builder tokens, `convertWinnerVariant`; service `mautic.page.model.page` | [code: app/bundles/PageBundle/Model/PageModel.php:73-77,157-160 @7.x] |
 | `PageBundle/Model/RedirectModel.php` | `getRedirectById`, `generateRedirectUrl`, `getRedirectByUrl(s)`, `applyUtmTags`, `shortenUrl` | [code: app/bundles/PageBundle/Model/RedirectModel.php:40-206 @7.x] |
 | `PageBundle/Model/TrackableModel.php` | link rewriting for all channels: `parseContentForTrackables`, `generateTrackableUrl`, `getTrackableByUrl`, `getDoNotTrackList` | [code: app/bundles/PageBundle/Model/TrackableModel.php:97-272 @7.x] |
 | `PageBundle/Model/VideoModel.php` | `hitVideo` | [code: app/bundles/PageBundle/Model/VideoModel.php:70-150 @7.x] |
@@ -43,6 +43,7 @@ Owned by LeadBundle but central here: `lead_devices` (device `tracking_id`), `le
 | `PageBundle/Helper/TokenHelper.php` | `{pagelink=ID}` | [code: app/bundles/PageBundle/Helper/TokenHelper.php:9-41 @7.x] |
 | `PageBundle/Helper/TrackingHelper.php` | GA/FB config, per-Contact pending pixel events cache (key `mtc-tracking-pixel-events-{leadId}`, 1 day) | [code: app/bundles/PageBundle/Helper/TrackingHelper.php:26-121 @7.x] |
 | `PageBundle/Helper/PointActionHelper.php` | `validatePageHit`, `validateUrlHit` | [code: app/bundles/PageBundle/Helper/PointActionHelper.php:17-114 @7.x] |
+| `PageBundle/Helper/AggregateAnalyticsHelper.php` (7.3.0) | `isEnabled()` ← `aggregate_analytics`; used by PageBundle, FormBundle and AssetBundle [PR #17965] | [code: app/bundles/PageBundle/Helper/AggregateAnalyticsHelper.php:13-23 @7.x] |
 | `PageBundle/Helper/PageConfig.php` | `isDraftEnabled()` ← `page_draft_enabled` | [code: app/bundles/PageBundle/Helper/PageConfig.php:16-19 @7.x] |
 | `PageBundle/Validator/PageHitValidator.php` | required `url`/`url_title` when enabled | [code: app/bundles/PageBundle/Validator/PageHitValidator.php:20-44 @7.x] |
 | `DWC/Model/DynamicContentModel.php` | CRUD, `checkEntityBySlotName`, `setSlotContentForLead`, `getSlotContentForLead`, `createStatEntry`, charts; service `mautic.dynamicContent.model.dynamicContent` | [code: app/bundles/DynamicContentBundle/Model/DynamicContentModel.php:53-307 @7.x] |
@@ -57,13 +58,13 @@ Service aliases: `mautic.page.model.{page,redirect,trackable,video,tracking.404}
 | `CoreBundle/Controller/JsController.php` | builds `/mtc.js`, `/mautic-essential.js`, `/mautic-tracking.js` | [code: app/bundles/CoreBundle/Controller/JsController.php:37-53 @7.x] |
 | `CoreBundle/Event/BuildJsEvent.php`, `BuildJsScope.php` | scopes, `appendJs`, `appendJsForScope`, `acceptsScope` | [code: app/bundles/CoreBundle/Event/BuildJsEvent.php:29-81 @7.x] |
 | `CoreBundle/EventListener/BuildJsSubscriber.php` | MauticJS runtime + tracking core (cookies, localStorage, `/mtc`) | [code: app/bundles/CoreBundle/EventListener/BuildJsSubscriber.php:42-376 @7.x] |
-| `PageBundle/EventListener/BuildJsSubscriber.php` | pageview API `mt()`, delivery, GA/FB pixels | [code: app/bundles/PageBundle/EventListener/BuildJsSubscriber.php:24-318 @838c9c772ec] |
-| `DWC/EventListener/BuildJsSubscriber.php` | slot filling | [code: app/bundles/DynamicContentBundle/EventListener/BuildJsSubscriber.php:28-148 @838c9c772ec] |
+| `PageBundle/EventListener/BuildJsSubscriber.php` | pageview API `mt()`, delivery, the `mautic:tracking-enabled` DOM event (7.3.0 [PR #18057]), GA/FB pixels | [code: app/bundles/PageBundle/EventListener/BuildJsSubscriber.php:24-323 @7.x] |
+| `DWC/EventListener/BuildJsSubscriber.php` | slot filling, form and Focus script loading for slot content | [code: app/bundles/DynamicContentBundle/EventListener/BuildJsSubscriber.php:28-165 @7.x] |
 | `LeadBundle/Helper/ContactRequestHelper.php` | Contact from `ct` / query / tracker; merges | [code: app/bundles/LeadBundle/Helper/ContactRequestHelper.php:45-200 @7.x] |
 | `LeadBundle/Tracker/ContactTracker.php` | current tracked Contact; `LeadGetCurrentEvent`; `track_contact_by_ip` | [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:49-301 @7.x] |
 | `LeadBundle/Tracker/DeviceTracker.php`, `Service/DeviceTrackingService/DeviceTrackingService.php` | `lead_devices`, `mautic_device_id`/`mtc_id` cookies | [code: app/bundles/LeadBundle/Tracker/Service/DeviceTrackingService/DeviceTrackingService.php:38-136 @7.x] |
 | `LeadBundle/Tracker/Service/ContactTrackingService/ContactTrackingService.php` | legacy `mautic_session_id` reader | [code: app/bundles/LeadBundle/Tracker/Service/ContactTrackingService/ContactTrackingService.php:29-75 @7.x] |
-| `CoreBundle/Helper/IpLookupHelper.php` | client IP, anonymisation, DNT/bot/IP filters, `isRequestTrackable()`, untracked-visitor request flag `markVisitorAsUntracked()`/`isVisitorUntracked()` [PR #17868] | [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:58-352 @838c9c772ec] |
+| `CoreBundle/Helper/IpLookupHelper.php` | client IP, anonymisation, DNT/bot/IP filters, `isRequestTrackable()`, `isRequestCountable()` for aggregate counts (7.3.0 [PR #17982]), untracked-visitor request flag `markVisitorAsUntracked()`/`isVisitorUntracked()` [PR #17868] | [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:61-422 @7.x] |
 | `CoreBundle/Helper/ClickthroughHelper.php` | `ct` encode/decode | [code: app/bundles/CoreBundle/Helper/ClickthroughHelper.php:12-52 @7.x] |
 | `CoreBundle/Helper/CookieHelper.php` | queued cookies, defaults (1800 s, Lax) | [code: app/bundles/CoreBundle/Helper/CookieHelper.php:44-85 @7.x] |
 | `CoreBundle/Helper/TrackingPixelHelper.php` | 1×1 GIF | [code: app/bundles/CoreBundle/Helper/TrackingPixelHelper.php:16-59 @7.x] |
@@ -122,14 +123,16 @@ AJAX: `PageBundle/Controller/AjaxController.php` `getAbTestFormAction`, `pageLis
 
 | Parameter | Default | Effect | Source |
 |---|---|---|---|
-| `cat_in_page_url` | false | category in landing-page URL | [code: app/bundles/PageBundle/Config/config.php:93-108 @838c9c772ec] |
+| `cat_in_page_url` | false | category in landing-page URL | [code: app/bundles/PageBundle/Config/config.php:93-110 @7.x] |
 | `google_analytics` | null | raw GA snippet in landing pages (escaped on save) | same |
 | `track_contact_by_ip` | false | reuse newest Contact on same IP | same |
 | `google_analytics_id`, `google_analytics_trackingpage_enabled`, `google_analytics_landingpage_enabled`, `google_analytics_anonymize_ip` | null/false | gtag in `mtc.js` | same |
 | `facebook_pixel_id`, `facebook_pixel_trackingpage_enabled`, `facebook_pixel_landingpage_enabled` | null/false | fbq in `mtc.js` | same |
 | `do_not_track_404_anonymous` | false | skip 404 hits for Visitors | same |
 | `append_segment_id_tracking_url` | false | `segment_ids=` on redirects | same |
-| `aggregate_analytics` | true | "Record aggregate analytics": gate for totals not linked to a Contact, read by `PageBundle/Helper/AggregateAnalyticsHelper.php`; no consumer yet (unreleased on 7.x (7.3.0-rc) [PR #17965]) | [code: app/bundles/PageBundle/Helper/AggregateAnalyticsHelper.php:20-23 @7.x] |
+| `aggregate_analytics` | true | "Record aggregate analytics" (7.3.0 [PR #17965]): gate for totals not linked to a Contact, read by `PageBundle/Helper/AggregateAnalyticsHelper.php`; consumers are form submission totals, redirect and trackable click counters and asset download counts [PR #17966] [PR #17991] [PR #17982] | [code: app/bundles/PageBundle/Helper/AggregateAnalyticsHelper.php:20-23 @7.x] |
+| `track_asset_downloads` | true | "Track asset downloads" (7.3.0 [PR #17983]): starting value of each new Asset's `track_downloads`; read in AssetBundle only | [code: app/bundles/PageBundle/Config/config.php:107 @7.x] [code: app/bundles/AssetBundle/Model/AssetModel.php:369 @7.x] |
+| `track_link_clicks` | true | "Track link clicks" (7.3.0 [PR #17995]): off makes `/r/{id}` count clicks without a Contact | [code: app/bundles/PageBundle/Config/config.php:108 @7.x] [code: app/bundles/PageBundle/Controller/PublicController.php:510-511 @7.x] |
 | `validate_page_hit_required_data` | false | `PageHitValidator` | same |
 | `anonymize_ip` | (form only) | IP `*.*.*.*` | [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:51 @7.x] |
 | `anonymize_ip_address_in_background` | false | companion | [code: app/bundles/CoreBundle/Config/config.php:711 @7.x] |
@@ -142,7 +145,7 @@ AJAX: `PageBundle/Controller/AjaxController.php` `getAbTestFormAction`, `pageLis
 | `bot_helper_bot_ratio_threshold` | 0.6 | email-click bot ratio | [code: app/bundles/EmailBundle/Config/config.php:214 @7.x] |
 | `messenger_dsn_hit` | `sync://` | hit transport | [code: app/bundles/MessengerBundle/Config/config.php:8 @7.x] |
 
-Config forms: `Form/Type/ConfigType.php` and `Form/Type/ConfigTrackingPageType.php`, registered by `ConfigSubscriber` (`pageconfig`, `trackingconfig`). [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:25-65 @838c9c772ec]
+Config forms: `Form/Type/ConfigType.php` and `Form/Type/ConfigTrackingPageType.php`, registered by `ConfigSubscriber` (`pageconfig`, `trackingconfig`). The tracking form's parameter list in `ConfigSubscriber` repeats the defaults, so a new tracking setting must be added in both places. [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:25-67 @7.x] [code: app/bundles/PageBundle/Form/Type/ConfigTrackingPageType.php:69-100 @7.x]
 
 ## 7. Permissions
 
@@ -156,12 +159,14 @@ Neither bundle has commands. Related: `mautic:maintenance:cleanup` (purges anony
 ## 9. Front-end assets and templates
 
 - Tracking JS is in PHP heredocs in the `BuildJsSubscriber` classes, not in static files. [code: app/bundles/PageBundle/EventListener/BuildJsSubscriber.php @7.x]
-- Embed snippet: `PageBundle/Resources/views/FormTheme/Config/_config_trackingconfig_widget.html.twig`. [code: app/bundles/PageBundle/Resources/views/FormTheme/Config/_config_trackingconfig_widget.html.twig:32-85 @838c9c772ec]
+- Embed snippet: `PageBundle/Resources/views/FormTheme/Config/_config_trackingconfig_widget.html.twig`; since 7.3.0 it renders each snippet with `CoreBundle/Resources/views/Components/code-block.html.twig` and lists the tracking switches by name, so a new switch must be added to the template's list as well [PR #18201]. [code: app/bundles/PageBundle/Resources/views/FormTheme/Config/_config_trackingconfig_widget.html.twig:22-103 @7.x]
+- Preference-centre slot templates: `CoreBundle/Resources/views/Slots/*.html.twig`, including `trackingpreference.html.twig` (7.3.0 [PR #18009]). [code: app/bundles/CoreBundle/Resources/views/Slots/trackingpreference.html.twig:1-26 @7.x]
+- List empty states (7.3.0): `PageBundle/Resources/views/Page/List/introduction.html.twig` [PR #18484]. [code: app/bundles/PageBundle/Resources/views/Page/List/introduction.html.twig @7.x]
 - `PageBundle/Assets/js/page.js` (admin), `prefcenter.js` (public preference-centre helpers), `WebhookPayload/page_on_hit.json`. [code: app/bundles/PageBundle/Assets @7.x]
 - DWC slot snippet generator: `DWC/Resources/views/DynamicContent/StandaloneSlotGenerator/dwc-generator.html.twig`, `DWC/Assets/js/dynamicContent.js:10-120`. [code: app/bundles/DynamicContentBundle/Assets/js/dynamicContent.js:10-120 @7.x]
 
 ## 10. Tests and fixtures
 
-- Directories: `PageBundle/Tests/{Controller,Entity,EventListener,Form,Functional,Helper,Model,Unit,Validator}`, `DWC/Tests/{Controller,EventListener,Form,Functional,Unit,Validator}`, `tests/acceptance/MauticScriptSplitCest.php`, `tests/acceptance/GrapesJsBuilderPageCest.php`.
+- Directories: `PageBundle/Tests/{Controller,Entity,EventListener,Form,Functional,Helper,Model,Unit,Validator}`, `DWC/Tests/{Controller,EventListener,Form,Functional,Unit,Validator}`, `tests/acceptance/MauticScriptSplitCest.php`, `tests/acceptance/GrapesJsBuilderPageCest.php`. New in 7.3.0: `PageBundle/Tests/Controller/RedirectClickCountFunctionalTest.php` [PR #17991] [PR #17995]. [code: app/bundles/PageBundle/Tests/Controller/RedirectClickCountFunctionalTest.php @7.x]
 - Fixtures: `PageBundle/DataFixtures/ORM/LoadPageCategoryData.php`, `LoadPageData.php` (`fakepagedata.csv`), `LoadPageHitData.php` (`fakepagehitdata.csv`). [code: app/bundles/PageBundle/Config/services.php:23-28 @7.x]
 - See test-patterns.md for the representative list.

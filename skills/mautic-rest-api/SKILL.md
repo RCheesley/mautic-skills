@@ -32,9 +32,10 @@ Enabling and authentication
   days (14). [code: app/bundles/CoreBundle/Loader/EnvVars/ApiEnvVars.php:13-17 @7.x]
 - The v1 firewall is stateless. The v2 firewall shares the UI session, so a logged-in browser can call `/api/v2`.
   [code: app/config/security.php:62-79 @7.x]
-- On 7.2.2 and the 7.x snapshot the access rule `^/api` also matches non-API paths such as `/api-keys`, so an anonymous
-  request there gets 401 "Full authentication is required" instead of normal routing (404). Fixed on the 7.2 branch after
-  7.2.2 (`^/api(?:/|$)`). [code: app/config/security.php:171 @838c9c772ec] [PR #18058]
+- The access rule is `^/api(?:/|$)` since 7.2.3 (also in 7.3.0): it covers `/api` and `/api/...` only. Up to 7.2.2 the
+  unanchored `^/api` also matched non-API paths such as `/api-keys`, so an anonymous request there got 401 "Full
+  authentication is required" instead of normal routing (404). 8.x still has the old rule.
+  [code: app/config/security.php:171 @7.x] [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:104-117 @7.x] [PR #18058]
 - No rate limiting exists in 7.x; `api_rate_limiter_cache` is gone. [code: app/config/security.php:118-121 @7.x]
   [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#api-rate-limiter-cache]
 
@@ -115,7 +116,9 @@ Add a v1 resource (core bundle or plugin):
 4. Make the model's `getPermissionBase()` return your permission base. Without own/other levels, list filtering and
    `hasEntityAccess` behave as plain view/edit/delete. [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:409-429 @7.x]
 5. Override `prepareParametersForBinding`, `preSaveEntity`, `preSerializeEntity` or `getEntityFormOptions` for special
-   fields. Do not reimplement `processForm`. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:376-460 @838c9c772ec]
+   fields. Do not reimplement `processForm`. To refuse a save from `preSaveEntity`, return `$this->returnError(...)`: since
+   7.2.3 `processForm` honours both the `Response` it gives on single calls and the error array it gives in batch mode
+   (before, the array was ignored and the item was saved). [code: app/bundles/ApiBundle/Controller/CommonApiController.php:376-464,565-571 @7.x] [PR #18163]
 6. Opt in to 409 locking by implementing `ApiLockAwareInterface` with `ApiEntityLockTrait` on the model.
    [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html#enable-api-lock-for-a-model]
 
@@ -147,7 +150,7 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
   (locking and per-user permissions), `ApiBundle/Tests/Functional/Serializer/PutOperationTest.php` (v2),
   `AssetBundle/Tests/Functional/ApiPlatform/DownloadOwnershipApiV2AuthorizationRegressionTest.php` (v2 own/other via
   `OwnershipScopedApiAuthorizationTestBase`), `ApiBundle/Tests/Controller/CommonApiControllerTest.php` (`where`).
-  [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-183 @838c9c772ec]
+  [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-198 @7.x]
 - A good regression test asserts the exact status code (200 vs 201), the envelope key, `errors[0].code`/`details`, the
   database state after reload, and own/other boundaries on both v1 and v2. Skeletons: `references/test-patterns.md`.
 
@@ -161,9 +164,13 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
 - 6.0: `where[...][val]` is no longer HTML-entity encoded, so values with `'` match [PR #14550].
 - 7.0 removed the rate limiter and moved OAuth to `klapaudius/oauth-server-bundle` [PR #14876] [PR #15436]. 7.1 added 409
   locking [PR #15299]. 7.1.2 added v2 ownership scoping and 7.1.3 user-bound bearer tokens on v2 [PR #16175] [PR #16245].
-- 7.x: API Platform v2 at `/api/v2`. 7.2 deprecates the `mautic.api.oauth.event_listener` alias. Unreleased on 7.x (7.3.0-rc), not in 7.2.2:
-  `POST /api/companies/batch/addcontacts` and legacy `/api/projects` ([PR #16512] [PR #15569]). No endpoint was added or removed on 7.x between the
-  previous and current snapshots. [code: app/bundles/ApiBundle/Config/services.php:29-31 @7.x]
+- 7.x: API Platform v2 at `/api/v2`. 7.2 deprecates the `mautic.api.oauth.event_listener` alias.
+- 7.2.3 (2026-11-25; all in 7.3.0 too): `^/api` access rule anchored [PR #18058]; `oAuth2\Client::$deletedId` declared [PR #18085];
+  a `preSaveEntity` error stops the save in batch mode and failed batch items leave the entity list; the Forms API rejects
+  unregistered field types with 400 and ignores client-sent `isCustom`/`customParameters` [PR #18163]. 7.2.4: no API change.
+- New in 7.3.0 (tagged 2026-12-09), not in 7.2.x: `POST /api/companies/batch/addcontacts` and legacy `/api/projects`
+  ([PR #16512] [PR #15569]); Assets accept `trackDownloads`, and a create or `PUT` without it keeps the entity's value
+  [PR #17987]. No endpoint was added or removed on 7.x between the previous snapshot and 7.3.0. [code: app/bundles/ApiBundle/Config/services.php:29-31 @7.x]
   [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:122-124 @7.x]
 - 8.x:
   - The `ApiEvents` class is removed. Subscribe to `PreSaveApiEntityEvent`, `PostSaveApiEntityEvent`,
@@ -174,8 +181,10 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
   - Core `/api` routes move to `#[Route]` attributes. Plugins keep `routes.api`. [PR #17169]
   - API Platform goes to 4.3 and the OAuth server bundle to 6.0. [PR #17355] [PR #17342]
   - `formType` leaves the Forms API. [PR #17082]
-  - The unreleased 7.x endpoints are on 8.x too: `POST /api/companies/batch/addcontacts` (as a `#[Route]` attribute) and legacy
-    `/api/projects`. The 7.2-branch `^/api` anchoring fix is not on 8.x yet. [PR #18236] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127-129 @8.x] [code: app/bundles/ProjectBundle/Config/config.php:11-12 @8.x] [code: app/config/security.php:177 @8.x]
+  - Those two 7.3.0 endpoints are on 8.x too: `POST /api/companies/batch/addcontacts` (as a `#[Route]` attribute) and legacy
+    `/api/projects`. Releases 7.2.3, 7.2.4 and 7.3.0 are not merged into 8.x at the 8.x snapshot, so the `^/api` anchoring,
+    the batch `preSaveEntity` fix and the Forms field-type check are not on 8.x yet. No `/api` route or API Platform resource
+    changed on 8.x between its two snapshots. [PR #18236] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127-129 @8.x] [code: app/bundles/ProjectBundle/Config/config.php:11-12 @8.x] [code: app/config/security.php:177 @8.x]
 - Full detail: `references/version-notes.md`.
 
 ## Pitfalls

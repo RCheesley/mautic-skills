@@ -20,6 +20,7 @@
 | `WB/Tests/Functional/Command/ProcessWebhookQueuesCommandTest.php`, `DeleteWebhookLogsCommandTest.php` | Command no-op rules (L67); log trimming (L27-64). |
 | `WB/Tests/Functional/Controller/AjaxControllerTest.php` | Test-payload validation and private-address refusal (L14-128). |
 | `WB/Tests/Unit/Http/ClientTest.php` | Header set and HMAC (L39-75). |
+| `WB/Tests/Functional/Entity/WebhookRepositoryFunctionalTest.php` (7.3.0) | List search by `event:` alias, comma OR, repeated-command AND and negation (L33-69): build Webhooks with chosen event types, call the repository search and compare the names. [code: app/bundles/WebhookBundle/Tests/Functional/Entity/WebhookRepositoryFunctionalTest.php:33-69 @7.x] [PR #18074] |
 | `WB/Tests/Unit/Model/WebhookModelTest.php` | Payload envelope assembly (L189-231), secret generation (L71). |
 | `WB/Tests/Functional/CampaignSendWebhookFunctionalTest.php`, `WB/Tests/Unit/Helper/CampaignHelperTest.php` | Campaign "Send a webhook" action (L61-113). |
 

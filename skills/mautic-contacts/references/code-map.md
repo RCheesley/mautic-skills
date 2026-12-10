@@ -28,12 +28,12 @@ All paths from the repository root; `LB` is never used as an abbreviation in cit
 | `Import` | `imports` | status 1 QUEUED, 2 IN_PROGRESS, 3 IMPORTED, 4 FAILED, 5 STOPPED, 6 MANUAL, 7 DELAYED; priority LOW 512 / NORMAL 64 / HIGH 1 | [code: app/bundles/LeadBundle/Entity/Import.php:21-60 @7.x] |
 | `LeadNote` | `lead_notes` | text, type, date_time; lead FK cascade | [code: app/bundles/LeadBundle/Entity/LeadNote.php:45-60 @7.x] |
 | `Tag` | `lead_tags` (+ `lead_tags_xref`) | tag indexed, not unique; description; uuid | [code: app/bundles/LeadBundle/Entity/Tag.php:73-80 @7.x] |
-| `UtmTag` | `lead_utmtags` | | [code: app/bundles/LeadBundle/Entity/UtmTag.php:83-98 @7.x] |
+| `UtmTag` | `lead_utmtags` | `CAMPAIGN_PARAMETERS` and `filterCampaignParameters()` keep only the five `utm_*` parameters (7.3.0; [PR #17908]) | [code: app/bundles/LeadBundle/Entity/UtmTag.php:83-98 @7.x] [code: app/bundles/LeadBundle/Entity/UtmTag.php:352-362 @7.x] |
 | `LeadDevice` | `lead_devices` | tracking_id plus device fields | [code: app/bundles/LeadBundle/Entity/LeadDevice.php:77-86 @7.x] |
 | `MergeRecord` | `contact_merge_records` | contact_id (winner), merged_id (loser id), name | [code: app/bundles/LeadBundle/Entity/MergeRecord.php:41-44 @7.x] |
 | `LeadEventLog` | `lead_event_log` | bundle/object/action/object_id/properties | [code: app/bundles/LeadBundle/Entity/LeadEventLog.php:80-87 @7.x] |
 | `PointsChangeLog`, `CompanyChangeLog`, `StagesChangeLog` | `lead_points_change_log`, `lead_companies_change_log`, `lead_stages_change_log` | | [code: app/bundles/LeadBundle/Entity/PointsChangeLog.php:14 @7.x] |
-| `TrackingPreference` | `lead_tracking_preferences` | one row per contact and purpose (`activity`); `allowed`, `source`, `date_modified` (unreleased on 7.x, 7.3.0-rc; [PR #18006]) | [code: app/bundles/LeadBundle/Entity/TrackingPreference.php:16-62 @838c9c772ec] |
+| `TrackingPreference` | `lead_tracking_preferences` | one row per contact and purpose (`activity`), unique on (`lead_id`, `purpose`); `allowed`, `source` (`preference_centre` or `contact_merge`), `date_modified` (new in 7.3.0; [PR #18006] [PR #18009]) | [code: app/bundles/LeadBundle/Entity/TrackingPreference.php:14-64 @7.x] |
 | `LeadCategory` | `lead_categories` | category subscription | [code: app/bundles/LeadBundle/Entity/LeadCategory.php:79 @7.x] |
 | `ContactExportScheduler` | `contact_export_scheduler` | queued CSV exports | [code: app/bundles/LeadBundle/Entity/ContactExportScheduler.php:40 @7.x] |
 | IP addresses | `lead_ips_xref` | ManyToMany, keyed by IP | [code: app/bundles/LeadBundle/Entity/Lead.php:350-358 @7.x] |
@@ -51,13 +51,13 @@ Column types per field type: [code: app/bundles/LeadBundle/Field/SchemaDefinitio
 | `DoNotContact` (model) | `app/bundles/LeadBundle/Model/DoNotContact.php` | add/remove/isContactable/create/update DNC [code: app/bundles/LeadBundle/Model/DoNotContact.php:31-227 @7.x] |
 | `ImportModel` | `app/bundles/LeadBundle/Model/ImportModel.php` | queue selection, parallel limit, ghost imports, `process()` [code: app/bundles/LeadBundle/Model/ImportModel.php:70-421 @7.x] |
 | `NoteModel`, `TagModel`, `DeviceModel`, `BatchCompanyContactAssignmentModel`, `ContactExportSchedulerModel` | `app/bundles/LeadBundle/Model/` | notes, tags (`tagMerge()`), devices, API batch company assignment, scheduled exports [code: app/bundles/LeadBundle/Model/TagModel.php:153-180 @7.x] |
-| `ContactMerger` | `app/bundles/LeadBundle/Deduplicate/ContactMerger.php` | `merge(winner, loser)` [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:46-78 @838c9c772ec] |
-| `ContactDeduper`, `CompanyDeduper`, `MergeValueHelper` | `app/bundles/LeadBundle/Deduplicate/` | duplicate detection and merge value rule [code: app/bundles/LeadBundle/Deduplicate/ContactDeduper.php:93-131 @7.x] |
+| `ContactMerger` | `app/bundles/LeadBundle/Deduplicate/ContactMerger.php` | `merge(winner, loser)` wraps `performMerge()` in a transaction through `MergeRecordRepository::wrapInTransaction()`; `mergeStages()` (both since 7.2.3; [PR #17573]) [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:56-96 @7.x] [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:212-229 @7.x] [code: app/bundles/LeadBundle/Entity/MergeRecordRepository.php:19-22 @7.x] |
+| `ContactDeduper`, `CompanyDeduper`, `MergeValueHelper` | `app/bundles/LeadBundle/Deduplicate/` | duplicate detection and merge value rule [code: app/bundles/LeadBundle/Deduplicate/ContactDeduper.php:93-130 @7.x] |
 | `ContactTracker` | `app/bundles/LeadBundle/Tracker/ContactTracker.php` | current web contact, system contact [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:49-340 @7.x] |
-| `ContactTrackingPreferenceHelper` | `app/bundles/LeadBundle/Helper/ContactTrackingPreferenceHelper.php` | per-contact activity-tracking opt-out (unreleased on 7.x, 7.3.0-rc) [code: app/bundles/LeadBundle/Helper/ContactTrackingPreferenceHelper.php:26-31 @7.x] [PR #18006] |
+| `ContactTrackingPreferenceHelper` | `app/bundles/LeadBundle/Helper/ContactTrackingPreferenceHelper.php` | per-contact activity-tracking opt-out: `allowsActivityTracking()`, `setActivityTracking()` (new in 7.3.0); written from `FrequencyRuleTrait` for the public preference centre [code: app/bundles/LeadBundle/Helper/ContactTrackingPreferenceHelper.php:26-45 @7.x] [code: app/bundles/LeadBundle/Controller/FrequencyRuleTrait.php:194-200 @7.x] [PR #18006] [PR #18009] |
 | `DeviceTracker`, `DeviceTrackingService`, `ContactTrackingService` | `app/bundles/LeadBundle/Tracker/` | cookies and devices [code: app/bundles/LeadBundle/Tracker/Service/DeviceTrackingService/DeviceTrackingService.php:119-136 @7.x] |
 | `ContactRequestHelper` | `app/bundles/LeadBundle/Helper/ContactRequestHelper.php` | identify contact on tracking requests [code: app/bundles/LeadBundle/Helper/ContactRequestHelper.php:97-216 @7.x] |
-| `IdentifyCompanyHelper` | `app/bundles/LeadBundle/Helper/IdentifyCompanyHelper.php` | find or create company from contact data (static in 7.x) [code: app/bundles/LeadBundle/Helper/IdentifyCompanyHelper.php:11-117 @7.x] |
+| `IdentifyCompanyHelper` | `app/bundles/LeadBundle/Helper/IdentifyCompanyHelper.php` | find or create company from contact data (static in 7.x) [code: app/bundles/LeadBundle/Helper/IdentifyCompanyHelper.php:11-113 @7.x] |
 | `CustomFieldHelper` | `app/bundles/LeadBundle/Helper/CustomFieldHelper.php` | type coercion [code: app/bundles/LeadBundle/Helper/CustomFieldHelper.php:29-95 @7.x] |
 | `LeadChangeEventDispatcher` | `app/bundles/LeadBundle/Helper/LeadChangeEventDispatcher.php` | identified/points/UTM/DNC change events [code: app/bundles/LeadBundle/Helper/LeadChangeEventDispatcher.php:33-87 @7.x] |
 | `CustomFieldColumn`, `BackgroundService`, `LeadFieldSaver`, `LeadFieldDeleter`, `SchemaDefinition`, `FieldsWithUniqueIdentifier`, `FieldList` | `app/bundles/LeadBundle/Field/` | custom-field schema changes [code: app/bundles/LeadBundle/Field/CustomFieldColumn.php:41-114 @7.x] |
@@ -76,7 +76,7 @@ Column types per field type: [code: app/bundles/LeadBundle/Field/SchemaDefinitio
 | `LEAD_UTMTAGS_ADD` | `LeadUtmTagsEvent` | `LeadChangeEventDispatcher.php:71` | none [code: app/bundles/LeadBundle/LeadEvents.php:50 @7.x] |
 | `CHANNEL_SUBSCRIPTION_CHANGED` | `ChannelSubscriptionChange` | `LeadChangeEventDispatcher.php:85` | Webhook [code: app/bundles/LeadBundle/LeadEvents.php:150 @7.x] |
 | `LEAD_COMPANY_CHANGE` | `LeadChangeCompanyEvent` | `CompanyModel.php:395,507` | secondary-company removal, Webhook, Integrations [code: app/bundles/LeadBundle/LeadEvents.php:60 @7.x] |
-| `LEAD_PRE_MERGE` / `LEAD_POST_MERGE` | `LeadMergeEvent` | `ContactMerger.php:56,72` | Lead, Campaign, Point, Email, DynamicContent, Stage, Form, Page, Asset move history [code: app/bundles/LeadBundle/LeadEvents.php:120-130 @7.x] |
+| `LEAD_PRE_MERGE` / `LEAD_POST_MERGE` | `LeadMergeEvent` | `ContactMerger.php:73,90` | Lead, Campaign, Point, Email, DynamicContent, Stage, Form, Page, Asset move history [code: app/bundles/LeadBundle/LeadEvents.php:120-130 @7.x] |
 | `CURRENT_LEAD_CHANGED` | `LeadChangeEvent` | `ContactTracker.php:330` | Page, Asset [code: app/bundles/LeadBundle/LeadEvents.php:181 @7.x] |
 | `ON_CLICKTHROUGH_IDENTIFICATION` | `ContactIdentificationEvent` | `ContactRequestHelper.php:157` | Email, Sms `TrackingSubscriber` [code: app/bundles/LeadBundle/LeadEvents.php:788 @7.x] |
 | `TIMELINE_ON_GENERATE` | `LeadTimelineEvent` | `LeadModel.php:2189` | most bundles [code: app/bundles/LeadBundle/LeadEvents.php:291 @7.x] |
@@ -84,7 +84,7 @@ Column types per field type: [code: app/bundles/LeadBundle/Field/SchemaDefinitio
 | `LEAD_FIELD_PRE_{ADD,UPDATE,DELETE}_COLUMN[_BACKGROUND_JOB]` | `AddColumnEvent` etc. | `Field/Dispatcher/FieldColumnDispatcher.php:34-69` | none [code: app/bundles/LeadBundle/LeadEvents.php:798-881 @7.x] |
 | `NOTE_*`, `IMPORT_*`, `TAG_*`, `DEVICE_*` | `LeadNoteEvent`, `ImportEvent`, ... | `NoteModel.php:87-96`; `ImportModel.php:325,596-630`; `TagModel.php:123-169` | import subscribers; audit for notes [code: app/bundles/LeadBundle/LeadEvents.php:301-519 @7.x] |
 | `COMPANY_PRE/POST_SAVE`, `PRE/POST_DELETE`, `COMPANY_SOFT_DELETE`, `COMPANY_PRE/POST_MERGE` | `CompanyEvent`, `CompanyMergeEvent` | `CompanyModel.php:640-720` | `CompanySubscriber` (rename propagation, soft-delete cleanup, audit) [code: app/bundles/LeadBundle/LeadEvents.php:597-653 @7.x] |
-| `ADD_DONOT_CONTACT` / `REMOVE_DONOT_CONTACT` | `DoNotContactAddEvent` / `DoNotContactRemoveEvent` | other bundles | `DoNotContactSubscriber` [code: app/bundles/LeadBundle/EventListener/DoNotContactSubscriber.php:19-58 @7.x] |
+| `ADD_DONOT_CONTACT` / `REMOVE_DONOT_CONTACT` | `DoNotContactAddEvent` / `DoNotContactRemoveEvent` | other bundles | `DoNotContactSubscriber` [code: app/bundles/LeadBundle/EventListener/DoNotContactSubscriber.php:19-57 @7.x] |
 | `LeadGetCurrentEvent` (by class) | | `ContactTracker::getCurrentContact()` | supply current contact [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:191-212 @7.x] |
 
 In 8.x all of these are dispatched by event class; see version-notes.md.
@@ -97,7 +97,7 @@ UI routes in `app/bundles/LeadBundle/Config/config.php:7-149`: `mautic_contact_i
 
 Controllers: `LeadController` (index `:146`, view `:372`, edit `:739`, merge `:940`, batchDnc `:1744`, batchExport `:2206`),
 `CompanyController` (merge `:1133`), `FieldController`, `ImportController`, `NoteController`, `AjaxController`
-(`removeBounceStatus` `:420`, `addLeadUtmTags` `:633` deprecated, `setAsPrimaryCompany` `:778`). [code: app/bundles/LeadBundle/Controller/LeadController.php @7.x] [code: app/bundles/LeadBundle/Controller/AjaxController.php:427-785 @838c9c772ec]
+(`removeBounceStatus` `:440`, `addLeadUtmTags` `:657` deprecated, `setAsPrimaryCompany` `:802`). [code: app/bundles/LeadBundle/Controller/LeadController.php @7.x] [code: app/bundles/LeadBundle/Controller/AjaxController.php:440-817 @7.x]
 
 API routes (`app/bundles/LeadBundle/Config/config.php:154-293`): [code: app/bundles/LeadBundle/Config/config.php:150-289 @7.x]
 
@@ -110,7 +110,7 @@ API routes (`app/bundles/LeadBundle/Config/config.php:154-293`): [code: app/bund
 | `/api/contacts/{id}/utm/add`, `/{id}/utm/{utmid}/remove` | POST | UTM |
 | `/api/contacts/list/owners`, `list/fields`, `list/segments` | GET | lookups |
 | `/api/companies` (standard), `/companies/{companyId}/contact/{contactId}/add`, `/remove` | standard, POST | `CompanyApiController` |
-| `/api/companies/batch/addcontacts` (unreleased on 7.x, 7.3.0-rc; [PR #16512]) | POST | `batchAddContactsAction` |
+| `/api/companies/batch/addcontacts` (new in 7.3.0; [PR #16512]) | POST | `batchAddContactsAction` |
 | `/api/fields/{object}` (`contact` or `company`) | standard | `FieldApiController` |
 | `/api/notes`, `/api/devices`, `/api/tags` | standard | |
 
@@ -157,7 +157,7 @@ The company docs name the option `--company-id`; the code analysis records `--id
 | `contact_columns`, `company_columns` | list columns | |
 
 [code: app/bundles/LeadBundle/Config/config.php:332-370 @7.x]
-Consumed from other bundles: `track_contact_by_ip` (false) [code: app/bundles/PageBundle/Config/config.php:96 @7.x], `ip_lookup_create_organization` (false) [code: app/bundles/CoreBundle/Config/config.php:294 @7.x], `api_batch_max_limit` (200) [code: app/bundles/ApiBundle/Config/config.php:67 @7.x].
+Consumed from other bundles: `form_track_submitters` (true in code, false written by the installer; 7.3.0) [code: app/bundles/FormBundle/Config/config.php:150 @7.x] [code: app/bundles/InstallBundle/Install/InstallService.php:518-523 @7.x], `track_contact_by_ip` (false) [code: app/bundles/PageBundle/Config/config.php:96 @7.x], `ip_lookup_create_organization` (false) [code: app/bundles/CoreBundle/Config/config.php:294 @7.x], `api_batch_max_limit` (200) [code: app/bundles/ApiBundle/Config/config.php:67 @7.x].
 
 ## 7. Permissions (`app/bundles/LeadBundle/Security/Permissions/LeadPermissions.php`)
 
@@ -179,13 +179,14 @@ Consumed from other bundles: `track_contact_by_ip` (false) [code: app/bundles/Pa
 - `TIMELINE_ON_GENERATE` to add timeline event types. [code: app/bundles/LeadBundle/Model/LeadModel.php:2189 @7.x]
 - `ON_CLICKTHROUGH_IDENTIFICATION` to identify contacts from a channel's `ct` payload. [code: app/bundles/LeadBundle/Helper/ContactRequestHelper.php:157 @7.x]
 - `LeadGetCurrentEvent` to supply the current contact. [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:191-197 @7.x]
-- `Lead::setPrimaryIdentifierOrder()` (for example from a Doctrine `postLoad` entity listener) to change the display-name order or show a custom field (unreleased on 7.x, 7.3.0-rc). [code: app/bundles/LeadBundle/Entity/Lead.php:772-775 @7.x] [PR #17687]
-- `customContent()` hooks on Company views (unreleased on 7.x, 7.3.0-rc): `company.engagement.before`/`.after`, `company.tabs`, `company.tabs.content`, `company.contacts.after`, `company.sidebar.top`/`.bottom`, `company.form.sidebar`, and `import.defaults` on the import mapping form. [code: app/bundles/LeadBundle/Resources/views/Company/company.html.twig:150-256 @7.x] [code: app/bundles/LeadBundle/Resources/views/Company/form_standalone.html.twig:41 @7.x] [code: app/bundles/LeadBundle/Resources/views/Import/_mapping_form.html.twig:28 @7.x] [PR #18106]
-- Timeline subscribers: with the `leadIds` filter `getLead()` is null; use `getLeadId()`/`getLeadIds()`, set `contactId` on each event, and pass `$leadIdColumn` to `TimelineTrait` when the contact column is not `<table>.lead_id` (unreleased on 7.x, 7.3.0-rc). [code: app/bundles/LeadBundle/Event/LeadTimelineEvent.php:101-123 @7.x] [PR #18182]
+- `Lead::setPrimaryIdentifierOrder()` (for example from a Doctrine `postLoad` entity listener) to change the display-name order or show a custom field (new in 7.3.0). [code: app/bundles/LeadBundle/Entity/Lead.php:772-775 @7.x] [PR #17687]
+- `customContent()` hooks on Company views (new in 7.3.0): `company.engagement.before`/`.after`, `company.tabs`, `company.tabs.content`, `company.contacts.after`, `company.sidebar.top`/`.bottom`, `company.form.sidebar`, and `import.defaults` on the import mapping form. [code: app/bundles/LeadBundle/Resources/views/Company/company.html.twig:150-256 @7.x] [code: app/bundles/LeadBundle/Resources/views/Company/form_standalone.html.twig:41 @7.x] [code: app/bundles/LeadBundle/Resources/views/Import/_mapping_form.html.twig:28 @7.x] [PR #18106]
+- Timeline subscribers: with the `leadIds` filter `getLead()` is null; use `getLeadId()`/`getLeadIds()`, set `contactId` on each event, and pass `$leadIdColumn` to `TimelineTrait` when the contact column is not `<table>.lead_id` (new in 7.3.0). [code: app/bundles/LeadBundle/Event/LeadTimelineEvent.php:101-123 @7.x] [PR #18182]
+- Preference centre: the `{trackingpreference}` page token renders `@MauticCore/Slots/trackingpreference.html.twig`; a theme can set the label with `trackingpreference['label-text']` (new in 7.3.0). [code: app/bundles/PageBundle/EventListener/BuilderSubscriber.php:346-356 @7.x] [code: app/bundles/CoreBundle/Resources/views/Slots/trackingpreference.html.twig:1 @7.x] [PR #18009]
 - `IMPORT_ON_INITIALIZE`, `ON_FIELD_MAPPING`, `ON_VALIDATE`, `ON_PROCESS` to add import objects (see `ImportContactSubscriber`, `ImportCompanySubscriber`). [code: app/bundles/LeadBundle/LeadEvents.php:381-409 @7.x]
 - `LEAD_FIELD_PRE_*_COLUMN` to intercept schema changes. [code: app/bundles/LeadBundle/Field/Dispatcher/FieldColumnDispatcher.php:29-69 @7.x]
 - `LEAD_BUILD_SEARCH_COMMANDS` to add search commands. [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1100 @7.x]
-- Dispatch `DoNotContactAddEvent`/`DoNotContactRemoveEvent` or call the `DoNotContact` model to change DNC from another bundle. [code: app/bundles/LeadBundle/EventListener/DoNotContactSubscriber.php:19-58 @7.x]
+- Dispatch `DoNotContactAddEvent`/`DoNotContactRemoveEvent` or call the `DoNotContact` model to change DNC from another bundle. [code: app/bundles/LeadBundle/EventListener/DoNotContactSubscriber.php:19-57 @7.x]
 - Campaign actions and conditions of this bundle are registered in `app/bundles/LeadBundle/EventListener/CampaignSubscriber.php:105-271`. [code: app/bundles/LeadBundle/EventListener/CampaignSubscriber.php:105-271 @7.x]
 
 ## 9. Tests

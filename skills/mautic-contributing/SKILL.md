@@ -1,6 +1,6 @@
 ---
 name: mautic-contributing
-description: "How to contribute to Mautic core (mautic/mautic): which branch to target (features to 7.x, bug fixes to 7.2, BC breaks to 8.x), what belongs in a patch, minor or major release, the pull request template and its Q/A rows, the pre-PR checklist (PHPUnit, PHPStan, php-cs-fixer, Rector, Twig lint), coding standards, schema-change rules (entity metadata plus migration), en_US translation keys, documentation PRs, security reporting, and official terminology and writing style (Contact not Lead, Segment not list, Landing Page). Use whenever a task says contribute, open, prepare or review a PR, write a pull request description, choose a branch, backport, bug fix vs feature, BC break, deprecation, UPGRADE-*.md, changelog, composer test/phpstan/fixcs, CI failure, phpstan-baseline, new migration, Transifex, docs PR, style guide, terminology, or touches .github/, phpstan.neon, rector.php, app/migrations/ or */Translations/en_US/."
+description: "How to contribute to Mautic core (mautic/mautic): which branch to target (features to 7.x, bug fixes to 7.3, BC breaks to 8.x), what belongs in a patch, minor or major release, the pull request template and its Q/A rows, the pre-PR checklist (PHPUnit, PHPStan, php-cs-fixer, Rector, Twig lint), coding standards, schema-change rules (entity metadata plus migration), en_US translation keys, documentation PRs, security reporting, and official terminology and writing style (Contact not Lead, Segment not list, Landing Page). Use whenever a task says contribute, open, prepare or review a PR, write a pull request description, choose a branch, backport, bug fix vs feature, BC break, deprecation, UPGRADE-*.md, changelog, composer test/phpstan/fixcs, CI failure, phpstan-baseline, new migration, Transifex, docs PR, style guide, terminology, or touches .github/, phpstan.neon, rector.php, app/migrations/ or */Translations/en_US/."
 ---
 # Contributing to Mautic core
 
@@ -16,23 +16,31 @@ Terms used here: a *Contact* is a person record (code name `Lead`); a *Segment* 
 
 ## Expected behaviour (essentials)
 Branches and releases
-- Target `a.x` (now `7.x`, bound for 7.3) for features and enhancements, `a.b` (now `7.2`, next patch after 7.2.2) for
-  bug fixes, `c.x` (now `8.x`) for BC breaks. The template is unchanged at the 7.x snapshot. [code: .github/PULL_REQUEST_TEMPLATE.md:1-11,19-24 @7.x]
-  Delta PRs follow it: fixes on `7.2` carry milestone 7.2.3, features on `7.x` 7.3.0-rc, BC breaks on `8.x` 8.0.0-alpha.
-  [PR #18010] [PR #18069] [PR #18091]
+- Target `a.x` (now `7.x`) for features and enhancements, `a.b` for bug fixes, `c.x` (now `8.x`) for BC breaks. The
+  template is unchanged at the 7.x snapshot. [code: .github/PULL_REQUEST_TEMPLATE.md:1-11,19-24 @7.x]
+- 7.3.0 was tagged on 2026-12-09 and a `7.3` branch now exists at the same commit as `7.x`, so `a.b` is `7.3` for new
+  bug fixes. [code: git tag @7.x] [code: git branch -r @7.x] [code: app/release_metadata.json:2-3 @7.x] No PR had been
+  merged with base `7.3` by 2026-12-09, and which minor `7.x` builds next is not stated in the repository. [unverified]
+- The `7.2` branch shipped 7.2.3 (2026-11-25) and 7.2.4 (2026-12-09); both are merged into 7.3.0. Fixes there carried
+  milestone 7.2.3 or 7.2.4, features on `7.x` 7.3.0, BC breaks on `8.x` 8.0.0-alpha. Whether `7.2` gets another patch
+  is not stated: a maintainer wrote on 2026-11-26 that no more 7.2 patches would be released, yet 7.2.4 followed.
+  [PR #18345] [PR #18556] [PR #18557] [PR #18382] [PR #18559] [PR #18394] [PR #18565]
 - Submit a bug fix against the lowest maintained branch where it applies; lower branches are merged upward.
   [code: .github/PULL_REQUEST_TEMPLATE.md:33-34 @7.x]
-- Only 7.2.x is listed as supported; the authoritative matrix is https://www.mautic.org/mautic-releases.
-  [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:24-41 @7.x] [code: SECURITY.md:19 @7.x] Security fixes still reach
+- The bug form in the 7.3.0 tag still lists only 7.2.x as supported and has no 7.3.x entry; the 8.x form lists
+  "7.3.x series" and marks 7.2.x "(not supported)". The authoritative matrix is https://www.mautic.org/mautic-releases.
+  [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:24-41 @7.x] [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:27-28 @8.x] [PR #18565] [code: SECURITY.md:19 @7.x] Security fixes still reach
   `5.2` and `6.0` as `[5.2]`/`[6.0]` PRs: 5.2.12 and 6.0.10 shipped with 7.2.2 on 2026-10-26. [PR #17880] [PR #17881] [PR #17932] [PR #17933]
 - Breaking DB changes only in majors; additive DB changes may appear in minors.
   [kb: https://kb.mautic.org/article/understanding-migrations-and-schema-update-with-doctrine-in-mautic.html]
-  7.1.0 added 9 migrations, 7.2.0 added 13, the 7.2.1 and 7.2.2 patches none. [code: app/migrations/ @7.x]
+  7.1.0 added 9 migrations, 7.2.0 added 13 and 7.3.0 added 7; the 7.2.1 to 7.2.4 patches added none (7.2.3 fixed two
+  existing ones). [code: app/migrations/ @7.x] [code: app/migrations/ @7.2.4] [PR #17274] [PR #17907]
 - Cadence: bug-fix releases monthly, features quarterly, BC breaks about yearly.
   [kb: https://kb.mautic.org/article/how-do-i-test-bug-fixes-and-new-features-in-mautic.html]
 - `7.x` is not an ancestor of `8.x`; fixes reach 8.x only through periodic forward merges: 7.2.0 [PR #17253], 7.2.2
   (2026-11-03) [PR #18036], and 7.x up to #15680, squash-merged on 2026-11-17 [PR #18236]. A fix needed sooner gets
-  its own `[8.x]` PR. [PR #18135] [PR #18136]
+  its own `[8.x]` PR. [PR #18135] [PR #18136] 7.2.3, 7.2.4 and 7.3.0 are not on 8.x at the 8.x snapshot.
+  [code: app/composer.json:118-120 @8.x] [code: app/release_metadata.json:2 @8.x]
 - Release notes are grouped by PR label: `bc-break`, `refactoring`, `security`, `feature`/`enhancement`,
   `bug`/`regression`; `chore` is excluded. [code: .github/release.yml @7.x]
 
@@ -126,7 +134,7 @@ ddev composer run e2e-test                           # for UI changes
    must print nothing. Clear `var/cache` before running tests. [code: .agents/skills/mautic-dev/SKILL.md:27,45 @7.x]
 5. Update together: entity + migration + API serializer + en_US translations + docs PR + `UPGRADE-*.md` for BC notes.
    [code: .github/PULL_REQUEST_TEMPLATE.md:26-27 @7.x]
-6. Scaffolded root files change with their twin in `app/assets/scaffold/files/`. [code: app/composer.json:116-137 @838c9c772ec]
+6. Scaffolded root files change with their twin in `app/assets/scaffold/files/`. [code: app/composer.json:134-162 @7.x]
 7. On 7.x, already avoid what 8.x removes (`*Events::CONST` subscriber keys, string service ids, `Request::get()`,
    `CacheStorageHelper`). [code: UPGRADE-8.0.md @8.x]
 8. Fill every template section and label the PR for release notes. [code: .github/release.yml @7.x]
@@ -136,11 +144,12 @@ Full PR-derived norms, with history and exceptions: references/pr-history.md.
 - Two testers must approve after following your test steps. [kb: https://kb.mautic.org/article/how-do-i-test-bug-fixes-and-new-features-in-mautic.html]
 - Applying `ready-to-commit` triggers a full coverage run. [code: .github/workflows/coverage-check.yml:7-88 @7.x]
 - CodeRabbit flags mock-only assertions, order- or time-dependent tests, fixed delays in Codeception tests, and reviews
-  migrations specifically. [code: .coderabbit.yaml:158-187 @838c9c772ec] [PR #18063] [PR #18064]
-- On 7.x (unreleased, 7.3) CodeRabbit labels PRs and warns, through a "PR template" pre-merge check, when the five Q/A
+  migrations specifically. Since 7.3.0 it also suggests removing added tests that duplicate coverage or only lock in
+  static data or minor presentation details. [code: .coderabbit.yaml:158-218 @7.x] [PR #18063] [PR #18064] [PR #18463]
+- Since 7.3.0 CodeRabbit labels PRs and warns, through a "PR template" pre-merge check, when the five Q/A
   rows are not answered ✔️/❌ or Description or test steps are empty; merge-up PRs are exempt.
   [code: .coderabbit.yaml:35-135,281-305 @7.x] [PR #18198] [PR #18240]
-- SonarCloud is no longer a check on 7.x: [PR #17923] removed its config and the mautic-dev note (unreleased, 7.3).
+- SonarCloud is no longer a check on 7.x: [PR #17923] removed its config and the mautic-dev note (7.3.0).
   [code: .agents/skills/mautic-dev/SKILL.md:24-30 @7.x]
 - Stale PRs close after 365 + 30 days of inactivity. [code: .github/workflows/stale.yml @7.x]
 - Lower branches are merged upward regularly, so one PR against the lowest applicable branch carries the fix upward.
@@ -161,12 +170,13 @@ A good contribution test fails before the change and passes after it, through th
 ## Version notes
 - 5.x introduced `Config/services.php` autowiring; 6.0 removed `MauticFactory`; 7.0 requires PHP 8.2, MySQL 8.4,
   MariaDB 10.11 and removed the browser updater. [code: UPGRADE-5.0.md @7.x] [code: UPGRADE-6.0.md @7.x] [code: UPGRADE-7.0.md @7.x]
-- 7.0.0 2026-01-20, 7.1.0 2026-04-14, 7.2.0 2026-09-02, 7.2.1 2026-09-23, 7.2.2 2026-10-26; no UPGRADE file for minors.
+- 7.0.0 2026-01-20, 7.1.0 2026-04-14, 7.2.0 2026-09-02, 7.2.1 2026-09-23, 7.2.2 2026-10-26, 7.2.3 2026-11-25, 7.2.4 and
+  7.3.0 2026-12-09 (tag dates); no UPGRADE file for minors.
   [code: git tag @7.x]
 - 8.x: PHP 8.4, Symfony 8.1, Doctrine ORM 3.7 / DBAL 4.4, PHPUnit 13, ECS only (php-cs-fixer removed), tools in
   `vendor/bin/`, event dispatch by class enforced by PHPStan, entity mapping moving to attributes.
   [PR #16993] [PR #17392] [PR #17361] [PR #17004] [PR #17280] [PR #17164] [PR #17625] [PR #17382]
-- 8.x is unreleased: `app/release_metadata.json@8.x` says 7.2.2 (carried over by the 7.2.2 forward merge) with minimum
+- 8.x is unreleased: `app/release_metadata.json@8.x` still says 7.2.2 (carried over by the 7.2.2 forward merge) with minimum
   PHP 8.4.0. [code: app/release_metadata.json @8.x] [PR #18036]
 - 8.x process norms: a plugin-facing signature or type change is documented in `UPGRADE-8.0.md`, checked against the
   8.x source; run Rector with `--clear-cache` to see findings the CI cache hides.
@@ -178,8 +188,10 @@ A good contribution test fails before the change and passes after it, through th
 - 5.x chose php-cs-fixer over ECS; ECS rules reappeared in 7.2. [PR #13037] [PR #16344] [PR #16723]
 - 7.2: Promptless docs PRs and `code-review-passed`/`user-testing-passed`/`ready-to-commit` labels; builder `dist`
   no longer committed in PRs. [PR #16337] [PR #16435] [PR #16480]
-- 7.3 (unreleased on 7.x): `DESIGN.md` for UI work and test rules in `AGENTS.md`; SonarCloud removed; CodeRabbit
-  labels PRs and checks the template. [PR #17879] [PR #17955] [PR #17923] [PR #18198] [PR #18240] [code: AGENTS.md:95-102 @7.x]
+- 7.3.0: `DESIGN.md` for UI work and test rules in `AGENTS.md`; SonarCloud removed; CodeRabbit labels PRs, checks the
+  template and reviews the value of added tests; the split and GrapesJS publish workflows use a Mautic CI GitHub App
+  token (from 7.2.4); the m.mautic.org asset upload runs when the release is published.
+  [PR #17879] [PR #17955] [PR #17923] [PR #18198] [PR #18240] [PR #18463] [PR #18551] [PR #18562] [PR #18563] [code: AGENTS.md:95-102 @7.x]
 Details: references/version-notes.md.
 
 ## Pitfalls
@@ -202,7 +214,7 @@ Details: references/version-notes.md.
   [kb: https://kb.mautic.org/article/how-do-i-test-bug-fixes-and-new-features-in-mautic.html]
 - Security report links differ between `SECURITY.md`, `.github/CONTRIBUTING.md` and `MAINTAINERS.md`; all say report
   privately. Use the GitHub security tab. [code: SECURITY.md:32 @7.x] [code: .github/CONTRIBUTING.md:3 @7.x]
-- Stale governance: README links the `6.x` branch, `RELEASE_LEADS.md` lacks 7.1/7.2, `CODEOWNERS` names a former
+- Stale governance: README links the `6.x` branch, `RELEASE_LEADS.md` lacks 7.1, 7.2 and 7.3, `CODEOWNERS` names a former
   maintainer. [code: README.md:17 @7.x] [code: RELEASE_LEADS.md @7.x] [code: .github/CODEOWNERS @7.x]
 - The UI still says "Published" where the style guide says "Active"; quote on-screen labels exactly in test steps.
   [docs: https://github.com/mautic/user-documentation/blob/7.2/.github/styles/Mautic/FeatureList.yml]
@@ -219,8 +231,8 @@ Details: references/version-notes.md.
 - Merge-up covers only `a.b` → `a.x`. A fix for an older major, or a CI or DDEV fix for every maintained line, needs
   its own PR titled with the branch (`[6.0]`). [PR #15560] [PR #15561] [PR #10597] [PR #11969]
 - A `7.2` fix that 7.x CI or users need before the next merge-up gets a `[7.x]` counterpart PR ("Backport of #N"); the
-  same applies to `[8.x]`. Merge-up PRs ("Merge 7.2.2 into 7.x", "Merge 7.x into 8.x") carry only `chore`.
-  [PR #17918] [PR #18064] [PR #18065] [PR #18136] [PR #17953] [code: .coderabbit.yaml:45-46 @7.x]
+  same applies to `[8.x]`. Merge-up PRs ("Merge 7.2.4 into 7.x", "Merge 7.x into 8.x") carry only `chore`.
+  [PR #17918] [PR #18064] [PR #18065] [PR #18136] [PR #17953] [PR #18382] [PR #18559] [code: .coderabbit.yaml:45-46 @7.x]
 
 ## Related skills
 - mautic-testing — writing PHPUnit and Codeception tests, base classes, fixtures, assertions.

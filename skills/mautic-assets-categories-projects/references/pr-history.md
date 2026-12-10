@@ -11,8 +11,8 @@
 - [Coverage](#coverage)
 
 ## How to read this file
-Source: merged pull requests on github.com/mautic/mautic for AssetBundle, CategoryBundle, ProjectBundle and MauticCloudStorageBundle, harvested 2026-10-15.
-Versions are inferred from each PR's base branch and merge date; `~` marks an inference. 7.x versions were checked against the release tags; "unreleased 7.x" means merged to `7.x` after 7.2.1 (milestone 7.3.0-rc).
+Source: merged pull requests on github.com/mautic/mautic for AssetBundle, CategoryBundle, ProjectBundle and MauticCloudStorageBundle, harvested 2026-10-15, with deltas to 2026-11-23 and to 2026-12-09.
+Versions are inferred from each PR's base branch and merge date; `~` marks an inference. 7.x versions were checked against the release tags up to 7.3.0 (tagged 2026-12-09) and 7.2.4; "8.0 dev" means merged to `8.x` only and unreleased.
 Current behaviour lives in behaviour.md (code-verified); this file explains why and when it came to be.
 
 ## Decisions that shaped current behaviour
@@ -52,6 +52,8 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - UTM parameters on the download URL are stored on the download row and shown in the Asset Downloads report [PR #12098] (v5.0). Behaviour A4.31 shows 7.x stores five of them, not `utm_id` (see Open questions).
 - Tracking is skipped when there is no HTTP request, so CLI broadcast sends with attachments no longer crash [PR #14360] (v5.2.1).
 - A non-existent Asset gives 404, not 500 [PR #14663] (v5.2.4).
+- A download from a visitor who sends Do Not Track or Global Privacy Control still counts toward the Asset's total, with nothing that links it to the visitor: no row on a Contact, no device cookie, no IP address, no "Downloads asset" decision. It never counts as unique, because nothing tells whether the visitor downloaded before. Bots, prefetches and excluded IP addresses stay uncounted. Why: download counts are aggregate analytics, so they follow the "Record aggregate analytics" setting of [PR #17965] instead of contact tracking (Mautic Privacy Project). Review by a maintainer then changed three older behaviours: a download with no tracking id counts as non-unique, a forwarded address on the exclusion list cannot be counted through an untrusted proxy, and 401 and 404 attempts are not downloads; a follow-up made the uniqueness lookup ignore failed attempts. The helper is injected through a `#[Required]` setter so the `AssetModel` constructor stays as in 7.2 [PR #17982] (v7.3.0).
+- A "Track asset downloads" setting in Configuration > Tracking settings stops linking downloads to Contacts while still counting them; a click on a tracked email link is a separate record and is not affected [PR #17983] (v7.3.0). The follow-up gave every Asset its own "Track downloads" toggle and reduced the global setting to the starting value of new Assets; existing Assets start from the global setting at upgrade, privacy signals still win over an Asset set to Yes, the toggle is not part of campaign or Marketplace exports, and an API PUT without `trackDownloads` keeps the Asset's value [PR #17987] (v7.3.0).
 
 ### Assets: emails, forms, campaigns
 - Remote Assets can be email attachments; the mailer fetches them [PR #599] (~v1.1.3). Attaching an Asset to an email after the Symfony 6 refactor is covered by a functional test [PR #14715] (v6.0.0).
@@ -64,12 +66,15 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - The edit page enforces edit permission on the server; a view-only User gets 403 at `/s/assets/edit/{id}`. A hidden button had been the only guard [PR #13345] (v5.1.0).
 - The list has Created, Modified and Created by columns and sorts by modified date descending. A reviewer objected that items shift around; the default was kept as user-friendly [PR #9688] (v4.2.0).
 - The list page size uses `default_assetlimit`, else `default_pagelimit`; a find-and-replace bug had ignored it [PR #16035] (v7.1.1).
-- Batch delete removes files from disk as single delete does [PR #949] (~v1.2.1). The delete confirmation says a locally stored file is deleted permanently, while for remote Assets only the record goes [PR #17448] (unreleased on 7.x, 7.3.0-rc).
+- Batch delete removes files from disk as single delete does [PR #949] (~v1.2.1). The delete confirmation says a locally stored file is deleted permanently, while for remote Assets only the record goes [PR #17448] (v7.3.0).
 - Every local download sends the original file name in `Content-Disposition`, inline as well as attachment, using Symfony's header builder for quoting and Unicode (`filename*`) with a transliterated ASCII fallback; path separators become `_`. Why: saving an inline PDF or image used the Asset UUID from the URL as its name. Review asked for fallback handling and test coverage before approval [PR #17526] (v7.2.2).
 - A local Asset `path` must resolve inside `upload_dir`; otherwise the file is treated as missing, the download returns 404 and the API create returns 400. Why: security advisory GHSA-wfhm-289v-79vp (Asset API path traversal); the fix shipped with the 7.2.2 release PR [PR #17934] (v7.2.2).
 - List "Preview" opens the preview modal for images and PDFs [PR #15054] (~v7.0). Images zoom on hover, PDFs open in a dialog, and a message replaces the tile when no preview exists [PR #15110] (~v7.0).
 - The detail page shows labels for type, indexing block, storage location and language [PR #14756] (v7.0.0).
-- Bulk "Download selected assets" builds one ZIP, checking each Asset's permission. Review raised DoS (no limit) and CSRF (GET without token); 7.x has a 100-Asset cap and a CSRF check [PR #15609] (unreleased on 7.x, 7.3.0-rc).
+- Bulk "Download selected assets" builds one ZIP, checking each Asset's permission. Review raised DoS (no limit) and CSRF (GET without token); 7.x has a 100-Asset cap and a CSRF check [PR #15609] (v7.3.0).
+- The list filters by file type with `is:image`, `is:video`, `is:document` and `is:audio` and a "Type" quick-filter group. A tester asked why selecting two types returns nothing; the answer kept the system-wide rule that every search command narrows the list (AND), and a proposal to make filters OR by default was left for a separate PR [PR #15369] (v7.3.0).
+- List search boxes carry a per-list placeholder ("Search assets", "Search categories", "Search projects") [PR #17916] (v7.3.0), and the empty-list introductions of the Asset and Category lists are separate Twig templates [PR #18484] (v7.3.0).
+- On 8.x the Asset form offers "Browse remote files" only when a cloud storage integration is published; before, an unpublished Amazon S3 integration still opened the modal with a "no cloud provider configured" notice [PR #18328] (8.0 dev).
 - The dashboard and data-API Asset widgets work again; "unique vs repetitive downloads" builds the unique-Contact subquery first. The bug had been hidden in the PHPStan baseline [PR #16498] (v7.2.0).
 
 ### Asset reports
@@ -91,6 +96,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Category form buttons: [PR #14680] (v6.0.0) removed the Apply button (`apply_text => false`). [PR #14819] reverted it on the 6.0 branch (v6.0.1), so 6.0.1 to 6.0.9 have Apply again. The 7.x line kept #14680: `apply_text => false` is in 7.0.0 and later. Controllers must use `isButtonClicked()`, because `->get('apply')` caused a 500 on save [PR #16180] (v7.1.3).
 - Single Category delete shows a confirmation like the batch one [PR #16830] (v7.2.0). Its text says items become uncategorised, which conflicts with the in-use guard (see Open questions).
 - API v2 categories declare no API Platform filters, so `?bundle=` is ignored there; a test pins this [PR #17421] (8.0 dev).
+- On 8.x one `category` Twig component with a `type` option replaces the inline and expanded category templates, and a Category colour must be a 3- or 6-digit hex value or empty; existing other values render grey until changed (BC break, noted in UPGRADE-8.0.md) [PR #18274] (8.0 dev).
 
 ### Projects
 - Projects started as a skeleton in 7.0: name, description, list, detail, form and menu item. It merged incomplete on purpose; smaller PRs were preferred [PR #15002] (v7.0.0).
@@ -108,12 +114,14 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - The empty Projects list shows a content block; a search with no results shows the normal message [PR #15292] (~v7.0).
 - Project screens avoid `bg-white`, `bg-auto` and `table-striped`, which break dark mode [PR #15438] (~v7.0).
 - Project, Asset Download, Company, ContactCategory and User are exposed in API v2. v2 PUT replaces rather than creates. It was cherry-picked to 7.0 to ship in the major [PR #15552] (v7.0.0).
-- Legacy `/api/projects` CRUD and batch delete arrived after 7.2.1 and are not in 7.2.2; `/api/v2/projects` is older (7.0). To link Projects through an entity's v1 API, PATCH `"projects": [ids]`; the array replaces the existing links [PR #15569] (unreleased on 7.x, 7.3.0-rc).
+- Legacy `/api/projects` CRUD and batch delete arrived after 7.2.1 and are not in 7.2.2; `/api/v2/projects` is older (7.0). To link Projects through an entity's v1 API, PATCH `"projects": [ids]`; the array replaces the existing links [PR #15569] (v7.3.0).
+- The Projects list has `has:emails`, `has:campaigns`, `has:pages` and `has:assets` search commands under an "Associated resources" quick-filter group; fixes during review made `has:campaigns` ignore deleted Campaigns and added `is:mine` [PR #18079] (v7.3.0).
 
 ### Cross-cutting code changes
 - Concrete controllers, including Asset, Category and Project controllers, are `final` [PR #16603] (v7.2.0). Event subscribers are `final` (and `readonly` where possible) [PR #16735] (~v7.2).
 - Entity validation rules (Asset, Category and others) are PHP attributes instead of `loadValidatorMetadata()`, with the same rules [PR #16959] (~v7.2).
 - `FormModel::deleteEntity()` sets `deletedId` so post-delete listeners can read the id [PR #17421] (8.0 dev).
+- On 8.x the per-entity lifecycle events give way to four generic ones (`EntityPreSave`, `EntityPostSave`, `EntityPreDelete`, `EntityPostDelete`): Asset moved first [PR #18346] (8.0 dev), then Category, which also lost `CategoryEvents` and `CategoryEvent`; `AbstractEntityEvent` gained `addDependencyError()` so a pre-delete listener can still block a delete [PR #18347] (8.0 dev).
 - Asset and Category views are Twig templates since 5.0 [PR #11554] [PR #11610] [PR #11846] [PR #12100] [PR #12102] (v5.0). Controllers are autowired services since 5.0 [PR #11892] (v5.0).
 
 ## Regression catalogue
@@ -168,6 +176,14 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | Inconsistent `projects` API payload | `id` and `name` only | [PR #15507] | ~7.0 |
 | API v2 PUT creates a new resource | PUT replaces | [PR #15552] | 7.0.0 |
 | White backgrounds on Project screens in dark mode | No hardcoded Bootstrap bg/stripe classes | [PR #15438] | ~7.0 |
+| DNT or GPC download not counted at all | Added to the total, not to unique, not linked to anyone | [PR #17982] | 7.3.0 |
+| Download without a tracking id counted as unique | Total only | [PR #17982] | 7.3.0 |
+| 401 or 404 attempt raises the download count | Not counted; row still written | [PR #17982] | 7.3.0 |
+| First successful download after a 404 or 401 counted as a repeat | Counted as unique | [PR #17982] | 7.3.0 |
+| Excluded forwarded IP counted through an untrusted proxy | Not counted | [PR #17982] | 7.3.0 |
+| API PUT without `trackDownloads` failed | Keeps the Asset's value | [PR #17987] | 7.3.0 |
+| `has:campaigns` matched Projects whose only Campaign was deleted | Deleted Campaigns ignored | [PR #18079] | 7.3.0 |
+| Unpublished cloud provider shown in the remote file browser | Only published providers | [PR #18328] | 8.0 dev |
 | Upload size check off by 1000x | Correct limit | [PR #17080] | 8.0 dev |
 
 ## Feature timeline
@@ -184,8 +200,9 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | 7.1 | UUID download URLs; remote domain allow-list; unique Project names; per-type detail routes | [PR #15138] [PR #15776] [PR #15868] [PR #15564] [PR #15493] |
 | 7.2 | Remote MIME validation; single-type add shortcut; single Category delete confirmation; final controllers | [PR #16045] [PR #16927] [PR #16830] [PR #16603] |
 | 7.2.2 | Original file names in download headers; local paths confined to `upload_dir` (GHSA-wfhm-289v-79vp) | [PR #17526] [PR #17934] |
-| Unreleased on 7.x (7.3.0-rc) | Bulk ZIP download; Projects legacy API; delete confirmation wording | [PR #15609] [PR #15569] [PR #17448] |
-| 8.0 dev | Upload size fix (BC break); v2 Category filter test | [PR #17080] [PR #17421] |
+| 7.2.3, 7.2.4 | No change in this area | - |
+| 7.3.0 | Bulk ZIP download; Projects legacy API; delete confirmation wording; download counts without tracking; "Track asset downloads" setting and per-Asset "Track downloads"; Asset type search and quick filters; Projects `has:` search and quick filters; search placeholders; list introduction templates | [PR #15609] [PR #15569] [PR #17448] [PR #17982] [PR #17983] [PR #17987] [PR #15369] [PR #18079] [PR #17916] [PR #18484] |
+| 8.0 dev | Upload size fix (BC break); v2 Category filter test; generic entity lifecycle events; unified category component and hex-only colours; remote browser only with a published provider | [PR #17080] [PR #17421] [PR #18346] [PR #18347] [PR #18274] [PR #18328] |
 
 ## Removed, deprecated, replaced
 
@@ -203,6 +220,10 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | `loadValidatorMetadata()` on Asset, Category | Validator attributes | [PR #16959] | ~7.2 |
 | Extensible controllers and subscribers | `final` classes | [PR #16603] [PR #16735] | 7.2.0 |
 | Untyped Asset signatures | Typed (BC break) | [PR #17080] | 8.0 dev |
+| `AssetEvent` and the `Asset*Event` lifecycle classes | Generic `Entity*` events, guarded with `instanceof Asset` | [PR #18346] | 8.0 dev |
+| `CategoryEvents`, `CategoryEvent` | Generic `Entity*` events; `CategoryTypesEvent` by class | [PR #18347] | 8.0 dev |
+| `category--inline` and `category--expanded` Twig templates | `@MauticCore/Components/category.html.twig` | [PR #18274] | 8.0 dev |
+| Category colours that are not hex (names, `rgb()`) | 3- or 6-digit hex or empty | [PR #18274] | 8.0 dev |
 
 ## Maintainer norms for this area
 - Public URLs already in sent emails must keep working; add new URL formats, do not break old ones [PR #15138] [PR #15776].
@@ -220,6 +241,9 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Prefer marketer-friendly terms over developer jargon such as "entities" [PR #15327].
 - Changes that affect plugin developers, such as finalising classes, stay open for feedback [PR #16603].
 - Prefer several small PRs; an incomplete feature can merge as a skeleton [PR #15002].
+- Counting is not tracking: totals that are linked to nobody may be recorded for visitors who opt out, but nothing that identifies them may be stored, and a failed request is not a download [PR #17982].
+- Do not change a core model's constructor in a minor release; inject new dependencies through a `#[Required]` setter [PR #17982].
+- Search commands narrow the list (AND) everywhere; do not special-case one list [PR #15369].
 
 ## Open questions
 - URL format: [PR #15776]'s table lists `/asset/53:{uuid}` as working. In 7.x that form works only as a legacy `{id}:<anything>` slug when the alias is not NULL; the generated URL is bare `/asset/{uuid}` (behaviour A3.19-20). behaviour.md wins.
@@ -232,8 +256,12 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Whether underscores are allowed in aliases was left open [PR #13372].
 - Whether the `plugin:` prefix for plugin Category types is still required [PR #864].
 - How failed downloads of missing Assets appear in Contact history was truncated in the input [PR #14663].
+- Conflict with behaviour.md: [PR #17983] describes "Track asset downloads" set to No as stopping the linking of all downloads. In 7.3.0, after [PR #17987], the parameter is read only when a new Asset is created; each Asset's own flag decides (behaviour A4.30b). behaviour.md wins.
+- [PR #17983] says the option "moves to the Privacy Centre later"; no such screen is in 7.3.0.
+- The user-docs pages for the Asset type filters and for download counts of untracked visitors were proposed with [PR #15369] and [PR #17982] but are not on the 7.3 docs branch at this snapshot (see docs-digest.md).
 
 ## Coverage
 The area has 149 merged PRs in two chunks: chunk 1 has 106 (#63 to #14858, 2015-02 to 2025-05; about 84 substantive) and chunk 2 has 43 (#14865 to #17448, 2025-04 to 2026-10; 37 substantive).
 About 26 PRs were low-signal (branch merges, CS fixes, production asset builds, funding.json) and used only for norms.
 A further 869 noise PRs across all areas were excluded upstream before chunking.
+The 2026-12-09 delta added 7 PRs for this area (#15369, #17982, #17983, #17987, #18079 on 7.x; #18274, #18328 on 8.x), plus the cross-area PRs #17916, #18484, #18293, #18346 and #18347 read for their effect here.

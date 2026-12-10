@@ -1,7 +1,8 @@
 # Channels: what the official docs say (7.2)
 
-User docs pages are unchanged between 7.2 and 8.0 for SMS, Marketing Messages, web notifications, push
-notifications, Focus Items and Social Monitoring [docs: https://docs.mautic.org/en/7.2/channels/sms.html]. Code wins
+User docs pages are unchanged between 7.2 and 8.0 for SMS, web notifications, push notifications and Focus Items
+(apart from an anchor); the 8.0 branch has dropped Social Monitoring and the Tweets channel (see the 8.0 section below)
+[docs: https://docs.mautic.org/en/7.2/channels/sms.html]. Code wins
 where the docs differ; each difference is marked **Code differs** with the behaviour.md item.
 
 ## Terminology (docs usage)
@@ -40,6 +41,7 @@ where the docs differ; each difference is marked **Code differs** with the behav
 - Colours default to the site snapshot palette [docs: https://docs.mautic.org/en/7.2/channels/focus_items.html#colors]. Content modes Basic/Editor/HTML; switching clears data [docs: https://docs.mautic.org/en/7.2/channels/focus_items.html#content].
 - The preview needs SSL and no `x-frame-options: SAMEORIGIN` [docs: https://docs.mautic.org/en/7.2/channels/focus_items.html#using-the-focus-item-builder].
 - Deploy with the embed snippet and allow the domain in CORS settings; the campaign route ("Visits a Page" → "Show Focus Item") is "sometimes unreliable" [docs: https://docs.mautic.org/en/7.2/channels/focus_items.html#deploying-to-a-website] [docs: https://docs.mautic.org/en/7.2/channels/focus_items.html#deploying-through-a-campaign].
+- **Code differs (7.3.0):** none of the 7.2, 7.3 or 8.0 Focus Items pages says that an item tracks views, clicks and submissions only once the Mautic tracking script is running on the page, or that its cookies are written only then; the 7.3 page still presents the embed snippet as sufficient (behaviour.md F18 to F20) [docs: github.com/mautic/user-documentation/blob/7.3/docs/channels/focus_items.rst] [PR #18057] [PR #18109].
 - UTM tags are applied to links and submissions; "Emphasize a link" reports unique clicks [docs: https://docs.mautic.org/en/7.2/channels/focus_items.html#measuring-success].
 
 ## Social Monitoring
@@ -58,12 +60,17 @@ where the docs differ; each difference is marked **Code differs** with the behav
 - `/api/tweets`: CRUD; `name` and `text` (≤280) are required; needs Twitter active [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/tweets.html].
 - `/api/focus` and `/api/messages` pages are stubs with no endpoints, so rely on code [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/focus.html] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/messages.html].
 
-## Upcoming in 7.3 (docs branch, unreleased)
+## New in 7.3 (7.3 docs branch)
 - Marketing Messages: when an Email channel's Email is selected, a **Yes**/**No** indicator shows whether that Email sends to unsubscribed Contacts (its **Send to unsubscribed contacts** setting) [docs: github.com/mautic/user-documentation/blob/7.3/docs/channels/marketing_messages.rst] [PR #17388].
+- Focus Items: the search page lists `style:bar`, `style:modal`, `style:notification` and `style:fullpage` and the matching **Quick filters** on the Focus Items list; the Focus Items page gained only a `focus items styles` anchor for that link [docs: github.com/mautic/user-documentation/blob/7.3/docs/search/search_operators.rst] [docs: github.com/mautic/user-documentation/blob/7.3/docs/channels/focus_items.rst] [PR #15370]. This matches the code (behaviour.md F21).
 
 ## 8.0 devdocs changes
-- SMS: filter events are keyed by class (`DncEvent`, `QueueEvent`, `FilterEvent`); new `SmsPreSaveEvent`, `SmsPostSaveEvent`, `SmsPreDeleteEvent`, `SmsPostDeleteEvent` and `ReplyEvent`. The remaining constants are `TOKEN_REPLACEMENT`, `SMS_ON_SEND`, `ON_CAMPAIGN_TRIGGER_BATCH_ACTION` and `ON_CAMPAIGN_REPLY` [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/sms.html#sms-event-constants].
+- SMS: filter events are keyed by class (`DncEvent`, `QueueEvent`, `FilterEvent`) and replies by `ReplyEvent`. For SMS saves and deletes the page now tells plugins to subscribe to the generic `Mautic\CoreBundle\Event\EntityPreSave`, `EntityPostSave`, `EntityPreDelete` and `EntityPostDelete` and to return early unless `getEntity()` is an `Sms`; the earlier text about `SmsPreSaveEvent` to `SmsPostDeleteEvent` and the abstract `SmsEvent` is gone, matching the 8.x code. The remaining constants are `TOKEN_REPLACEMENT`, `SMS_ON_SEND`, `ON_CAMPAIGN_TRIGGER_BATCH_ACTION` and `ON_CAMPAIGN_REPLY` [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/sms.html#sms-lifecycle-and-reply-events] [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/sms.html#sms-event-constants] [PR #18346].
 - Channels: subscribe to `ChannelEvent::class` and `ChannelBroadcastEvent::class` [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/channels.html#extending-broadcasts].
+
+## 8.0 user docs changes
+- The Social Monitoring, Social Login and Twitter plugin pages, the Social settings section and the social monitoring cron job were removed from the 8.0 branch, and Marketing Messages no longer lists Tweets, in line with the removal of MauticSocialBundle [docs: https://docs.mautic.org/en/8.0/channels/marketing_messages.html#what-are-marketing-messages] [docs: https://docs.mautic.org/en/8.0/configuration/cron_jobs.html] [PR #17473].
+- **Code differs:** the 8.0 search page documents the focus `style:` filters, but the 8.x snapshot does not have them yet (7.x work after 2026-11-16 is not merged into 8.x) [docs: https://docs.mautic.org/en/8.0/search/search_operators.html] [code: plugins/MauticFocusBundle/Entity/FocusRepository.php @8.x].
 
 ## Documentation gaps
 No docs cover Twilio character encoding or segment counting, resubscribing an SMS Contact, the web notification UI and stats, the mobile push stat JSON schema, the Focus snippet format, or the full custom-channel contract (preference and Marketing Message hookup) [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/channels.html].

@@ -6,11 +6,11 @@ Paths are relative to the repo root. None of the three bundles defines console c
 
 ### Asset — `assets` (`app/bundles/AssetBundle/Entity/Asset.php`)
 - Base classes: extends `FormEntity` and uses `UuidTrait` and `ProjectTrait`. [code: app/bundles/AssetBundle/Entity/Asset.php:52-56 @7.x]
-- Index: `asset_alias_search(alias)`. [code: app/bundles/AssetBundle/Entity/Asset.php:229-231 @838c9c772ec]
-- Columns: `id`, `title`, `description`, `alias`, `storage_location`, `path`, `remote_path` (TEXT), `original_file_name`, `lang`, `publish_up`, `publish_down`, `download_count`, `unique_download_count`, `revision`, `category_id` (FK SET NULL), `extension`, `mime`, `size`, `disallow`, `uuid`, plus the FormEntity columns. [code: app/bundles/AssetBundle/Entity/Asset.php:233-294 @838c9c772ec]
+- Index: `asset_alias_search(alias)`. [code: app/bundles/AssetBundle/Entity/Asset.php:237-239 @7.x]
+- Columns: `id`, `title`, `description`, `alias`, `storage_location`, `path`, `remote_path` (TEXT), `original_file_name`, `lang`, `publish_up`, `publish_down`, `download_count`, `unique_download_count`, `revision`, `category_id` (FK SET NULL), `extension`, `mime`, `size`, `disallow`, `track_downloads` (boolean, default true; new in 7.3.0 [PR #17987]), `uuid`, plus the FormEntity columns. The table name is the constant `Asset::TABLE_NAME`. [code: app/bundles/AssetBundle/Entity/Asset.php:60,241-306 @7.x]
 - Project xref: `asset_projects_xref(asset_id, project_id)`. [code: app/bundles/AssetBundle/Entity/Asset.php:307 @7.x]
 - Transient fields: `file`, `uploadDir`, `maxSize`, `temp`, `tempId`, `tempName`, `downloadUrl`. [code: app/bundles/AssetBundle/Entity/Asset.php:108-142,214 @7.x]
-- API: API Platform operations are gated on `asset:assets:*`. Serializer groups are `assetDetails` and `assetList`. [code: app/bundles/AssetBundle/Entity/Asset.php:33-51,305-336 @838c9c772ec]
+- API: API Platform operations are gated on `asset:assets:*`. Serializer groups are `assetDetails` and `assetList`; `trackDownloads` is in the details group and in the API Platform `asset:read`/`asset:write` groups since 7.3.0. [code: app/bundles/AssetBundle/Entity/Asset.php:33-51,222-226,318-347 @7.x]
 
 ### Download — `asset_downloads` (`app/bundles/AssetBundle/Entity/Download.php`)
 - Id: bigint. [code: app/bundles/AssetBundle/Entity/Download.php:115 @7.x]
@@ -67,27 +67,30 @@ Category types are registered under `config['categories']`; the `global` type co
 
 ### Assets
 - `app/bundles/AssetBundle/Model/AssetModel.php` (alias `mautic.asset.model.asset`):
-  - `saveEntity` (`:83-93`);
-  - `trackDownload` (`:101-284`);
-  - `upDownloadCount` (`:292-297`);
-  - `generateUrl` (`:420-438`);
-  - `getMaxUploadSize` (`:448-464`);
-  - `getEntityBySlugs` (`:637-655`).
+  - `autowireAssetModel` (`:88-92`), a `#[Required]` setter that injects `PageBundle\Helper\AggregateAnalyticsHelper` so the constructor is unchanged from 7.2 (7.3.0, [PR #17982]);
+  - `saveEntity` (`:94-104`);
+  - `trackDownload` (`:112-309`);
+  - `upDownloadCount` (`:317-326`);
+  - `getEntity` (`:364-374`), which seeds `trackDownloads` for a new Asset;
+  - `generateUrl` (`:451-469`);
+  - `getMaxUploadSize` (`:479-495`);
+  - `getEntityBySlugs` (`:668-686`).
 
-  [code: app/bundles/AssetBundle/Config/services.php:35 @7.x]
+  [code: app/bundles/AssetBundle/Config/services.php:35 @7.x] [code: app/bundles/AssetBundle/Model/AssetModel.php:88-374 @7.x]
 - `AssetBundle/Entity/AssetRepository.php`:
-  - search commands (`:85-168`);
-  - `getLatestAssetForCategory` (`:228-238`);
-  - `findOneByUuid` (`:246-259`).
+  - search commands (`:90-211`, list in `getSearchCommands` `:256-278`);
+  - `buildMediaExpression` (`:220-251`), the MIME and extension matcher behind `is:image|video|audio|document` (7.3.0);
+  - `getLatestAssetForCategory` (`:335-345`);
+  - `findOneByUuid` (`:353-366`).
 
-  [code: app/bundles/AssetBundle/Entity/AssetRepository.php:85-259 @838c9c772ec]
+  [code: app/bundles/AssetBundle/Entity/AssetRepository.php:90-366 @7.x]
 - `AssetBundle/Entity/DownloadRepository.php`:
-  - `isUniqueDownload` (`:22-43`);
-  - `getLeadDownloads` (`:52-70`);
-  - A/B helpers (`:142-222`);
-  - `updateLeadByTrackingId` and `updateLead` (`:224-250`).
+  - `isUniqueDownload` (`:24-46`), which since 7.3.0 looks only at rows with `code` below 400;
+  - `getLeadDownloads` (`:55-73`);
+  - A/B helpers (`:145-225`);
+  - `updateLeadByTrackingId` and `updateLead` (`:227-253`).
 
-  [code: app/bundles/AssetBundle/Entity/DownloadRepository.php:22-250 @838c9c772ec]
+  [code: app/bundles/AssetBundle/Entity/DownloadRepository.php:24-253 @7.x]
 - `AssetBundle/Helper/TokenHelper.php`: `REGEX = '/{assetlink=(.*?)}/'`. [code: app/bundles/AssetBundle/Helper/TokenHelper.php:9 @7.x]
 - `AssetBundle/Helper/PointActionHelper.php`. [code: app/bundles/AssetBundle/Helper/PointActionHelper.php:7-14 @7.x]
 - Batch ZIP:
@@ -121,13 +124,14 @@ Category types are registered under `config['categories']`; the `global` type co
 - `app/bundles/ProjectBundle/Model/ProjectModel.php` is final, with permission base `project:project`. [code: app/bundles/ProjectBundle/Model/ProjectModel.php:18,82-85 @7.x]
 - `ProjectBundle/Service/ProjectEntityLoaderService.php` handles discovery, permission filtering, member lists and lookups. [code: app/bundles/ProjectBundle/Service/ProjectEntityLoaderService.php:41-316 @7.x]
 - `ProjectBundle/Entity/ProjectRepositoryTrait.php::handleProjectFilter`. [code: app/bundles/ProjectBundle/Entity/ProjectRepositoryTrait.php:14-36 @7.x]
+- `ProjectBundle/Entity/ProjectRepository.php`: `ASSOCIATION_FILTERS` and `buildAssociationExpression()` implement `has:emails|campaigns|pages|assets` on the Projects list, as an `EXISTS` subquery for ORM queries and an `IN` subquery on the xref table for DBAL queries (7.3.0, [PR #18079]). [code: app/bundles/ProjectBundle/Entity/ProjectRepository.php:20-105 @7.x]
 - `ProjectBundle/Form/Type/ProjectType.php` and `Assets/js/project-select-box.js`. [code: app/bundles/ProjectBundle/Form/Type/ProjectType.php:24-53 @7.x]
 
 ## 3. Events
 
 | Constant / class | Name | Dispatched | Core listeners |
 |---|---|---|---|
-| `AssetEvents::ASSET_ON_LOAD` | `mautic.asset_on_load` | `AssetModel.php:267-270` | Campaign and Point subscribers |
+| `AssetEvents::ASSET_ON_LOAD` | `mautic.asset_on_load` | `AssetModel.php:292-295` | Campaign and Point subscribers |
 | `AssetEvents::ASSET_ON_REMOTE_BROWSE` | `mautic.asset_on_remote_browse` | `AjaxController.php:57-58` | CloudStorage `RemoteAssetBrowseSubscriber` |
 | `AssetEvents::ASSET_ON_UPLOAD` | `mautic.asset_on_upload` | never | — |
 | `ASSET_PRE/POST_SAVE`, `ASSET_PRE/POST_DELETE` | `mautic.asset_*` | `FormModel` save/delete | `AssetSubscriber` (audit log, `removeUpload`) |
@@ -141,6 +145,8 @@ Category types are registered under `config['categories']`; the `global` type co
 | `EntityTypeDetailRouteEvent`, `EntityTypeNormalizationEvent`, `EntityTypeModelMappingEvent` (classes) | — | `ProjectEntityLoaderService` | Point and Stage detail routes |
 
 [code: app/bundles/AssetBundle/AssetEvents.php:20-100 @7.x] [code: app/bundles/CategoryBundle/CategoryEvents.php:20-60 @7.x] [code: app/bundles/ProjectBundle/Event/EntityTypeDetailRouteEvent.php:17-30 @7.x]
+
+On 8.x the save and delete rows of this table are replaced by the generic `Mautic\CoreBundle\Event\EntityPreSave`, `EntityPostSave`, `EntityPreDelete` and `EntityPostDelete`, dispatched by `FormModel::dispatchEvent()`; listeners check `instanceof Asset` or `instanceof Category`, and `CategoryEvents`, `CategoryEvent` and `AssetEvent` no longer exist. [PR #18346] [PR #18347] [code: app/bundles/CoreBundle/Model/FormModel.php:393-399 @8.x] [code: app/bundles/CoreBundle/Event/AbstractEntityEvent.php:7-21 @8.x]
 
 AssetBundle also subscribes to events from other bundles:
 - Campaign, Form and Point build events;
@@ -187,8 +193,10 @@ AJAX endpoints:
 | `streamed_extensions` | gif, jpg, jpeg, mpg, mpeg, mp3, pdf, png, wav | `local.php` only |
 | `default_assetlimit` | falls back to `default_pagelimit` | marked for removal in 8 |
 | `validate_remote_domains` | false (per docs) | `local.php`; see docs digest |
+| `track_asset_downloads` | `true` | new in 7.3.0; defined in PageBundle; UI: Tracking Settings > "Track asset downloads"; starting value of a new Asset's `trackDownloads` |
+| `aggregate_analytics` | `true` | new in 7.3.0; defined in PageBundle; UI: Tracking Settings > "Record aggregate analytics"; when false the download counters stop |
 
-[code: app/bundles/AssetBundle/Config/config.php:59-64 @7.x] [code: app/bundles/AssetBundle/Form/Type/ConfigType.php:18-65 @7.x] [code: app/bundles/AssetBundle/Controller/AssetController.php:59-63 @7.x] [docs: https://docs.mautic.org/en/7.2/components/assets.html#using-remote-assets]
+[code: app/bundles/AssetBundle/Config/config.php:59-64 @7.x] [code: app/bundles/AssetBundle/Form/Type/ConfigType.php:18-65 @7.x] [code: app/bundles/AssetBundle/Controller/AssetController.php:59-63 @7.x] [code: app/bundles/PageBundle/Config/config.php:106-107 @7.x] [code: app/bundles/PageBundle/Form/Type/ConfigTrackingPageType.php:69-90 @7.x] [docs: https://docs.mautic.org/en/7.2/components/assets.html#using-remote-assets]
 
 ## 6. Permissions
 
@@ -207,11 +215,11 @@ AJAX endpoints:
 - The OpenStack and Rackspace images and keys are leftovers; no integration class exists for them. [code: plugins/MauticCloudStorageBundle/Config/services.php:20-21 @7.x]
 
 ## 8. Templates and JS
-- AssetBundle templates: `app/bundles/AssetBundle/Resources/views/Asset/{list,form,details}.html.twig`, `Remote/{browse,list}.html.twig`, `Action/asset.html.twig`.
+- AssetBundle templates: `app/bundles/AssetBundle/Resources/views/Asset/{list,form,details}.html.twig`, `Asset/List/introduction.html.twig` (the empty-list block, split out in 7.3.0 [PR #18484]), `Remote/{browse,list}.html.twig`, `Action/asset.html.twig`.
 - AssetBundle JS: `Assets/js/asset.js`, with `Mautic.batchAssetDownload` and `Mautic.initializeDropzone`.
 
   [code: app/bundles/AssetBundle/Assets/js/asset.js:14-20,88,100 @7.x]
-- CategoryBundle templates: `app/bundles/CategoryBundle/Resources/views/Category/{list,form}.html.twig`.
+- CategoryBundle templates: `app/bundles/CategoryBundle/Resources/views/Category/{list,form}.html.twig` and, since 7.3.0, `Category/List/introduction.html.twig` [PR #18484].
 - ProjectBundle templates: `app/bundles/ProjectBundle/Resources/views/Project/{list,form,details,_entity_list,add_entity_modal,select_entity_type_modal}.html.twig`, `Modules/projects.html.twig`.
 
   [code: app/bundles/ProjectBundle/Resources/views/Project/_entity_list.html.twig:15-64 @7.x]
@@ -219,7 +227,7 @@ AJAX endpoints:
 ## 9. Tests (directories)
 - `app/bundles/AssetBundle/Tests/{Asset,Controller,Entity,EventListener,Functional,Model,Unit}` and `RemoteFileServerTrait.php`.
 - `app/bundles/CategoryBundle/Tests/{Controller,Entity,Model}`.
-- `app/bundles/ProjectBundle/Tests/Functional/{Controller,Validator}` and `AbstractProjectSearchTestCase.php`.
+- `app/bundles/ProjectBundle/Tests/Functional/{Controller,Entity,Validator}` and `AbstractProjectSearchTestCase.php`; `Tests/Entity/ProjectRepositoryTest.php` (7.3.0).
 - MauticCloudStorageBundle has no tests.
 
 See test-patterns.md. [code: app/bundles/AssetBundle/Tests/Asset/AbstractAssetTestCase.php:14 @7.x]

@@ -35,6 +35,9 @@
 | `app/bundles/StageBundle/Tests/Unit/EventListener/CampaignSubscriberTest.php` | Every branch of the weight rule (:24-415) |
 | `app/bundles/StageBundle/Tests/Functional/Controller/StageControllerFunctionalTest.php` | Stage merge moves Contacts and logs (:57-136) |
 | `app/bundles/StageBundle/Tests/Functional/Controller/Api/StageApiControllerTest.php` | Add and remove a Contact via the API (:22-46) |
+| `app/bundles/StageBundle/Tests/Controller/StageControllerTest.php` | Stages list: Contact counts (:18); funnel in weight order (:37); no funnel in the `tmpl=list` AJAX fragment (:79) or without `lead:leads:viewother` (:91) (7.3.0) [PR #15403] [PR #18190] |
+| `app/bundles/StageBundle/Tests/Entity/StageRepositoryTest.php` | Contact-count subquery (:20); funnel query leaves out stages outside their publish window (:45) (7.3.0) [PR #18190] |
+| `app/bundles/PointBundle/Tests/Functional/Controller/GroupControllerTest.php` | Point Groups list: a full page has one toolbar, and the `tmpl=list&search=` XHR response contains only the table or the no-results block (:14-43) (7.2.4) [PR #18461] |
 
 [code: app/bundles/PointBundle/Tests/Functional/PointActionFunctionalTest.php:18-83 @7.x] [code: app/bundles/PointBundle/Tests/Functional/PointTriggerFunctionalTest.php:19-107 @7.x]
 

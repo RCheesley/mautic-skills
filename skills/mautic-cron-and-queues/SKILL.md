@@ -31,6 +31,9 @@ Cron and commands
 - `mautic:emails:send` and `mautic:queue:process` do not exist in 5.x–7.x. Use `messenger:consume email|hit` [code: UPGRADE-5.0.md:16,104-109 @7.x].
 - `mautic:maintenance:cleanup` asks for confirmation unless `--no-interaction` or `--dry-run` is passed. It exits 1 when
   neither `--days-old` nor `--gdpr` is given [code: app/bundles/CoreBundle/Command/CleanupMaintenanceCommand.php:100-122 @7.x].
+- New in 7.3.0: `mautic:forms:delete-submissions-of-deleted-contacts` deletes the Form submissions, results rows and
+  uploaded files of Contacts deleted through the Contact model since the upgrade. Nothing runs it automatically, it
+  takes no lock, and it does not cover Contacts removed by `mautic:maintenance:cleanup` [PR #18232] [code: app/bundles/FormBundle/Command/DeleteSubmissionsOfDeletedContactsCommand.php:24-157 @7.x].
 
 Locking (`ModeratedCommand`)
 - Only these commands lock: segments:update, campaigns:rebuild, campaigns:trigger, campaigns:summarize,
@@ -63,7 +66,7 @@ Messenger
 - If a queue DSN is set and no worker runs, Emails are not sent and opens are not recorded. Page hits stay as bare rows
   without page, Contact or UTM data, and Campaign "opens email"/"visits page" decisions never fire. Nothing alerts [code: app/bundles/PageBundle/Model/PageModel.php:474-535 @7.x].
 - Open and page-hit processing is not idempotent. A redelivered or manually retried message double-counts and re-fires
-  Campaign listeners [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-711 @838c9c772ec].
+  Campaign listeners [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-710 @7.x].
 - A missing page, redirect or Contact in a page-hit message is unrecoverable and goes straight to `failed`. Email-open deadlocks
   are retried. Page-hit persistence errors are swallowed in `prod` [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:49-84 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:688-704 @7.x].
 - A cron-run `messenger:consume` needs `--limit`, `--time-limit` or `--memory-limit`. Otherwise run it under
@@ -172,6 +175,9 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
 - 6.x: no queue or cache changes found in the PRs for this area; `mautic:segments:stat` is new in 6.0 [PR #14575].
 - 7.0: separate non-tag-aware and tag-aware Redis cache providers; Segment counts move to the cache provider with `lead:list:count-cache-update` [PR #14724] [PR #15554] [PR #14911].
 - 7.1.3: Queue Settings rejects a retry multiplier < 1 [PR #16157]. 7.2: Messenger message and handler classes are `final` [PR #16897].
+- 7.2.3 and 7.2.4: no command, Messenger or cache change. 7.3.0 (tagged 2026-12-09): new command
+  `mautic:forms:delete-submissions-of-deleted-contacts` [PR #18232]; the open pixel queues nothing for Contacts with tracking
+  off [PR #18006]; Plugin install no longer fails on an existing `messenger_messages` table [PR #17977].
 - 8.x: `--lock_mode=file_lock` errors. `CacheStorageHelper` and `cache_items` are removed. `mautic.cache.adapter.*` ids are gone, so use class
   names. A cache miss returns `null`. Symfony 8.1 and PHP 8.4 are required [code: UPGRADE-8.0.md:364 @8.x] [PR #17033] [PR #17155]. The
   social monitoring commands are removed with `MauticSocialBundle`; drop their cron entries before upgrading

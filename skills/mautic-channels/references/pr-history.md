@@ -11,8 +11,8 @@
 8. [Coverage](#8-coverage)
 
 ## 1. How to read this file
-Source: merged pull requests on github.com/mautic/mautic, harvested 2026-10-15, plus the delta merged 2026-10-15 to 2026-11-23. The version is inferred from the base
-branch, milestone and merge date; "unreleased 7.x" means merged to `7.x` and in no release (the latest is 7.2.2, 2026-10-26; milestone 7.3.0-rc), and "8.0 only"
+Source: merged pull requests on github.com/mautic/mautic, harvested 2026-10-15, plus the deltas merged 2026-10-15 to 2026-11-23 and 2026-11-23 to 2026-12-09. The version is inferred from the base
+branch, milestone and merge date; "v7.3.0" means first released in 7.3.0 (tagged 2026-12-09; the latest 7.2 patch releases are 7.2.3, 2026-11-25, and 7.2.4, 2026-12-09, both contained in 7.3.0), and "8.0 only"
 means merged to `8.x`. Current behaviour is in references/behaviour.md; this file explains why and when it came about.
 
 ## 2. Decisions that shaped current behaviour
@@ -30,7 +30,7 @@ means merged to `8.x`. Current behaviour is in references/behaviour.md; this fil
 - When a missing or uninitialised OneSignal integration is listed as a channel, it is skipped instead of causing a fatal error [PR #8793] (v3.0.0).
 - A Marketing Message with several channels sent from a campaign logs its per-channel events correctly [PR #14583] (v6.0.0). The PR has no description; behaviour is inferred from its test steps.
 - Marketing Message delete and view work after the controller and Symfony 6 refactors [PR #12773] (v5.0.0) [PR #14489] (v6.0.0).
-- When a Marketing Message or a campaign "Send Marketing Message" action selects an email, a read-only indicator shows whether that email sends to unsubscribed (DNC) Contacts [PR #17388] (unreleased 7.x). Why: users could not see that a message would bypass unsubscribes.
+- When a Marketing Message or a campaign "Send Marketing Message" action selects an email, a read-only indicator shows whether that email sends to unsubscribed (DNC) Contacts [PR #17388] (v7.3.0). Why: users could not see that a message would bypass unsubscribes.
 
 ### 2.2 Frequency rules and the message queue
 - A send blocked by a frequency rule is queued for the next period, not N periods ahead [PR #4761] (v2.10.0). The frequency number had been used as the multiplier, so a 4th email under "3 per week" waited 3 weeks. behaviour.md Q3–Q4 describes the current "now + one whole period".
@@ -105,7 +105,7 @@ means merged to `8.x`. Current behaviour is in references/behaviour.md; this fil
 - Web and mobile notification menus and permissions appear only when OneSignal is enabled [PR #11450] (v5.0). `/notification` is a public opt-in popup page [PR #11907] (v5.0).
 - Mobile notifications support translations chosen by the Contact's preferred language [PR #15520] (v7.0.0). `TranslationEntityTrait` is absent on `Notification` at tag 6.0.0 and present at 7.0.0.
 - Mobile and web notification previews were redesigned [PR #15427] (v7.0.0) [PR #15428] (v7.1.0); the web preview updates live while typing [PR #16928] (v7.2.0).
-- The unused `notification_tracking_page_enabled` parameter was removed [PR #17671] (unreleased 7.x). The OneSignal feature `tracking_page_enabled` is a different setting and remains.
+- The unused `notification_tracking_page_enabled` parameter was removed [PR #17671] (v7.3.0). The OneSignal feature `tracking_page_enabled` is a different setting and remains.
 
 ### 2.8 Focus items: visitor-side behaviour
 - Focus items came from the mautic.com "mPower Focus" feature [PR #2563] (v2.2). Whether a link click counts as exit intent is a per-item option, because users wanted both behaviours.
@@ -116,12 +116,15 @@ means merged to `8.x`. Current behaviour is in references/behaviour.md; this fil
 - "Show focus item" can follow "Visits a page" and uses only the standard tracking code [PR #4666] (v2.10.0). A 2021 comment says it needs synchronous page-hit processing. It loads its JS from an absolute URL [PR #9349] (v3.3.2); `{focus=ID}` in DWC renders an absolute URL too [PR #9519] (v3.2.5).
 - "Stop engaging after conversion" works for "Emphasize a link" only with the Basic-mode link [PR #6049] (v2.14.1).
 - A modal or notification closes only with its × button; a click elsewhere, such as on a cookie banner, no longer closes it [PR #12705] (v5.1). Reviewers called the click-anywhere handler "far too broad a solution". In 7.x clicks inside the item stop propagation and the close link dispatches `focus_{id}_close` [code: plugins/MauticFocusBundle/Resources/views/Builder/generate.js.twig:310-323 @7.x].
-- "Stop engaging after closing the focus?" suppresses an item after the visitor closes it with ×, using a separate cookie `mautic_focus_{id}_closed` that counts closes [PR #12742] (v5.1). Rejected: reusing `mautic_focus_{id} = -1`, because a dedicated cookie records why the item stopped. The cookie is absent at tag 5.0.0 and present at 5.1.0 [code: plugins/MauticFocusBundle/Resources/views/Builder/generate.js.twig:55,673-682 @838c9c772ec] [code: plugins/MauticFocusBundle/Form/Type/PropertiesType.php:167-173 @7.x].
-- After a form submission inside a focus item, the success message stays until the visitor closes it [PR #12706] (v5.1). Since the "location of the successful submit action" setting (5.x), the shared form template renders the message and error elements only when it gets `successfulSubmitAction`, and the focus form template never passed it, so a submitted focus form left an empty box. [PR #18115] passes the global `successful_submit_action` as `FormModel::generateHtml()` does (fixed on the 7.2 branch after 7.2.2, milestone 7.2.3; not in the 7.x snapshot). Reviewer's optional follow-up: also test the `bottom` position.
+- "Stop engaging after closing the focus?" suppresses an item after the visitor closes it with ×, using a separate cookie `mautic_focus_{id}_closed` that counts closes [PR #12742] (v5.1). Rejected: reusing `mautic_focus_{id} = -1`, because a dedicated cookie records why the item stopped. The cookie is absent at tag 5.0.0 and present at 5.1.0 [code: plugins/MauticFocusBundle/Resources/views/Builder/generate.js.twig:151,908-919 @7.x] [code: plugins/MauticFocusBundle/Form/Type/PropertiesType.php:167-173 @7.x].
+- After a form submission inside a focus item, the success message stays until the visitor closes it [PR #12706] (v5.1). Since the "location of the successful submit action" setting (5.x), the shared form template renders the message and error elements only when it gets `successfulSubmitAction`, and the focus form template never passed it, so a submitted focus form left an empty box. [PR #18115] passes the global `successful_submit_action` as `FormModel::generateHtml()` does (fixed in 7.2.3, and so in 7.3.0; not on 8.x yet). Reviewer's optional follow-up: also test the `bottom` position.
 - Modals and notifications resize with the window and scroll vertically [PR #13132] (v5.1).
 - A focus link containing contact tokens resolves to the Contact's value, and each link produces exactly one tracked redirect [PR #15502] (v7.0.0). The same PR removed the focus rendering cache because it "was always missed" and only added DB load.
 - Form auto-fill works in focus items [PR #15860] (v7.0.1). Rejected: unifying form names everywhere, because that is a BC break.
 - Form JavaScript inside a focus item works although the template is returned as one line; statements must end with semicolons and must not rely on HTML comments [PR #15126] (v6.0.3).
+- Focus Items show at once and track only after consent: `/focus/{id}.js` carries no statistics, visitor identity or personalisation, and the tracking part loads when the Mautic tracking script fires `mautic:tracking-enabled` [PR #18057] (v7.3.0). The PR began as a rebase of an earlier attempt that gave Focus its own consent path; after review that was dropped. Rejected: `window.MauticFocus.enableTracking()` with a queue, a separate `/focus/{id}/display.js` with `{focus=id|display}` and `{focus=id|tracking}` tokens, and a "Use Mautic consent for Focus tracking" switch, because Focus should stay one script and one token and follow the same signal as the rest of Mautic tracking. Accepted cost, left for a follow-up: `{contactfield}` personalisation and form auto-fill in focus items no longer work. A load-order race between `mtc.js` and the focus script was called pre-existing and also deferred. The PR table marks it as a BC break: a third-party embed without the tracking script stops counting views [code: plugins/MauticFocusBundle/Model/FocusModel.php:142-197 @7.x] [code: plugins/MauticFocusBundle/Resources/views/Builder/generate.js.twig:1018-1030 @7.x]. Part of the Mautic Privacy Project.
+- The frequency and dismissal cookies (`mautic_focus_{id}`, `mautic_focus_{id}_closed`) are written only after tracking is enabled; before that the values stay on the page, so a "once" item shows again on each page until the visitor consents [PR #18109] (v7.3.0). This is the "page only" option; the PR says how an item should behave before consent was still being decided in an open issue. The bar still remembers its collapsed state in every mode [code: plugins/MauticFocusBundle/Resources/views/Builder/generate.js.twig:921-953 @7.x].
+- The Focus Items list has `style:` search commands and Style quick filters (bar, modal, notification, full page) [PR #15370] (v7.3.0) [code: plugins/MauticFocusBundle/Entity/FocusRepository.php:14-19 @7.x].
 - A notice-type item never renders a form that was attached before the type changed [PR #10527] (v4.0.2). Multi-page forms paginate in modal and notification styles [PR #9737] (v4.0.0).
 
 ### 2.9 Focus items: builder and content
@@ -222,7 +225,7 @@ Rows describe contracts still true in 7.x unless marked historical.
 | [Focus] Token link redirected to a broken URL; double redirect | Token resolved; one redirect | [PR #15502] | 7.0.0 |
 | [Focus] CSP `frame-ancestors` not detected | Framing blocked is reported | [PR #15837] | 7.0.1 |
 | [Focus] Auto-fill missing in focus forms | Known values pre-filled | [PR #15860] | 7.0.1 |
-| [Focus] Empty box after submitting a form in a focus item; no validation errors shown | Success and error elements rendered | [PR #18115] | 7.2 branch after 7.2.2 (7.2.3) |
+| [Focus] Empty box after submitting a form in a focus item; no validation errors shown | Success and error elements rendered | [PR #18115] | 7.2.3 |
 | [Social] Duplicate Contacts from handle case | Case-insensitive match | [PR #4035] | 2.8.2 |
 | [Social] Tweet over 255 characters gave SQL error | 280 characters with validation | [PR #5594] | 2.12.2 |
 | [Social] Monitoring command missing in 5.x | Command registered | [PR #11981] | 5.0.0 |
@@ -253,8 +256,8 @@ Rows describe contracts still true in 7.x unless marked historical.
 | 7.0 | SMS and mobile notification translations; `mautic:messages:send --limit/--batch`; focus cache removed; Focus Leads report; SMS phone preview | [PR #15481] [PR #15520] [PR #15333] [PR #15502] [PR #14923] [PR #15410] |
 | 7.1 | Social Monitoring in API v2; web notification preview; "Text Message Sent/Failed" labels | [PR #15696] [PR #15428] [PR #15763] |
 | 7.2 | MMS and bulk SMS transports; translation-aware SMS stats; live web push preview; typed model injection in controllers | [PR #15999] [PR #15545] [PR #16928] [PR #16582] |
-| 7.2 branch after 7.2.2 | Success message for forms in focus items | [PR #18115] |
-| unreleased 7.x | Send-to-unsubscribed indicator; "text message" delete wording; `notification_tracking_page_enabled` removed | [PR #17388] [PR #17443] [PR #17671] |
+| 7.2.3 | Success message for forms in focus items | [PR #18115] |
+| 7.3.0 | Send-to-unsubscribed indicator; "text message" delete wording; `notification_tracking_page_enabled` removed; Focus Items shown without tracking until consent, cookies deferred; focus `style:` search commands | [PR #17388] [PR #17443] [PR #17671] [PR #18057] [PR #18109] [PR #15370] |
 | 8.0 only | `getLookupResults(): array` on lookup models; URL fields default to `http://` | [PR #15655] [PR #17349] |
 
 ## 5. Removed, deprecated, replaced
@@ -281,7 +284,10 @@ Rows describe contracts still true in 7.x unless marked historical.
 | Hard-coded 50 per `mautic:messages:send` run | `--limit`, `--batch` | [PR #15333] | 7.0.0 | Full drain by default |
 | `getModel('…')` in channel controllers | Typed model injection | [PR #16582] [PR #16595] [PR #16636] | 7.2.0 | Controller subclasses must adapt |
 | `config.php` services (SMS, Social, Notification) | Autowired `services.php` | [PR #16785] [PR #16790] [PR #16800] | 7.2.0 | Service IDs may become FQCNs |
-| `notification_tracking_page_enabled` | — | [PR #17671] | unreleased 7.x | Never read |
+| `notification_tracking_page_enabled` | — | [PR #17671] | 7.3.0 | Never read |
+| Focus script personalised and tracked on load | Display script plus `/focus/{id}/tracking.js` after `mautic:tracking-enabled` | [PR #18057] | 7.3.0 | Contact tokens and form auto-fill in focus items stop using Contact data |
+| Focus cookies written on first engagement | Written once tracking is enabled | [PR #18109] | 7.3.0 | Before consent the state is per page |
+| Per-entity save/delete events (`SmsEvent` and subclasses, `NotificationEvent`, `MessageEvent`, `FocusEvent`) | `EntityPreSave`, `EntityPostSave`, `EntityPreDelete`, `EntityPostDelete` | [PR #17824] [PR #18346] [PR #18347] | 8.0 only | Listener must check the entity type |
 | Untyped `getLookupResults()` | `array` return type | [PR #15655] | 8.0 only | BC break for implementers |
 
 ## 6. Maintainer norms for this area
@@ -314,11 +320,13 @@ Rows describe contracts still true in 7.x unless marked historical.
 - [PR #14583]: no description; the Marketing Message log fix is inferred.
 - [PR #14480]: merged without a test; empty `push_id` handling in 7.x is untested (see test-patterns.md).
 - [PR #16481]: the added BroadcastQuery/BroadcastResult methods are not listed.
-- Conflict: [PR #12706] (v5.1) describes the focus form success message staying until closed, but [PR #18115] reports that since 5.x focus forms had no message element at all, and the 7.x snapshot still lacks it (behaviour.md F17). Which 5.x release introduced the gap is not stated.
+- Conflict: [PR #12706] (v5.1) describes the focus form success message staying until closed, but [PR #18115] reports that since 5.x focus forms had no message element at all; that was fixed in 7.2.3 (behaviour.md F17). Which 5.x release introduced the gap is not stated.
+
+- [PR #18057] [PR #18109] [PR #15370]: merged to `7.x` with no milestone, yet all three are in the 7.3.0 tag (checked with `git tag --contains`). How a focus item should behave before consent (page-only state versus something that persists) was still open when [PR #18109] merged.
 
 ## 8. Coverage
 The channels area had 320 merged PRs in 4 chunks (111, 69, 90 and 50). About 260 were substantive, 19 were
 behaviour-neutral refactors and 41 were noise or near-noise. Misbucketed PRs (security roll-ups #16173 and #16174,
 contact booleans #10716, instance notification emails #10299, campaign progress #3039, the webhook UI revert #4341, and
 UI, UUID, logger and Twig refactors) were used only as norms or ignored. 869 noise PRs were excluded upstream before
-chunking.
+chunking. The 2026-11-23 to 2026-12-09 delta added 4 channel PRs: [PR #15370], [PR #18057], [PR #18109] and the 8.x-only CSS refactor [PR #18279].

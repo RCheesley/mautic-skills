@@ -16,10 +16,12 @@
 6. `app/bundles/LeadBundle/Tests/Segment/Decorator/Date/Other/DateRelativeIntervalTest.php`, `DateAnniversaryTest.php`: decorator unit tests.
 7. `app/bundles/LeadBundle/Tests/Segment/Query/ContactSegmentQueryBuilderTest.php`: the new-contact restriction.
 8. `app/bundles/LeadBundle/Tests/Model/ListModelFunctionalTest.php`: manual add after an automatic add.
-9. `app/bundles/LeadBundle/Tests/Controller/ListControllerFunctionalTest.php`: alias, clone, unpublish/delete guards, warning icons, invalid dates, positive-only inLast.
+9. `app/bundles/LeadBundle/Tests/Controller/ListControllerFunctionalTest.php`: alias, clone, unpublish/delete guards, warning icons, invalid dates, positive-only inLast; since 7.3.0 the Category column (`testSegmentListShowsCategoryAfterName`) and the Manually removed stat card link (`testManuallyRemovedContactsStatLinksToSourceSearch`) [code: app/bundles/LeadBundle/Tests/Controller/ListControllerFunctionalTest.php:706 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/ListControllerFunctionalTest.php:986 @7.x].
 10. `app/bundles/LeadBundle/Tests/Controller/Api/ListApiControllerFunctionalTest.php`: API, 422 on unpublish, `withCounts`, inLast/inNext, regex validation.
 11. `app/bundles/LeadBundle/Tests/Entity/LeadListTest.php`: legacy filter normalisation and first-glue `and`.
 12. `app/bundles/LeadBundle/Tests/Command/SegmentStressTest.php`: many filters.
+13. `app/bundles/LeadBundle/Tests/Services/SegmentDependencyTreeFactoryTest.php` (unit) and `Tests/Controller/AjaxControllerFunctionalTest.php` (`testInaccessibleChildrenAreOmittedAndInaccessibleRootsAreDenied`, `testNonOwnerWithOtherListPermissionCanViewRoot`): dependency-tree permissions, since 7.2.3 [code: app/bundles/LeadBundle/Tests/Services/SegmentDependencyTreeFactoryTest.php:17 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/AjaxControllerFunctionalTest.php:139-185 @7.x].
+14. `app/bundles/LeadBundle/Tests/Controller/LeadListSearchFunctionalTest.php`: contact search by `segment:`, `is:unsegmented` and `segment_source:`, including `manually_removed` with an unrelated OR group [code: app/bundles/LeadBundle/Tests/Controller/LeadListSearchFunctionalTest.php:98-176 @7.x].
 
 [code: app/bundles/LeadBundle/Tests @7.x]
 
@@ -65,6 +67,7 @@ The `$this->connection` / `MAUTIC_TABLE_PREFIX` usage is a sketch [unverified]. 
 - For dates, compute expected boundaries in UTC for datetime fields and in `default_timezone` for date fields [code: app/bundles/LeadBundle/Segment/Decorator/Date/TimezoneResolver.php:20-38 @7.x].
 - For OR logic, use mixed `and`/`or` chains, because OR-merge into `in` changes the SQL shape [code: app/bundles/LeadBundle/Segment/ContactSegmentFilterFactory.php:106-176 @7.x].
 - For Segment references, rebuild with the dependent id only and assert that the base Segment was rebuilt first [code: app/bundles/LeadBundle/Command/UpdateLeadListsCommand.php:110-117 @7.x].
+- For anything that returns other Segments (dependency tree, lookups), run the request as a user with only `lead:lists:viewown` and assert that another user's Segment is absent, not only that the user's own Segment is present [code: app/bundles/LeadBundle/Tests/Controller/AjaxControllerFunctionalTest.php:139-185 @7.x] [PR #17924].
 
 ## API test pattern
 - Use `$this->client->request('POST', '/api/segments/new', [...])` and assert 201 plus the `list` envelope.

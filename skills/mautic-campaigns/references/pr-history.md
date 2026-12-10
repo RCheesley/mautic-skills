@@ -11,7 +11,7 @@
 8. Coverage
 
 ## 1. How to read this file
-Source: merged pull requests on mautic/mautic for the Campaigns area, harvested 2026-10-15, plus a delta of PRs merged 2026-10-15 to 2026-11-23 added on 2026-11-23. "Unreleased on 7.x (7.3.0-rc)" means on the 7.x head but in no tag; "7.2 branch after 7.2.2" means fixed on the 7.2 branch for 7.2.3 and not yet in the 7.x snapshot.
+Source: merged pull requests on mautic/mautic for the Campaigns area, harvested 2026-10-15, plus a delta of PRs merged 2026-10-15 to 2026-11-23 added on 2026-11-23 and a second delta of PRs merged 2026-11-23 to 2026-12-09 added on 2026-12-10. 7.3.0 was tagged on 2026-12-09 and contains 7.2.3 (tagged 2026-11-25) and 7.2.4 (tagged 2026-12-09); "v8.0 (unreleased)" means on the 8.x branch only.
 Versions are inferred from the base branch, milestone and merge date; where a release tag was checked in the 7.x tree, the first tag that contains the change is used.
 Current behaviour is in behaviour.md. This file explains why and when. Where the two disagree, behaviour.md wins.
 
@@ -56,7 +56,7 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 - Action → action connections are an official feature. Why: they worked by accident before 2.14 and users relied on them, although a [PR #906] review had said chaining was unsupported [PR #6187] (v2.15).
 - "Not equal" field conditions treat NULL as matching, and date conditions compare in local time [PR #3180] (v2.6).
 - Exclude operators on select and multiselect fields send empty or non-matching values down the positive path; include operators send empty values down the negative path [PR #14071] (v5.2).
-- An event after a condition or decision runs only once the parent log holds a final path. Condition logs now start with `non_action_path_taken = NULL` ("evaluation in progress"), the real-time pending query and `DecisionHelper` refuse a NULL or mismatched parent path, and resume-stuck no longer reads NULL as yes. Why: an undelayed action right after a condition could, about once in 150 cron runs, run before the condition had chosen its path and leave the campaign stuck; the workaround was a 1-minute delay (issue #16511). hluchas required a data migration so running campaigns with old NULL logs keep moving, and escopecz had the backfill commit in separate 1,000-row batches to avoid holding locks for the whole migration. A review also caught that inactive-branch actions keep `non_action_path_taken = 1`, which the parent filter had to allow [PR #16513] (unreleased on 7.x (7.3.0-rc)).
+- An event after a condition or decision runs only once the parent log holds a final path. Condition logs now start with `non_action_path_taken = NULL` ("evaluation in progress"), the real-time pending query and `DecisionHelper` refuse a NULL or mismatched parent path, and resume-stuck no longer reads NULL as yes. Why: an undelayed action right after a condition could, about once in 150 cron runs, run before the condition had chosen its path and leave the campaign stuck; the workaround was a 1-minute delay (issue #16511). hluchas required a data migration so running campaigns with old NULL logs keep moving, and escopecz had the backfill commit in separate 1,000-row batches to avoid holding locks for the whole migration. A review also caught that inactive-branch actions keep `non_action_path_taken = 1`, which the parent filter had to allow [PR #16513] (v7.3.0).
 - Root decisions are never kickoff events [PR #506] (v1.1) and never send one Contact down both paths [PR #1069] (v1.2.2). For which Contacts a root decision's red path is evaluated, see behaviour.md B56.
 
 ### Scheduling: intervals, hours, weekdays, timezones
@@ -81,7 +81,7 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 - A listener can set its own retry interval with `PendingEvent::fail($log, $reason, $interval)` and close the rest with `passRemainingWithError()` [PR #9524] (v3.3).
 - Failures notify the Contact owner, else the campaign creator [PR #3193] (v2.6).
 - Auto-unpublish: [PR #13402] (v5.1) described notification above 5 % and unpublish above 10 % failures, and the 5.1.0 code unpublished at `failed_count / members >= 0.1` on every failure. [PR #14470] (v6.0) counts a Contact/event pair only once it reaches 100 failures, once per pair, and decrements after a later success; tag 6.0.0 has `LOOPS_TO_FAIL = 100` and a 0.35 threshold. The minimum of 100 members came with [PR #14906] (v7.0), which also sends exactly one notification and one email. Current rule: 100 failures per Contact/event bump `failed_count`; a campaign with ≥ 100 members is unpublished when `failed_count / members >= 0.35` [code: app/bundles/CampaignBundle/EventListener/CampaignEventSubscriber.php:28-32,106-125 @7.x].
-- An event log runs once even under concurrent triggers: it is claimed through an optimistic `version` bump [PR #15348] (v7.0). Decisions and conditions also advance to version 2 [PR #17104] (v7.2.0). The scheduled selector fetches only logs at the initial version; reviewers narrowed the fix to the selector and rejected changing the lock itself [PR #17146] (v7.2.1). Failed, rescheduled logs get their version reset [PR #17245] (v7.3, unreleased).
+- An event log runs once even under concurrent triggers: it is claimed through an optimistic `version` bump [PR #15348] (v7.0). Decisions and conditions also advance to version 2 [PR #17104] (v7.2.0). The scheduled selector fetches only logs at the initial version; reviewers narrowed the fix to the selector and rejected changing the lock itself [PR #17146] (v7.2.1). Failed, rescheduled logs get their version reset [PR #17245] (v7.3.0).
 - Campaign edits use optimistic locking: a stale second save is rejected. Doctrine's built-in versioning was rejected as "too dangerous" [PR #13659] (v5.1).
 
 ### Actions with special rules
@@ -100,8 +100,11 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 - Event logs are deleted by explicit queries, optionally in the background (`delete_campaign_event_log_in_background`), not by FK cascade. Why: cascades on millions of rows stalled MySQL [PR #10219] (v5.1).
 - Deleting a campaign removes events, scheduled actions and execution history but not the Contacts' own activity; the confirmation says so [PR #16846] (v7.2.0).
 - A disabled plugin's events no longer stop the builder loading; blocking the plugin disable was proposed but not done [PR #15548] (v7.1).
-- Campaign Library import remaps event references on the target instance: exported entities to their imported copies, UUID-linked ones (stages, campaigns, focus items, marketing messages) to matches or cleared, tags created, custom fields imported. Why: imported events kept the source IDs and selected nothing or an unrelated entity, for example adding Contacts to the wrong Segment. Reviewers kept the 1:10 zip-ratio limit for every entry except `entity_data.json`, made partially unresolved Segment selections leave the Segment unpublished, and fixed the tag name `"0"` being dropped. Stages, campaigns, focus items and marketing messages are still not transferred [PR #17928] (unreleased on 7.x (7.3.0-rc)).
-- Removing the original contact source after adding a replacement goes through the state-aware `ajax-delete` handler, so the builder keeps its `modifiedSources` map [PR #18183] (7.2 branch after 7.2.2).
+- Campaign Library import remaps event references on the target instance: exported entities to their imported copies, UUID-linked ones (stages, campaigns, focus items, marketing messages) to matches or cleared, tags created, custom fields imported. Why: imported events kept the source IDs and selected nothing or an unrelated entity, for example adding Contacts to the wrong Segment. Reviewers kept the 1:10 zip-ratio limit for every entry except `entity_data.json`, made partially unresolved Segment selections leave the Segment unpublished, and fixed the tag name `"0"` being dropped. Stages, campaigns, focus items and marketing messages are still not transferred [PR #17928] (v7.3.0).
+- Removing the original contact source after adding a replacement goes through the state-aware `ajax-delete` handler, so the builder keeps its `modifiedSources` map [PR #18183] (v7.2.3).
+- The Campaigns list can be filtered by source type: `source:segment` and `source:form` are search commands and a "Source type" quick-filter group, and the two date-status quick filters are relabelled "Expired" and "Pending" with tooltips saying they are subsets of active campaigns. The commands test for the existence of a source row, so the negated form finds campaigns without that kind of source, and they are kept out of the search scope provider's command list. Filtering by one specific Segment or Form is a different, older filter [PR #18075] (v7.3.0).
+- List search boxes say what they search ("Search campaigns") and have a clear button instead of a separate search button [PR #17916] (v7.3.0). The empty-list introductions of 19 lists, the Campaigns list among them, moved into `List/introduction.html.twig` templates without changing what is shown [PR #18484] (v7.3.0).
+- Short choices in Campaign Settings (the optimized-scheduling cache timeout and look-back window) are segmented controls [PR #18293] (v7.3.0).
 
 ### Permissions
 - Campaigns have own/other permissions. [PR #6240] merged in December 2018 without a data migration, so upgraded roles lost access; it was reverted by [PR #6966] and re-landed by [PR #6963] with migration Version20181204000000, which recalculates the stored bitwise [PR #6963] (v2.15.1: `addExtendedPermissions('campaigns')` is absent at tag 2.15.0 and present at 2.15.1).
@@ -160,8 +163,8 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 | State field condition cannot be saved | Grouped choices flattened | [PR #10961] | v5.0 |
 | Exclude operator on select fields chose the wrong path | Empty/non-matching pass | [PR #14071] | v5.2 |
 | 500 switching the operator to including/excluding | Saves | [PR #15469] | v7.0 |
-| Undelayed action after a condition ran before the path was decided; campaign stuck | Child waits for a final parent path | [PR #16513] | unreleased on 7.x (7.3.0-rc) |
-| Form field value condition failed the run when the field was gone | Condition not met | [PR #17928] | unreleased on 7.x (7.3.0-rc) |
+| Undelayed action after a condition ran before the path was decided; campaign stuck | Child waits for a final parent path | [PR #16513] | v7.3.0 |
+| Form field value condition failed the run when the field was gone | Condition not met | [PR #17928] | v7.3.0 |
 | **Scheduling** | | | |
 | Starting actions with different delays fired together | Each honours its delay | [PR #273] | v1.0.3 |
 | Unpublished campaign's scheduled log executed | Not executed | [PR #6520] | v2.14.2 |
@@ -206,9 +209,9 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 | Writes routed to the read replica | `executeStatement` on the primary | [PR #15199] | v6.0.4 |
 | **Builder, clone, delete** | | | |
 | Clone linked to the original's event parents | Own event tree | [PR #606] | v1.1.3 |
-| Replacing the only contact source failed to save ("At least one contact source is required") | Saves with the new source | [PR #18183] | 7.2 branch after 7.2.2 |
-| Chosen dropdowns in event modals threw a Bootstrap tooltip `TypeError` | Tooltips not animated, torn down once | [PR #18119] | 7.2 branch after 7.2.2 |
-| Imported campaign events kept source-instance IDs | Remapped or cleared | [PR #17928] | unreleased on 7.x (7.3.0-rc) |
+| Replacing the only contact source failed to save ("At least one contact source is required") | Saves with the new source | [PR #18183] | v7.2.3 |
+| Chosen dropdowns in event modals threw a Bootstrap tooltip `TypeError` | Tooltips not animated, torn down once | [PR #18119] | v7.2.3 |
+| Imported campaign events kept source-instance IDs | Remapped or cleared | [PR #17928] | v7.3.0 |
 | Numeric temp IDs overwrote another campaign | No collision | [PR #1852] | v2.0 |
 | `decision_path` wiped on save without opening the builder | Kept | [PR #3993] | v2.8.1 |
 | Clone with a Form source → duplicate `campaign_form_xref` | Saves | [PR #7642] | v2.15.3 |
@@ -256,8 +259,9 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 | 7.1 | Redirect on event delete; republish behaviour; auto-align; `withContactCounts`; scheduling labels in preview; per-event graph stats | [PR #15528] [PR #15634] [PR #15820] [PR #15878] [PR #15880] [PR #14996] |
 | 7.2 | `mautic:campaigns:resume-stuck` and `--dry-run`; event IDs in builder; infinite canvas; stats cache TTL; Marketplace campaign resources; final classes | [PR #15310] [PR #17104] [PR #16103] [PR #16127] [PR #16110] [PR #15904] [PR #16896] |
 | 7.2.2 | Activate/reactivate wording in the UI | [PR #17678] |
-| 7.x (7.3.0-rc, unreleased) | Condition path race fix and backfill migration; import reference remapping; no IP on real-time logs for untracked form submitters | [PR #16513] [PR #17928] [PR #17868] |
-| 8.0 | Doctrine ORM 3 / DBAL 4 | [PR #17361] |
+| 7.2.3 | Contact-source replacement fix; Chosen tooltip teardown fix | [PR #18183] [PR #18119] |
+| 7.3.0 | Condition path race fix and backfill migration; import reference remapping; no IP on real-time logs for untracked form submitters; version reset for failed logs; `source:segment` / `source:form` list search and Source type quick filters; search placeholder; segmented controls in Campaign Settings | [PR #16513] [PR #17928] [PR #17868] [PR #17245] [PR #18075] [PR #17916] [PR #18293] |
+| 8.0 (unreleased) | Doctrine ORM 3 / DBAL 4; campaign save and delete events become the generic entity events; campaign CSS moved to utility classes; import screen focus mode | [PR #17361] [PR #18346] [PR #18278] [PR #18413] |
 
 ## 5. Removed, deprecated, replaced
 | What | Replaced by | PR | Version |
@@ -281,6 +285,7 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 | Extensible subscribers, events, exceptions, executioners | `final` classes | [PR #16735] [PR #16753] [PR #16755] [PR #16896] | v7.2 |
 | `getModel()` lookups in campaign controllers | Constructor injection | [PR #16643] [PR #16645] | v7.2 |
 | "Publish/republish" wording | "Activate/reactivate/deactivate" (keys kept) | [PR #17678] | v7.2.2 |
+| `CampaignPreSaveEvent`, `CampaignPostSaveEvent`, `CampaignPreDeleteEvent`, `CampaignPostDeleteEvent` (8.x only, never released) and the `CampaignModel::dispatchEvent()` override | Generic `Mautic\CoreBundle\Event\EntityPreSave` / `EntityPostSave` / `EntityPreDelete` / `EntityPostDelete` with an `instanceof Campaign` guard | [PR #18346] | v8.0 (unreleased) |
 
 ## 6. Maintainer norms for this area
 - Long-running membership and execution work belongs in batched CLI commands, never in a web request [PR #337] [PR #273].
@@ -302,7 +307,7 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 - Conflict, behaviour.md wins: [PR #14289] says red-path actions ignore their own interval; behaviour.md B57 says the earliest no-child runs now and later ones keep their relative dates. Check how a second red-path action is timed [PR #14289].
 - Chunk notes credit the 100-member minimum to [PR #14470]; the 7.x history shows `MINIMUM_CONTACTS_FOR_DISABLE` arriving with [PR #14906] [code: app/bundles/CampaignBundle/EventListener/CampaignEventSubscriber.php:30 @7.x].
 - Email type default: new events default to Marketing in the form, but an event saved without `email_type` is sent as Transactional [PR #14145] [code: app/bundles/EmailBundle/Form/Type/EmailSendType.php:68 @7.x] [code: app/bundles/EmailBundle/EventListener/CampaignSubscriber.php:274 @7.x].
-- Every reschedule path must reset `version` to the initial value, or [PR #17146]'s selector ignores the log; [PR #17245] covers failed logs only on 7.x (7.3) [PR #17245].
+- Every reschedule path must reset `version` to the initial value, or [PR #17146]'s selector ignores the log; [PR #17245] covers failed logs only, from 7.3.0 [PR #17245].
 - Is `campaign_use_summary` summarisation working at all? A tester saw no rows on 6.x either [PR #14776].
 - Is redirect-on-delete honoured when events are deleted by API PUT [PR #15614]?
 - Optimized scheduling: confirm the 5-interaction minimum and how `max_optimal_days` applies [PR #13569].
@@ -316,5 +321,6 @@ Current behaviour is in behaviour.md. This file explains why and when. Where the
 - 429 PRs read across 6 chunks (104, 77, 85, 60, 59, 44) [PR #337] [PR #17678].
 - About 326 substantive; the rest are branch merges, test-only or style changes, kept only for norms [PR #11268] [PR #16466].
 - The 2026-11-23 delta read 6 campaigns PRs (#16513, #17827, #17928, #18060, #18119, #18183); #17827 and #18060 are Bootstrap 5 markup renames with no behaviour change [PR #17827] [PR #18060].
+- The 2026-12-10 delta (PRs merged 2026-11-23 to 2026-12-09) read the two campaigns-bucket PRs (#18075 on 7.x, #18278 on 8.x) and the cross-area PRs that touch CampaignBundle: #17916, #18293, #18372 and #18484 on 7.x, and #18346, #18413, #18303 and #18386 on 8.x. #18372 only adds a toggle-component test to `CampaignControllerTest`; the 8.x test-speed and coding-style sweeps were not read for behaviour [PR #18075] [PR #18372].
 - 869 noise PRs were excluded upstream before chunking [unverified].
 - Chunk file names carried wrong date ranges; every item here is dated by merge date and release [unverified].

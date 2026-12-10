@@ -27,7 +27,7 @@ Get services from the container by class: `self::getContainer()->get(LeadModel::
 |---|---|
 | `app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php` | create-or-update by unique identifier, merged ids, batch limits and status codes, DNC add/remove, own-list permissions |
 | `app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerTest.php` | every merge rule (fields, timestamps, owners, points, tags, companies) |
-| `app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php` | merge-record resolution, points accuracy, company links |
+| `app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php`, `ContactMergerTransactionFunctionalTest.php` | merge-record resolution, points accuracy, company links, stage inheritance; rollback of a failed merge (the transaction test sets `$useCleanupRollback = false`) |
 | `app/bundles/LeadBundle/Tests/Command/DeduplicateCommandFunctionalTest.php` | AND/OR unique operator |
 | `app/bundles/LeadBundle/Tests/Model/LeadModelTest.php`, `LeadModelFunctionalTest.php` | duplicates, import rules, IP lookup, manipulator, primary company, select validation, single company |
 | `app/bundles/LeadBundle/Tests/Tracker/ContactTrackerTest.php`, `ContactTrackerFunctionalTest.php`, `Tests/Helper/ContactRequestHelperTest.php` | tracking identity |
@@ -37,8 +37,12 @@ Get services from the container by class: `self::getContainer()->get(LeadModel::
 | `app/bundles/LeadBundle/Tests/Controller/Api/CompanyApiControllerFunctionalTest.php`, `Tests/Model/BatchCompanyContactAssignmentModelTest.php`, `Tests/Helper/IdentifyCompanyHelperTest.php` | companies |
 | `app/bundles/LeadBundle/Tests/Model/SetFrequencyRulesFunctionalTest.php` | frequency rules |
 | `app/bundles/LeadBundle/Tests/Functional/ContactExportLimitFunctionalTest.php` | export limit |
+| `app/bundles/LeadBundle/Tests/Controller/AjaxControllerFunctionalTest.php` | 403 without contact edit permission on the contact-changing AJAX actions (data-provider tests for own and other contacts) |
+| `app/bundles/LeadBundle/Tests/Controller/LeadListSearchFunctionalTest.php` | contact search `segment:`, `is:unsegmented`, `segment_source:` including `manually_removed` with an unrelated OR group |
+| `app/bundles/EmailBundle/Tests/Controller/PreferenceCentreTrackingChoiceFunctionalTest.php` | preference-centre tracking choice: off, back on, unchanged save records nothing, landing page with and without `{trackingpreference}` |
+| `app/bundles/FormBundle/Tests/Controller/FormSubmitWithoutTrackingFunctionalTest.php`, `FormSubmissionTrackabilityFunctionalTest.php` | `form_track_submitters` off and non-trackable requests: no cookie, device, IP or merge with the tracked contact; referer and "Record UTM Tags" record reduced to the page address and `utm_*` parameters |
 
-[code: app/bundles/LeadBundle/Tests @7.x] Codeception coverage under the repository-root `tests/` was not inspected. [unverified]
+[code: app/bundles/LeadBundle/Tests @7.x] [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerTransactionFunctionalTest.php:23 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/AjaxControllerFunctionalTest.php:1108-1159 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/LeadListSearchFunctionalTest.php:98-176 @7.x] [code: app/bundles/EmailBundle/Tests/Controller/PreferenceCentreTrackingChoiceFunctionalTest.php:37-106 @7.x] Codeception coverage under the repository-root `tests/` was not inspected. [unverified]
 
 ## What a good regression test asserts
 
@@ -115,5 +119,6 @@ Rows from the regression catalogue in pr-history.md with no matching test found 
 | Import with "Create new Contacts?" = No updates matches and skips unmatched rows | [PR #17176] |
 | A company named `R&D` shows once-decoded in the company list, detail and contact views | [PR #17266] |
 | Editing a field of an existing contact updates `modified_by` but, per the 7.x code, leaves `date_modified` unchanged (behaviour.md B4.14a); a DNC-only change updates neither. A test pins whichever is intended | [PR #14433] [PR #13994] |
-| Merging a staged contact into an unstaged one gives the winner the stage and one stage-change log entry (7.2 branch after 7.2.2) | [PR #17573] |
-| A user without contact edit permission gets 403 from `lead:toggleLeadList` and the five other contact AJAX actions, and the contact is unchanged (7.2 branch after 7.2.2) | [PR #18090] |
+| An unknown DNC id posted to `lead:removeBounceStatus` returns an error response instead of a PHP error (behaviour.md C7) | [PR #18090] |
+
+The two rows this table carried for [PR #17573] (stage on merge) and [PR #18090] (AJAX edit permission) are covered since 7.2.3 by `ContactMergerFunctionalTest::testMergedContactInheritsLoserStage` and `AjaxControllerFunctionalTest::testContactChangingActionIsDeniedWithoutContactEditPermission`. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:79 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/AjaxControllerFunctionalTest.php:1108 @7.x]

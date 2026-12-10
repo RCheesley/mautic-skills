@@ -66,6 +66,10 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Webhooks have REST CRUD endpoints implementing Zapier REST Hooks [PR #4200] (~v2.9.0).
 - The WebhookBundle UI was the pilot for the PHP-to-Twig migration and went into 5.0 because there were no more 4.x feature releases [PR #11382] (v5.0).
 - Web-notification permission translations moved out of WebhookBundle into NotificationBundle [PR #11450] (~v5.0).
+- The Webhooks list can be filtered by subscribed event category: an **Event type** quick-filter group and an `event:` search command. Why: find the Webhooks that send one kind of activity. The reviewer checked the alias map against the event types core registers [PR #18074] (v7.3.0).
+- The global "Order of the queued events" setting is a segmented control, part of a wider move of two-option settings to that component; values are unchanged [PR #18293] (v7.3.0).
+- The Webhooks list search box has its own placeholder and the empty-list introduction is a separate Twig template [PR #17916] [PR #18484] (v7.3.0).
+- On 8.x, Webhook save and delete listeners use the generic `EntityPreSave`/`EntityPostSave`/`EntityPreDelete`/`EntityPostDelete` events and check `instanceof Webhook`; the per-entity `Webhook*Event` lifecycle classes were removed [PR #17824] (8.x, unreleased). The unused PHP notification templates were deleted [PR #18327] (8.x, unreleased).
 
 ## Regression catalogue
 
@@ -118,6 +122,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | 7.0.1 | Identical test payload; real test errors | #15799, #15863 |
 | 7.1.0 | `User-Agent: Webhook` | #15728 |
 | 7.2.0 | Exit 0 with no published Webhooks; Campaign data keyed by label | #15135, #16899 |
+| 7.3.0 | Event type quick filters and `event:` search on the Webhooks list; segmented control for the queue order setting | #18074, #18293 |
 
 ## Removed, deprecated, replaced
 
@@ -131,6 +136,8 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | Doctrine `iterate()` | `toIterable()` | #13112 | ~5.1 | |
 | `webhook_queue.payload` | `payload_compressed` | #11589, #15283 | 5.0 / 7.0.0 | Column dropped in 7.0 |
 | Guzzle default User-Agent | `User-Agent: Webhook` | #15728 | 7.1.0 | |
+| `WebhookPreSaveEvent`, `WebhookPostSaveEvent`, `WebhookPreDeleteEvent`, `WebhookPostDeleteEvent` | `Mautic\CoreBundle\Event\Entity{PreSave,PostSave,PreDelete,PostDelete}` | #17824 | 8.x (unreleased) | Check `instanceof Webhook` |
+| `Views/Notifications/webhook-{failing,killed}.html.php` | Twig templates (already in use) | #18327 | 8.x (unreleased) | Dead files |
 
 ## Maintainer norms for this area
 - Changing default behaviour is a BC break that only a major release may make; in a minor release make it opt-in, as JSON Campaign webhooks were [PR #8959].
@@ -156,3 +163,4 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 The API and webhooks area has 158 merged PRs in two chunks (#125 to #17361, 2015-03 to 2026-09). This file uses the [webhooks] items; API items are in mautic-rest-api.
 Chunk 1 has 92 PRs (74 substantive); chunk 2 has 66 (40 substantive, 22 refactor-only, 4 noise).
 A further 869 noise PRs across all areas were excluded upstream before chunking.
+Delta 2026-11-23 to 2026-12-09: 1 PR in the api-webhooks bucket ([PR #18074]); [PR #18293], [PR #17916], [PR #18484], [PR #17824] and [PR #18327] were found through the WebhookBundle code diff.

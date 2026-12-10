@@ -51,8 +51,9 @@ Paths are relative to the repository root. B = `app/bundles/`, P = `plugins/` in
 | `Api\OneSignalApi` (`mautic.notification.api`), `Api\AbstractNotificationApi` | OneSignal HTTP client | [code: app/bundles/NotificationBundle/Api/OneSignalApi.php:16-168 @7.x] |
 | `Helper\NotificationHelper` (`mautic.helper.notification`) | OneSignal init JS | [code: app/bundles/NotificationBundle/Helper/NotificationHelper.php:33-196 @7.x] |
 | `Integration\OneSignalIntegration` | Keys and features | [code: app/bundles/NotificationBundle/Integration/OneSignalIntegration.php:25-101 @7.x] |
-| `MauticFocusBundle\Model\FocusModel` | JS generation, content, stats | [code: plugins/MauticFocusBundle/Model/FocusModel.php:74-436 @838c9c772ec] |
-| `Helper\TokenHelper` (`mautic.focus.helper.token`) | `{focus=ID}` regex | [code: plugins/MauticFocusBundle/Helper/TokenHelper.php:12-56 @838c9c772ec] |
+| `MauticFocusBundle\Model\FocusModel` | JS generation, content, stats | [code: plugins/MauticFocusBundle/Model/FocusModel.php:74-540 @7.x] |
+| `MauticFocusBundle\Enum\FocusJsScope` (7.3.0) | Script scopes `RUNTIME`, `DISPLAY`, `TRACKING` | [code: plugins/MauticFocusBundle/Enum/FocusJsScope.php:7-12 @7.x] |
+| `Helper\TokenHelper` (`mautic.focus.helper.token`) | `{focus=ID}` tokens to script tags; used by the page listener since 7.3.0 | [code: plugins/MauticFocusBundle/Helper/TokenHelper.php:12-78 @7.x] |
 | `MauticSocialBundle\Model\MonitoringModel`, `TweetModel`, `PostCountModel` | Monitors, tweet stats | [code: plugins/MauticSocialBundle/Model/MonitoringModel.php:36-141 @7.x] [code: plugins/MauticSocialBundle/Model/TweetModel.php:86-216 @7.x] |
 | `Helper\TwitterCommandHelper`, `Helper\CampaignEventHelper` | Tweets → Contacts; tweet action | [code: plugins/MauticSocialBundle/Helper/TwitterCommandHelper.php:82-285 @7.x] |
 | `Integration\{Social,Twitter,Facebook,Instagram,Foursquare}Integration` | Legacy social OAuth integrations | [code: plugins/MauticSocialBundle/Integration/TwitterIntegration.php:9,60-86 @7.x] |
@@ -119,7 +120,7 @@ Paths are relative to the repository root. B = `app/bundles/`, P = `plugins/` in
 | notifications / mobile_notifications | `/notifications/...`, `/mobile_notifications/...` | `NotificationController`, `MobileNotificationController` | [code: app/bundles/NotificationBundle/Config/config.php:8-31 @7.x] |
 | public push | `/notification/receive` (broken), `/notification/subscribe`, `/notification`, `/OneSignalSDKWorker.js`, `/OneSignalSDKUpdaterWorker.js`, `/manifest.json`, `/notification/appcallback` | `NotificationApiController`, `PopupController`, `JsController`, `AppCallbackController` | [code: app/bundles/NotificationBundle/Config/config.php:34-63 @7.x] |
 | API `notifications` | `/api/notifications` | standard entity | [code: app/bundles/NotificationBundle/Config/config.php:66-71 @7.x] |
-| focus | `/focus/...`; public `/focus/{id}.js`, `/focus/{id}/viewpixel.gif` | `FocusController`, `PublicController` | [code: plugins/MauticFocusBundle/Config/config.php:13-30 @838c9c772ec] |
+| focus | `/focus/...`; public `/focus/{id}.js`, `/focus/{id}/tracking.js` (`mautic_focus_generate_tracking`, 7.3.0), `/focus/{id}/viewpixel.gif` | `FocusController`, `PublicController` | [code: plugins/MauticFocusBundle/Config/config.php:13-34 @7.x] |
 | API focus | `/api/focus`, `POST /api/focus/{id}/js`; v2 `/focus_items` | `FocusApiController` | [code: plugins/MauticFocusBundle/Config/config.php:37-47 @7.x] |
 | social | `/monitoring/...`, `/tweets/...`, `/social/generate/{formName}.js`; API `/api/tweets` | `MonitoringController`, `TweetController`, `JsController`, `TweetApiController` | [code: plugins/MauticSocialBundle/Config/config.php:13-46 @7.x] |
 

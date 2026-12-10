@@ -25,7 +25,7 @@ All paths are relative to the Mautic root. The citation tag `@7.x` applies throu
 | `LeadTriggerLog` | `.../Entity/LeadTriggerLog.php` | `point_lead_event_log` | PK (event_id, lead_id) [code: app/bundles/PointBundle/Entity/LeadTriggerLog.php:30-42 @7.x] |
 | `Group` | `.../Entity/Group.php` | `point_groups` | name, description; API prefix `pointGroup` [code: app/bundles/PointBundle/Entity/Group.php:18-63 @7.x] |
 | `GroupContactScore` | `.../Entity/GroupContactScore.php` | `point_group_contact_score` | PK (contact_id, group_id); `score` int; inverse `Lead::$groupScores` [code: app/bundles/PointBundle/Entity/GroupContactScore.php:22-45 @7.x] |
-| `PointInsight` | `.../Entity/PointInsight.php` | `point_insights` | `insight_type`, `insight_action`, `custom_field`, `point_groups` JSON; migration `Version20260616075543` [code: app/bundles/PointBundle/Entity/PointInsight.php:16-79 @7.x] [code: app/migrations/Version20260616075543.php:22 @838c9c772ec] |
+| `PointInsight` | `.../Entity/PointInsight.php` | `point_insights` | `insight_type`, `insight_action`, `custom_field`, `point_groups` JSON; migration `Version20260616075543` [code: app/bundles/PointBundle/Entity/PointInsight.php:16-79 @7.x] [code: app/migrations/Version20260616075543.php:21-59 @7.x] |
 | `PointsChangeLog` | `app/bundles/LeadBundle/Entity/PointsChangeLog.php` | `lead_points_change_log` | `type`, `event_name`, `action_name`, `delta`, `group_id`, `ip_id`, `date_added` (indexed) [code: app/bundles/LeadBundle/Entity/PointsChangeLog.php:38-62 @7.x] |
 | `Stage` | `app/bundles/StageBundle/Entity/Stage.php` | `stages` | `weight` int, unique validation; publish dates; category; UUID; projects xref `stage_projects_xref` [code: app/bundles/StageBundle/Entity/Stage.php:60-117 @7.x] |
 | `LeadStageLog` | `app/bundles/StageBundle/Entity/LeadStageLog.php` | `stage_lead_action_log` | PK (stage_id, lead_id); never written by core [code: app/bundles/StageBundle/Entity/LeadStageLog.php:30-42 @7.x] |
@@ -36,12 +36,12 @@ All paths are relative to the Mautic root. The citation tag `@7.x` applies throu
 
 | Service (alias) | Path | Key methods |
 |---|---|---|
-| `PointModel` (`mautic.point.model.point`) | `app/bundles/PointBundle/Model/PointModel.php` | `getPointActions()` registry (:149-162); `triggerAction($type, $eventDetails, $typeId, ?Lead, $allowUserRequest, bool $storeIpAddress = true)` (:174-311; `storeIpAddress` unreleased on 7.x, [PR #17868]); `getPointLineChartData` (:321-337); `getPointActionIdsWithDependenciesOnEmail` (:342-363) [code: app/bundles/PointBundle/Model/PointModel.php:149-363 @7.x] |
+| `PointModel` (`mautic.point.model.point`) | `app/bundles/PointBundle/Model/PointModel.php` | `getPointActions()` registry (:149-162); `triggerAction($type, $eventDetails, $typeId, ?Lead, $allowUserRequest, bool $storeIpAddress = true)` (:174-311; `storeIpAddress` new in 7.3.0, [PR #17868]); `getPointLineChartData` (:321-337); `getPointActionIdsWithDependenciesOnEmail` (:342-363) [code: app/bundles/PointBundle/Model/PointModel.php:149-363 @7.x] |
 | `TriggerModel` (`mautic.point.model.trigger`) | `.../Model/TriggerModel.php` | `saveEntity` + existing contacts (:106-187); `setEvents` (:240-269); `getEvents` registry (:276-285); `triggerEvent` (:311-353); `invokeCallback` (:355-382); `triggerEvents(Lead)` (:387-424); `getColorForLeadPoints` (:431-444) [code: app/bundles/PointBundle/Model/TriggerModel.php:106-444 @7.x] |
 | `TriggerEventModel` (`mautic.point.model.triggerevent`) | `.../Model/TriggerEventModel.php` | dependency finders for segment, email and tag (:57-131) [code: app/bundles/PointBundle/Model/TriggerEventModel.php:57-131 @7.x] |
 | `PointGroupModel` (`mautic.point.model.group`) | `.../Model/PointGroupModel.php` | `adjustPoints(Lead, Group, int, operator)` (:100-130); `isAllowedPointOperation` (:132-135) [code: app/bundles/PointBundle/Model/PointGroupModel.php:100-135 @7.x] |
 | `InsightModel` (`mautic.point.model.insight`) | `.../Model/InsightModel.php` | `executePointInsights(Lead, Group)` (:67-139) [code: app/bundles/PointBundle/Model/InsightModel.php:67-139 @7.x] |
-| `StageModel` (`mautic.stage.model.stage`) | `app/bundles/StageBundle/Model/StageModel.php` | `getStageActions` (vestigial, :116-131); `getStageLineChartData` (:133-149); `stageMerge` (:151-179); `getUserStages` (:181-187) [code: app/bundles/StageBundle/Model/StageModel.php:116-187 @7.x] |
+| `StageModel` (`mautic.stage.model.stage`) | `app/bundles/StageBundle/Model/StageModel.php` | `getStageActions` (vestigial, :130-146); `getStageLineChartData` (:155-171); `stageMerge` (:173-201); `getUserStages` (:203-209); `getEntitiesWithContactCounts` (list page with per-stage counts, :221-237, 7.3.0 [PR #15403]); `getPublishedEntitiesWithContactCounts` (funnel data, :244-257, 7.3.0 [PR #18190]) [code: app/bundles/StageBundle/Model/StageModel.php:130-257 @7.x] |
 | `LeadModel` (LeadBundle) | `app/bundles/LeadBundle/Model/LeadModel.php` | `addToStage` (:997-1007), `changeStage` (:1009-1035), `removeFromStage` (:1061-1078) [code: app/bundles/LeadBundle/Model/LeadModel.php:997-1078 @7.x] |
 | `LeadChangeEventDispatcher` | `app/bundles/LeadBundle/Helper/LeadChangeEventDispatcher.php` | gates `LEAD_POINTS_CHANGE` (:42-62) [code: app/bundles/LeadBundle/Helper/LeadChangeEventDispatcher.php:42-62 @7.x] |
 
@@ -49,7 +49,7 @@ Repositories of note:
 - `PointRepository::getPublishedByType`, `getCompletedLeadActions` [code: app/bundles/PointBundle/Entity/PointRepository.php:45-89 @7.x].
 - `TriggerEventRepository::getPublishedByPointTotal`, `getPublishedByGroupScore`, `getLeadTriggeredEvents`, `getLeadsForEvent` [code: app/bundles/PointBundle/Entity/TriggerEventRepository.php:11-119 @7.x].
 - `GroupContactScoreRepository::compareScore` [code: app/bundles/PointBundle/Entity/GroupContactScoreRepository.php:11-29 @7.x].
-- `StageRepository::getStageWeights`, `getStages`, `getStageByName`, `findByIdOrName` [code: app/bundles/StageBundle/Entity/StageRepository.php:40-189 @838c9c772ec].
+- `StageRepository::getPublishedWithContactCounts` (published stages by weight with a Contact count, 7.3.0 [PR #18190]), `getStageWeights`, `getStages`, `getStageByName`, `findByIdOrName` [code: app/bundles/StageBundle/Entity/StageRepository.php:46-250 @7.x].
 
 There are no console commands and no `parameters` in either bundle's config [code: app/bundles/PointBundle/Config/config.php:6-137 @7.x].
 
@@ -108,6 +108,8 @@ StageEvents:
 - `STAGE_ON_ACTION` and `ON_CAMPAIGN_TRIGGER_ACTION` (unused).
 - `ON_CAMPAIGN_BATCH_ACTION` (campaign `stage.change`).
 [code: app/bundles/StageBundle/StageEvents.php:9-23 @7.x]
+
+8.x: every `*_PRE/POST_SAVE` and `*_PRE/POST_DELETE` constant above is removed, with the `PointEvent`, `TriggerEvent`, `GroupEvent` and `StageEvent` classes and the whole `PointGroupEvents` class. The models no longer override `dispatchEvent()`, and the audit listeners take the generic `EntityPostSave` / `EntityPostDelete` and check the entity class. What remains: `PointEvents` with `POINT_ON_BUILD`, `POINT_ON_ACTION`, `TRIGGER_ON_BUILD`, `TRIGGER_ON_EVENT_EXECUTE` and `TRIGGER_ON_LEAD_SEGMENTS_CHANGE`; `StageEvents` with `STAGE_ON_BUILD`, `STAGE_ON_ACTION` and `ON_CAMPAIGN_BATCH_ACTION` [PR #18347] [code: app/bundles/PointBundle/PointEvents.php:10-46 @8.x] [code: app/bundles/StageBundle/StageEvents.php:10-32 @8.x] [code: app/bundles/PointBundle/EventListener/PointSubscriber.php:26-32,50-56,72-78,96-102 @8.x] [code: app/bundles/StageBundle/EventListener/StageSubscriber.php:25-31,49-55 @8.x].
 
 Events consumed from other bundles:
 - `LEAD_POINTS_CHANGE` and `LEAD_POST_SAVE` (−1) run triggers.
@@ -181,22 +183,23 @@ Trigger events are edited in the session under `mautic.point.<id>.triggerevents.
 
 Form types:
 - `PointType`: `repeatable` defaults to No [code: app/bundles/PointBundle/Form/Type/PointType.php:115-154 @7.x].
-- `TriggerType`: points, color and trigger_existing_leads [code: app/bundles/PointBundle/Form/Type/TriggerType.php:66-127 @838c9c772ec].
+- `TriggerType`: points, color and trigger_existing_leads [code: app/bundles/PointBundle/Form/Type/TriggerType.php:69-123 @7.x].
 - `GroupListType`: `return_entity` defaults to true [code: app/bundles/PointBundle/Form/Type/GroupListType.php:23-49 @7.x].
 - `PointInsightType`.
-- `StageType` [code: app/bundles/StageBundle/Form/Type/StageType.php:47-56 @838c9c772ec].
+- `StageType` [code: app/bundles/StageBundle/Form/Type/StageType.php:50-63 @7.x].
 - `StageListType`: published stages only [code: app/bundles/StageBundle/Form/Type/StageListType.php:44-54 @7.x].
 - `StageActionListType`.
 - LeadBundle `PointActionType` (campaign) and `CampaignEventPointType` (condition).
+- Since 7.3.0 the integer fields of `PointType` (delta), `TriggerType` (points), `StageType` and `GenericStageActionType` (weight), `PointActionType`, `CampaignEventPointType` and `FormSubmitActionPointsChangeType` use the `quantity_stepper` block prefix (a number input with minus and plus buttons) [PR #18191] [code: app/bundles/CoreBundle/Resources/views/FormTheme/mautic_form_layout.html.twig:328-348 @7.x].
 
-Views live in `app/bundles/PointBundle/Resources/views/{Point,Trigger,Group,Insight,Event,FormTheme,SubscribedEvents}` and `app/bundles/StageBundle/Resources/views/Stage/`.
+Views live in `app/bundles/PointBundle/Resources/views/{Point,Trigger,Group,Insight,Event,FormTheme,SubscribedEvents}` and `app/bundles/StageBundle/Resources/views/Stage/`. Since 7.3.0 the empty-list introductions are separate templates (`Point/List/introduction.html.twig`, `Trigger/List/introduction.html.twig`, `Group/List/introduction.html.twig`, `Stage/List/introduction.html.twig`) with unchanged content, each list passes its own search placeholder ("Search point actions", "Search point triggers", "Search point groups", "Search insights", "Search stages"), and `Stage/list.html.twig` renders the funnel chart (:11-26) [PR #18484] [PR #17916] [PR #18190] [code: app/bundles/PointBundle/Translations/en_US/messages.ini:138-141 @7.x] [code: app/bundles/StageBundle/Translations/en_US/messages.ini:56 @7.x]. `Group/list.html.twig` wraps its toolbar in `{% if isIndex %}` since 7.2.4 [PR #18461] [code: app/bundles/PointBundle/Resources/views/Group/list.html.twig:9-33,126-130 @7.x].
 
 Translations: `app/bundles/PointBundle/Translations/en_US/messages.ini` (help texts at :3, :19, :39) and `app/bundles/StageBundle/Translations/en_US/{messages,validators}.ini` [code: app/bundles/StageBundle/Translations/en_US/validators.ini:3 @7.x].
 
 ## 9. Tests
 
 - `app/bundles/PointBundle/Tests/{Unit,Functional,Controller,Entity}`.
-- `app/bundles/StageBundle/Tests/{Unit,Functional}`.
+- `app/bundles/StageBundle/Tests/{Unit,Functional,Controller,Entity}`.
 - Shared trait: `app/bundles/PointBundle/Tests/Functional/TriggerTrait.php`.
 - Representative tests are listed in test-patterns.md.
 
@@ -206,4 +209,4 @@ Translations: `app/bundles/PointBundle/Translations/en_US/messages.ini` (help te
 - Trigger event type: `TRIGGER_ON_BUILD` → `addEvent()`. One of `callback` or `eventName` is required [code: app/bundles/PointBundle/Event/TriggerBuilderEvent.php:18-42 @7.x].
 - Reacting to scoring: `POINT_ON_ACTION`, `SCORE_CHANGE`, `LEAD_POINTS_CHANGE` (also a webhook type) [code: app/bundles/LeadBundle/EventListener/WebhookSubscriber.php:33,69,165 @7.x].
 - Moving stages: `LeadModel::changeStage()` enforces the weight rule; `addToStage()` and `removeFromStage()` do not.
-- 8.x: subscribe by event class; see version-notes.md.
+- 8.x: subscribe by event class, and for save and delete by the generic `Entity*` events [PR #18347]; see version-notes.md.

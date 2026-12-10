@@ -3,7 +3,7 @@
 These sources are summarised here; the claims below are what the docs say. Where code disagrees, behaviour.md wins. Divergences are listed at the end.
 
 Sources:
-- User docs: https://docs.mautic.org/en/7.2/points/points.html, https://docs.mautic.org/en/7.2/points/point_groups.html, https://docs.mautic.org/en/7.2/points/point_insights.html, https://docs.mautic.org/en/7.2/points/points_troubleshooting.html, https://docs.mautic.org/en/7.2/stages/stages.html and the points-trigger part of https://docs.mautic.org/en/7.2/segments/manage_segments.html. The 8.0 versions of these pages are identical.
+- User docs: https://docs.mautic.org/en/7.2/points/points.html, https://docs.mautic.org/en/7.2/points/point_groups.html, https://docs.mautic.org/en/7.2/points/point_insights.html, https://docs.mautic.org/en/7.2/points/points_troubleshooting.html, https://docs.mautic.org/en/7.2/stages/stages.html and the points-trigger part of https://docs.mautic.org/en/7.2/segments/manage_segments.html. The 7.3 and 8.0 versions of these pages are identical to each other; what they add to 7.2 is listed in section 4a.
 - Developer docs: https://devdocs.mautic.org/en/7.2/plugin_extensions/points.html (changed in 8.0) and the REST pages https://devdocs.mautic.org/en/7.2/rest_api/point_groups.html, point_insights.html and stages.html. The point_actions.html and point_triggers.html pages are stubs.
 - KB: https://kb.mautic.org/article/lead-scoring-best-practices-with-mautic.html and https://kb.mautic.org/article/working-with-stages-in-mautic.html.
 
@@ -18,7 +18,7 @@ Point Actions:
   - **Point Group**: empty means the overall total.
   - **Category**: organisation only.
   - **Active** and **Activate/Deactivate at**: define the period in which points are awarded.
-  - **Is repeatable**: Yes awards every time; No (default) awards only the first time.
+  - **Is repeatable**: Yes awards every time; No (default) awards only the first time. The 7.3 and 8.0 pages name the toggle positions instead: **Allow multiple scores** and **One-time scoring only** (the default), which are the labels in the code [docs: https://docs.mautic.org/en/8.0/points/points.html#point-actions] [code: app/bundles/PointBundle/Translations/en_US/messages.ini:24-25 @7.x].
 
 Point Triggers:
 - Point Triggers fire events once a Contact reaches a total. Create one at **Points > Manage Triggers > New**. Trigger fields [docs: https://docs.mautic.org/en/7.2/points/points.html#point-triggers]:
@@ -59,7 +59,12 @@ Point Insights:
 - **Merge Stage** (Options menu, needs edit and delete) moves Contacts and stage history into the target, then deletes the merged stage. This cannot be undone. The success message is "Stage 'name' was successfully merged into 'target'" [docs: https://docs.mautic.org/en/7.2/stages/stages.html#merging-stages].
 - Dashboard widgets: **Stages in time** and **Lifecycle** (Contacts per stage within segments) [docs: https://docs.mautic.org/en/7.2/stages/stages.html#lifecycle].
 
-- Upcoming in 7.3 (docs branch, unreleased): the Points page warns that deleting a Point Trigger permanently deletes its event configuration and trigger history, and the Point Groups page that deleting a Point Group permanently deletes the Contact scores in that group, matching [PR #17442] [PR #17447] [docs: github.com/mautic/user-documentation/blob/7.3/docs/points/points.rst] [docs: github.com/mautic/user-documentation/blob/7.3/docs/points/point_groups.rst]. The 7.3 "Searching Mautic" page adds a Category quick filter for list views including Point Actions, Point Triggers and Stages [docs: github.com/mautic/user-documentation/blob/7.3/docs/search/search_operators.rst]. The Stages Contacts column [PR #15403] and the Point Actions `type:gain`/`type:loss`/`is:repeatable` filters [PR #18078] are not on the 7.3 docs branch yet; docs PRs mautic/user-documentation#1134 and #1139 were opened for them.
+## 4a. New in 7.3 (7.3 docs branch; the 8.0 pages carry the same text)
+
+- New in 7.3 (7.3 docs branch): the Points page warns that deleting a Point Trigger permanently deletes its event configuration and trigger history, and the Point Groups page that deleting a Point Group permanently deletes the Contact scores in that group, matching [PR #17442] [PR #17447] [docs: github.com/mautic/user-documentation/blob/7.3/docs/points/points.rst] [docs: github.com/mautic/user-documentation/blob/7.3/docs/points/point_groups.rst]. The 7.3 "Searching Mautic" page adds a Category quick filter for list views including Point Actions, Point Triggers and Stages [docs: github.com/mautic/user-documentation/blob/7.3/docs/search/search_operators.rst].
+- New in 7.3 (7.3 docs branch): "Filter Point Actions with Quick filters". At **Points > Manage Actions**, the **Quick filters** button next to the search box offers **Point gain** and **Point loss** under **Point change** (they add `type:gain` and `type:loss` to the search box and cannot be selected together) and **Repeatable** under **Others** (`is:repeatable`); **Apply selected** filters the list. Actions that change Points by `0` match neither gain nor loss. The commands can be typed, and `!is:repeatable` finds one-time actions. The "Searching Mautic" page lists the three commands under "Manage actions search filters" [docs: github.com/mautic/user-documentation/blob/7.3/docs/points/points.rst] [docs: github.com/mautic/user-documentation/blob/7.3/docs/search/search_operators.rst] [docs: https://docs.mautic.org/en/8.0/points/points.html#filter-point-actions-with-quick-filters] [PR #18078]. This matches behaviour item 39a.
+- New in 7.3 (7.3 docs branch): "Viewing Contacts in a Stage". The Stages list has a **# contacts** column with a label such as **View 3 Contacts** that opens the Contacts list filtered to that stage; a stage without Contacts shows 'No Contacts', which is not a link. The same list opens from the row's **Options** menu > **View Contacts**. The column appears only for a Role that can view other Users' Contacts and is hidden on small screens; **View Contacts** appears for a Role that can view own or other Users' Contacts. The filter is the Contacts search command `stage_id:STAGE_ID`, which can also be typed [docs: github.com/mautic/user-documentation/blob/7.3/docs/stages/stages.rst] [docs: https://docs.mautic.org/en/8.0/stages/stages.html#viewing-contacts-in-a-stage] [PR #15403]. This matches behaviour item 56a.
+- Not documented on any docs branch at the docs snapshot: the Stages funnel chart of 7.3.0 [PR #18190] (docs PR mautic/user-documentation#1191 was opened for it) and the number-stepper fields [PR #18191]. The stage a Contact inherits on merge [PR #17573] is documented on the contacts page, not on the stages page (see mautic-contacts).
 
 ## 5. REST API (devdocs)
 
@@ -98,7 +103,7 @@ Point Actions and Point Triggers: the pages are stubs, so use code-map.md sectio
 - Trigger events use `TRIGGER_ON_BUILD` and `addEvent()`.
 [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/points.html#point-actions]
 
-8.0: subscribe on `PointBuilderEvent::class` and `TriggerBuilderEvent::class`. The old constants receive nothing. `TRIGGER_POST_SAVE` and the other CRUD events are still dispatched by string [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/points.html].
+8.0: subscribe on `PointBuilderEvent::class` and `TriggerBuilderEvent::class`. The old constants receive nothing. Since the 2026-12-09 dev docs snapshot the page no longer says that `TRIGGER_POST_SAVE` and the other CRUD events are dispatched by string: when a Point Action or a Point Trigger is saved or deleted, Mautic dispatches the generic `EntityPreSave`, `EntityPostSave`, `EntityPreDelete` and `EntityPostDelete` from `Mautic\CoreBundle\Event`, and a listener returns early unless `getEntity()` is a `Point` or a `Trigger`. This matches the 8.x code [devdocs: https://devdocs.mautic.org/en/8.0/plugin_extensions/points.html] [PR #18347].
 
 ## 7. KB guidance
 
@@ -131,3 +136,5 @@ Stages [kb: https://kb.mautic.org/article/working-with-stages-in-mautic.html]: s
 | Trigger callback `($config, $lead, MauticFactory $factory)` | Only `event`, `lead` and `config` are injected | item 31 |
 | KB: campaigns reset scores to 0 or cap them | The campaign "Adjust contact points" action is delta-only and rejects 0 | item 24 |
 | Point Groups edit: PATCH only | `standard_entity` route; PUT is presumably also available (unverified) | code-map section 6 |
+| 8.0 user docs: Point Actions quick filters and `type:gain` / `type:loss` / `is:repeatable` | In 7.3.0, but not in the 8.x code snapshot (no merge-up from 7.x yet) [PR #18078] [code: app/bundles/PointBundle/Entity/PointRepository.php @8.x] | item 39a, version-notes.md |
+| 8.0 dev docs name only Point Actions and Point Triggers for the generic save and delete events | Point Groups and Stages use them too [PR #18347] [code: UPGRADE-8.0.md:736-755 @8.x] | version-notes.md |

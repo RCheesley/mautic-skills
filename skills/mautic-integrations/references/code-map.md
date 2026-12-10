@@ -45,8 +45,8 @@ Repositories: `IntegrationRepository::getIntegrations()` (inner join plugin), `g
 | Auth `HttpFactory` per provider, `TokenPersistence(Factory)`, `IntegrationToken(Factory)` | `app/bundles/IntegrationsBundle/Auth/` | Guzzle clients and OAuth2 tokens |
 | `Migration\Engine`, `AbstractMigration` | `app/bundles/IntegrationsBundle/Migration/` | plugin migrations |
 | `ComposerHelper` | `app/bundles/CoreBundle/Helper/ComposerHelper.php` | in-process Composer [code: app/bundles/CoreBundle/Helper/ComposerHelper.php:32-169 @7.x] |
-| `Config` (`marketplace.service.config`), `Connection`, `PluginCollector`, `PackageModel`, `ResourceInstaller`, `RouteProvider` | `app/bundles/MarketplaceBundle/{Service,Api,Model}/` | Marketplace |
-| `PackageSearch` DTO (splits a `type:` command from the search text), Twig `MarkdownExtension` (filter `marketplace_markdown`); unreleased on 7.x (7.3.0-rc) | `app/bundles/MarketplaceBundle/{DTO,Twig}/` | Marketplace type filter and Markdown details [PR #17764] [code: app/bundles/MarketplaceBundle/DTO/PackageSearch.php:7-30 @7.x] [code: app/bundles/MarketplaceBundle/Twig/MarkdownExtension.php:11-32 @7.x] |
+| `Config` (`marketplace.service.config`), `Connection`, `PluginCollector`, `PackageModel`, `ResourceInstaller`, `RouteProvider` | `app/bundles/MarketplaceBundle/{Service,Api,Model}/` | Marketplace. New in 7.3.0: `Config::getBannerUrl()` resolves a package's `banner_url` [PR #18483] [code: app/bundles/MarketplaceBundle/Service/Config.php:46-61 @7.x] |
+| `PackageSearch` DTO (splits a `type:` command from the search text), Twig `MarkdownExtension` (filter `marketplace_markdown`); new in 7.3.0 | `app/bundles/MarketplaceBundle/{DTO,Twig}/` | Marketplace type filter and Markdown details [PR #17764] [code: app/bundles/MarketplaceBundle/DTO/PackageSearch.php:7-30 @7.x] [code: app/bundles/MarketplaceBundle/Twig/MarkdownExtension.php:11-32 @7.x] |
 
 ## 3. Interfaces (modern framework)
 Path: `app/bundles/IntegrationsBundle/Integration/Interfaces/`. [code: app/bundles/IntegrationsBundle/Form/Type/IntegrationConfigType.php:32-88 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugin_integrations/integrations_configuration.html]
@@ -82,7 +82,7 @@ Traits: `ConfigurationTrait`, `DefaultConfigFormTrait`, `ConfigFormNotesTrait`. 
 ### IntegrationEvents (`app/bundles/IntegrationsBundle/IntegrationEvents.php`; removed in 8.x)
 | Constant | Event | Use |
 |---|---|---|
-| `INTEGRATION_CONFIG_FORM_LOAD`, `_CONFIG_BEFORE_SAVE`, `_CONFIG_AFTER_SAVE`, `_CONFIG_ON_GENERATE_AUTH_URL`, `INTEGRATION_API_KEYS_BEFORE_SAVE` | `FormLoadEvent`, `ConfigSaveEvent`, `ConfigAuthUrlEvent`, `KeysSaveEvent` | config modal [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:69-256 @838c9c772ec] |
+| `INTEGRATION_CONFIG_FORM_LOAD`, `_CONFIG_BEFORE_SAVE`, `_CONFIG_AFTER_SAVE`, `_CONFIG_ON_GENERATE_AUTH_URL`, `INTEGRATION_API_KEYS_BEFORE_SAVE` | `FormLoadEvent`, `ConfigSaveEvent`, `ConfigAuthUrlEvent`, `KeysSaveEvent` | config modal [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:70-257 @7.x] |
 | `INTEGRATION_KEYS_BEFORE_ENCRYPTION` / `_AFTER_DECRYPTION` | `KeysEncryptionEvent` / `KeysDecryptionEvent` | [code: app/bundles/IntegrationsBundle/Helper/IntegrationsHelper.php:70-108 @7.x] |
 | `INTEGRATION_MAUTIC_SYNC_FIELDS_LOAD` | `MauticSyncFieldsLoadEvent` | add Mautic sync fields [code: app/bundles/IntegrationsBundle/Sync/SyncDataExchange/Helper/FieldHelper.php:107-108 @7.x] |
 | `INTEGRATION_COLLECT_INTERNAL_OBJECTS`, `_CREATE_`, `_UPDATE_INTERNAL_OBJECTS`, `_FIND_INTERNAL_RECORDS`, `_FIND_INTERNAL_RECORD`, `_FIND_OWNER_IDS`, `_BUILD_INTERNAL_OBJECT_ROUTE` | `Internal*Event` | internal object plumbing; Contact/Company subscribers implement them [code: app/bundles/IntegrationsBundle/EventListener/ContactObjectSubscriber.php:46-166 @7.x] |
@@ -97,7 +97,7 @@ Listened-to core events: LeadBundle post-save/delete/company-change (tracking, c
 ## 5. Routes and controllers
 | Route | Path | Controller | Source |
 |---|---|---|---|
-| `mautic_plugin_index` | `/s/plugins` | `PluginController::indexAction` | [code: app/bundles/PluginBundle/Config/config.php:6-47 @7.x] |
+| `mautic_plugin_index` | `/s/plugins` | `PluginController::indexAction`; template `Resources/views/Integration/grid.html.twig` (card grid in two sections since 7.3.0 [PR #18479] [PR #18480]) | [code: app/bundles/PluginBundle/Config/config.php:6-47 @7.x] [code: app/bundles/PluginBundle/Resources/views/Integration/grid.html.twig:60-96 @7.x] |
 | `mautic_plugin_config` | `/s/plugins/config/{name}/{page}` | legacy config (rerouted for modern) | same |
 | `mautic_plugin_info`, `mautic_plugin_reload` | `/s/plugins/info/{name}`, `/s/plugins/reload` | info modal, reload | same |
 | `mautic_integration_auth_user` / `_callback` / `_postauth` (public + `_secure`) | `/plugins/integrations/{authuser,authcallback,authstatus}/{integration}` | `AuthController` | same |
@@ -122,9 +122,10 @@ Listened-to core events: LeadBundle post-save/delete/company-change (tracking, c
 ## 7. Parameters
 | Parameter | Default | Source |
 |---|---|---|
-| `marketplace_enabled` | `true` | [code: app/bundles/MarketplaceBundle/Config/config.php:40-44 @838c9c772ec] |
+| `marketplace_enabled` | `true` | [code: app/bundles/MarketplaceBundle/Config/config.php:40-45 @7.x] |
 | `marketplace_website_url` | `https://marketplace.mautic.org` | same |
 | `marketplace_registry_url` | `https://marketplace.mautic.org` (replaces old `marketplace_api_base`) | same; [code: app/bundles/MarketplaceBundle/Service/Config.php:34-40 @7.x] |
+| `marketplace_media_url` (new in 7.3.0) | `https://marketplace-api.mautic.org/storage/v1/object/public`; base URL for package banners given as `package-media/...` paths | same; [PR #18483] [code: app/bundles/MarketplaceBundle/Service/Config.php:17,56-60 @7.x] |
 | `composer_updates` (UI: "Update Mautic through Composer") | `false` | [code: app/bundles/CoreBundle/Config/config.php:807 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#update-settings] |
 Env override: `MAUTIC_<NAME>`, e.g. `MAUTIC_COMPOSER_UPDATES`. [code: app/config/parameters.php:16-47 @7.x] PluginBundle and IntegrationsBundle declare no parameters.
 

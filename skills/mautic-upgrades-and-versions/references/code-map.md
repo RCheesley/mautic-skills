@@ -1,6 +1,6 @@
 # Code map: update system, release metadata, migrations wiring, upgrade notes (7.x)
 
-All paths relative to the repository root at the 7.x snapshot (release 7.2.2 plus unreleased PRs) unless marked @8.x.
+All paths relative to the repository root at the 7.x snapshot (release 7.3.0) unless marked @8.x. The updater classes below are unchanged between 7.2.2 and 7.3.0 [code: git diff --stat 7.2.2 7.3.0 -- app/bundles/CoreBundle/Update app/bundles/CoreBundle/Helper/UpdateHelper.php app/bundles/CoreBundle/Helper/Update app/bundles/CoreBundle/Release @7.x].
 
 ## Updater (CLI)
 
@@ -26,8 +26,11 @@ All paths relative to the repository root at the 7.x snapshot (release 7.2.2 plu
 | Value object | `app/bundles/CoreBundle/Release/Metadata.php` | `final readonly`; version regex `#^(\d+)\.(\d+)\.(\d+)[\. \-]?(.*+)?$#` [code: app/bundles/CoreBundle/Release/Metadata.php @7.x] |
 | Reader | `app/bundles/CoreBundle/Release/ThisRelease.php` | `ThisRelease::getMetadata()` [code: app/bundles/CoreBundle/Release/ThisRelease.php @7.x] |
 | Version constant | `app/AppKernel.php:41-44` | defines `MAUTIC_VERSION` [code: app/AppKernel.php @7.x] |
-| Plugin min version | `app/AppKernel.php:175-181` | `MINIMUM_MAUTIC_VERSION` on plugin bundle class [code: app/AppKernel.php @7.x] |
-| Release workflow | `.github/workflows/release.yml:38-47` | tag must equal metadata `version` [code: .github/workflows/release.yml:38-47 @7.x] |
+| Plugin min version | `app/AppKernel.php:187-193` | `MINIMUM_MAUTIC_VERSION` on plugin bundle class [code: app/AppKernel.php:187-193 @7.x] |
+| Plugin discovery | `app/AppKernel.php:158-177` | scans `plugins/*/*Bundle.php`; since 7.2.3 unreadable directories are logged with `error_log()` and skipped [code: app/AppKernel.php:158-177 @7.x] [PR #18025] |
+| Release workflow | `.github/workflows/release.yml:38-47` | tag must equal metadata `version`; creates a draft release, then tests a fresh install and an update from the previous version [code: .github/workflows/release.yml:38-47,99,138-139,185-186 @7.x] |
+| Release asset upload | `.github/workflows/upload-release-asset.yml` | new in 7.3.0: runs on `release: published` or by hand, stable releases only, registers the release ZIP on m.mautic.org after checking the install tests passed [code: .github/workflows/upload-release-asset.yml:6-14,23-68 @7.x] [PR #18563] |
+| Subtree split and GrapesJS publish | `.github/workflows/split-monorepo-in-multi-repo.yml`, `publish-grapesjs-package.yml` | push to the split repositories with a GitHub App token since 7.2.4 [code: .github/workflows/split-monorepo-in-multi-repo.yml:117 @7.x] [code: .github/workflows/publish-grapesjs-package.yml:118 @7.x] [PR #18551] [PR #18562] |
 | Release notes grouping | `.github/release.yml` | label → section [code: .github/release.yml @7.x] |
 
 ## Migrations wiring (detail in mautic-architecture / mautic-contributing)
@@ -40,7 +43,9 @@ All paths relative to the repository root at the 7.x snapshot (release 7.2.2 plu
 | Post-migrate generated columns | `app/bundles/CoreBundle/EventListener/MigrationCommandSubscriber.php:28-75` | runs on `doctrine:migrations:migrate` terminate [code: app/bundles/CoreBundle/EventListener/MigrationCommandSubscriber.php @7.x] |
 | Installer marks migrations | `app/bundles/InstallBundle/Install/InstallService.php:528-547` | `sync-metadata-storage` + `version --add --all` [code: app/bundles/InstallBundle/Install/InstallService.php @7.x] |
 | Plugin migrations | `Mautic\IntegrationsBundle\Migration\{Engine,AbstractMigration}` | plugin `Migrations/Version_X_Y_Z.php` [devdocs: https://devdocs.mautic.org/en/7.2/plugins/database.html#plugin-schema-migrations] |
-| 8.x-only migrations | `app/migrations/Version20260814141635.php`, `Version20261109120000.php`, `Version20261111164904.php` @8.x | drop `forms.form_type`; move OneSignal settings; drop `form_fields.lead_field` [PR #17082] [PR #18113] [PR #18158] |
+| 7.3.0 migrations | `app/migrations/Version20260715144000.php`, `Version20261015121426.php`, `Version20261022064630.php`, `Version20261028145757.php`, `Version20261029120000.php`, `Version20261113100000.php`, `Version20261119000000.php` | campaign log backfill; elFinder permissions; OIDC subject ids; `assets.track_downloads`; Contact tracking preferences; `form_submission_totals` with backfill; `form_submissions.deleted_lead_id` [code: git diff --name-status 7.2.2 7.3.0 -- app/migrations @7.x] [PR #18164] [PR #17870] [PR #17527] [PR #17987] [PR #18009] [PR #17966] [PR #18232] |
+| Migration unit tests | `app/bundles/CoreBundle/Tests/Unit/Doctrine/{Version20211209022550Test,Version20260616075543Test,CampaignEventLogBackfillMigrationTest}.php` | added with the 7.2.3 migration fixes and the 7.3.0 campaign log backfill [code: app/bundles/CoreBundle/Tests/Unit/Doctrine/ @7.x] [PR #17274] [PR #17907] [PR #16513] |
+| 8.x-only migrations | `app/migrations/Version20260814141635.php`, `Version20261109120000.php`, `Version20261111164904.php` @8.x | drop `forms.form_type`; move OneSignal settings; drop `form_fields.lead_field` [PR #17082] [PR #18113] [PR #18158]. The last three 7.3.0 migrations are not on 8.x yet [code: git diff --name-status 7.3.0 upstream/8.x -- app/migrations @8.x] |
 
 ## Configuration parameters
 
@@ -60,6 +65,7 @@ All paths relative to the repository root at the 7.x snapshot (release 7.2.2 plu
 |---|---|---|
 | Custom update step | implement `Mautic\CoreBundle\Update\Step\StepInterface`, tag `mautic.update_step`, pick an order relative to 0/10/20/30 (initial) or 40/50/60 (final) | [code: app/bundles/CoreBundle/Update/StepProvider.php:22-30 @7.x] |
 | Custom pre-update check | extend `AbstractPreUpdateCheck`, return `PreUpdateCheckResult`, tag `mautic.update_check` | [code: app/bundles/CoreBundle/Helper/PreUpdateCheckHelper.php:20-27 @7.x] |
+| Entity save and delete (8.x only) | subscribe to `Mautic\CoreBundle\Event\EntityPreSave` / `EntityPostSave` / `EntityPreDelete` / `EntityPostDelete` and check `getEntity()`; dispatched by the default `FormModel::dispatchEvent()` | [code: app/bundles/CoreBundle/Model/FormModel.php:393-420 @8.x] [PR #17824] |
 | Plugin install/update | 7.x: `PluginEvents::ON_PLUGIN_INSTALL` / `ON_PLUGIN_UPDATE`; 8.x: `PluginInstallEvent::class` / `PluginUpdateEvent::class` | [devdocs: https://devdocs.mautic.org/en/7.2/plugins/installation.html] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/installation.html#install-and-update-events] |
 | 7.x pre/post upgrade events | `CoreEvents::PRE_UPGRADE` / `POST_UPGRADE` existed but were unused; removed on 8.x with `CoreBundle\Event\UpgradeEvent` | [PR #17183] |
 
@@ -82,7 +88,7 @@ All paths relative to the repository root at the 7.x snapshot (release 7.2.2 plu
 | `app/bundles/CoreBundle/Tests/Unit/Helper/Update/Github/ReleaseParserTest.php` | release selection (:58-122) |
 | `app/bundles/CoreBundle/Tests/Unit/Helper/Update/PreUpdateChecks/{CheckPhpVersionTest,CheckDatabaseDriverAndVersionTest}.php` | platform checks |
 | `app/bundles/CoreBundle/Tests/Unit/Release/MetadataTest.php` | metadata parsing |
-| `app/bundles/CoreBundle/Tests/Unit/Doctrine/PreUpAssertionMigrationTest.php`, `CampaignLeadEventLogIndexMigrationTest.php` | migration skip semantics; unit-testing a concrete migration |
+| `app/bundles/CoreBundle/Tests/Unit/Doctrine/PreUpAssertionMigrationTest.php`, `CampaignLeadEventLogIndexMigrationTest.php`, `CampaignEventLogBackfillMigrationTest.php`, `Version20211209022550Test.php`, `Version20260616075543Test.php` | migration skip semantics; unit-testing a concrete migration, including a data backfill |
 | `app/bundles/CoreBundle/Tests/{Unit,Functional}/EventListener/MigrationCommandSubscriberTest.php` | generated columns after migrate |
 
 [code: app/bundles/CoreBundle/Tests/ @7.x]

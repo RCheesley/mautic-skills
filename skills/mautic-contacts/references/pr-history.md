@@ -33,7 +33,7 @@
 
 ## How to read this file
 Source: merged pull requests on github.com/mautic/mautic for LeadBundle outside segments, harvested 2026-10-15.
-Versions are inferred from each PR's base branch and merge date; `~` marks an inference; "7.3.0-rc" means merged to `7.x` and in no release yet (not in 7.2.2). "7.2 branch, after 7.2.2" means merged to `7.2` after the 7.2.2 release (milestone 7.2.3) and not yet merged into the 7.x snapshot. A delta of PRs merged 2026-10-15 to 2026-11-23 was added on 2026-11-23.
+Versions are inferred from each PR's base branch and merge date; `~` marks an inference. Items that the 2026-11-23 build labelled as not yet released (merged to `7.x`, or to `7.2` after 7.2.2) are now labelled v7.3.0 (tagged 2026-12-09) and v7.2.3 (2026-11-25); every 7.2.3 and 7.2.4 fix is also in 7.3.0. A delta of PRs merged 2026-10-15 to 2026-11-23 was added on 2026-11-23, and a second delta (merged 2026-11-23 to 2026-12-09) on 2026-12-10.
 Current behaviour lives in behaviour.md (code-verified); this file explains why and when it came to be.
 
 ## Decisions that shaped current behaviour
@@ -59,7 +59,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Length was fixed at creation in [PR #13319] (~v5.1); changed by [PR #14762] (v7.0.0): `charLengthLimit` is editable in the UI and through `PATCH /api/fields/contact/{id}/edit`, the column is resized, and shortening below the longest stored value is rejected with "This value cannot be set this short…".
 - The fields API returns `isIndexed` and `charLengthLimit` [PR #14442] (v5.2.2). A label longer than 191 characters gives a validation error, not an exception [PR #13761] (v5.1.0).
 - "Is Unique Identifier" is validated server-side on the full form, Quick Add and the API, honouring the AND/OR operator; the client-side "contact already exists" check stays [PR #11716] (~v5.0). The flag was disabled for company fields [PR #14236] (v5.2.0) and re-enabled as a company dedupe key, explicitly reverting that change [PR #15784] (v7.1).
-- Indexed fields show a search icon and unique identifiers a key icon [PR #14999] (v7.0.0). Custom Fields has "Indexed" and "Unique" quick filters (`is:indexed`, `is:unique`) [PR #16872] (7.3.0-rc).
+- Indexed fields show a search icon and unique identifiers a key icon [PR #14999] (v7.0.0). Custom Fields has "Indexed" and "Unique" quick filters (`is:indexed`, `is:unique`) [PR #16872] (v7.3.0).
 - Lookup values are validated at a maximum of 191 characters on create, edit and import [PR #10225] (~v4.2).
 
 ### Custom fields: types, options and values
@@ -77,7 +77,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Website and URL fields reject `data:` URLs [PR #15749] (~v7.1). Company score is validated to 0..2147483647 [PR #15455] (v7.0.0).
 - Hosting can override countries and regions with `countries.json` and `regions.json` in the upload directory [PR #13430] (~v5.1).
 - Field order choices list only fields of the selected object and group; fixed fields cannot be reordered [PR #14242] (v5.2.0). "Visible on short forms" became "Visible on quick add" [PR #13504] (v5.1.0). Field-type labels were renamed for marketers ("Text: Short answer") [PR #13368] (~v5.1).
-- `CustomFieldHelper::fieldValueTransformer()` replaces the misspelled `fieldValueTransfomer()` and appends `23:59:59`/`00:00:00` for `in_next`/`in_last` [PR #17282] (7.3.0-rc).
+- `CustomFieldHelper::fieldValueTransformer()` replaces the misspelled `fieldValueTransfomer()` and appends `23:59:59`/`00:00:00` for `in_next`/`in_last` [PR #17282] (v7.3.0).
 
 ### Defaults and core fields
 - Defaults apply to contacts and companies created outside the UI only when the field has no value [PR #3022] (~v2.3), including tracker-created visitors [PR #6402] (~v2.14.1) and import [PR #2616] (~v2.2). Import applies defaults to empty fields and loads field metadata once per object per request (6,000 rows: 150 MB to 26 MB) [PR #15959] (v7.2.0).
@@ -114,9 +114,10 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - `date_modified`: DNC-only changes no longer bump `date_modified`/`modified_by`, to avoid `leads` deadlocks [PR #13994] (v5.2.0); batch "Set DNC" broke and was fixed [PR #14085] (v5.2.0). `date_modified` is set on create and back-filled from `date_added` by migration, enabling one "changed since" API sync [PR #14433] (v6.0.0). See resolved questions for the 7.x reading.
 - The contact "updated" webhook fires only on real data changes [PR #12535] (~v5.0). "Contact created" fires on identification, not anonymous creation [PR #4590] (~v2.10.0).
 - Contact changes record a manipulator from campaigns and integrations [PR #11669] (~v5.0); the audit log stores `manipulated_by`/`manipulator_key` [PR #13432] (~v5.1).
-- Privacy Project, untracked form submitters: kiosk-mode submissions store no IP or device id [PR #17847] (7.3.0-rc), then the same rule covers non-trackable requests (Do Not Track, GPC, bot, prefetch): no tracked-contact lookup, no IP in the submission, contact audit log, company, campaign or point-trigger logs, and no anonymous contact for a submission without contact fields [PR #17868] (7.3.0-rc). Why: the docs promised kiosk mode does not track the submitter, but IP and device were still saved. Contact actions (tags, segments, update contact, points) on a kiosk form without a mapped contact field are skipped instead of hitting the device-cookie contact [PR #17847].
-- Activity-tracking opt-out: a `lead_tracking_preferences` table (one row per purpose, with source and date) and an email-open check; a contact who turned tracking off gets no recorded open, IP, device, timeline entry or "Opens email" decision, and the pixel checks before queueing an async hit. On merge an opt-out from either contact wins. No UI or API writes it yet; anonymous open counting is a follow-up [PR #18006] (7.3.0-rc).
-- Display name: `Lead::getPrimaryIdentifier()` walks a configurable order (default name, company, email, social, ip), which a plugin can change with `setPrimaryIdentifierOrder()`, including custom-field aliases [PR #17687] (7.3.0-rc).
+- Privacy Project, untracked form submitters: kiosk-mode submissions store no IP or device id [PR #17847] (v7.3.0), then the same rule covers non-trackable requests (Do Not Track, GPC, bot, prefetch): no tracked-contact lookup, no IP in the submission, contact audit log, company, campaign or point-trigger logs, and no anonymous contact for a submission without contact fields [PR #17868] (v7.3.0). Why: the docs promised kiosk mode does not track the submitter, but IP and device were still saved. Contact actions (tags, segments, update contact, points) on a kiosk form without a mapped contact field are skipped instead of hitting the device-cookie contact [PR #17847].
+- "Track submitters on form submission" (`form_track_submitters`): set to No, every form works like kiosk mode (no cookie, device or IP on load or submit, existing `mtc_id`/`mautic_device_id` cookies ignored, mapped fields still update the contact). New installs get No so that forms set no cookie before consent; existing installs keep Yes so an upgrade changes nothing. Review renamed it from the negative "Submit forms without tracking the submitter". An untracked submitter's referer and UTM record keep only the campaign `utm_*` parameters, because other query parameters can identify the person. A form inside a Focus Item is not tracked either, but the Focus Item itself still was at this point [PR #17908] (v7.3.0).
+- Activity-tracking opt-out: a `lead_tracking_preferences` table (one row per purpose, with source and date) and an email-open check; a contact who turned tracking off gets no recorded open, IP, device, timeline entry or "Opens email" decision, and the pixel checks before queueing an async hit. On merge an opt-out from either contact wins. Anonymous open counting is a follow-up [PR #18006] (v7.3.0). The contact sets it in the preference centre: "Record when I open your emails", Yes by default, saved only when the contact changes it so that an unchanged save records no choice the contact never made; a landing-page preference centre shows it only where `{trackingpreference}` is placed. Why the label names email opens only: that is all the setting covers so far, although the stored purpose (`activity`) is not tied to email [PR #18009] (v7.3.0).
+- Display name: `Lead::getPrimaryIdentifier()` walks a configurable order (default name, company, email, social, ip), which a plugin can change with `setPrimaryIdentifierOrder()`, including custom-field aliases [PR #17687] (v7.3.0).
 
 ### Merging and deduplication
 - Manual merge: the picked contact merges into the viewed one and is deleted [PR #803] (~v1.2). Merging must not re-add segments or campaigns and must not fail without an owner [PR #144] (~v1.0) [PR #1068] (~v1.2.2). The field-value rule is now "newest non-empty wins" (behaviour.md B6.3); [PR #803]'s "keep existing values, fill blanks" is historical.
@@ -127,7 +128,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Batch API endpoints resolve merged-away ids to the winner without creating duplicates [PR #15447] (v7.0.0). The merger no longer clears repositories mid-merge [PR #12195] (~v5.0).
 - Code chain: `LeadModel::mergeLeads` deprecated for `ContactMerger` [PR #5344]; all callers moved [PR #8335] (~v3.0); `LegacyLeadModel` removed [PR #11543] (~v5.0).
 - Duplicates can still be created manually in the UI [PR #202] (~v1.0).
-- Stage on merge: a winner without a stage inherits the loser's stage, via `LeadModel::addToStage()` so a stage-change log entry exists and a later PATCH does not log a spurious change; the winner's own stage wins, as for owner [PR #17573] (7.2 branch, after 7.2.2; picked over #17574, #17612 and #17902). The loser's stage history is still not moved (reported in review).
+- Stage on merge: a winner without a stage inherits the loser's stage, via `LeadModel::addToStage()` so a stage-change log entry exists and a later PATCH does not log a spurious change; the winner's own stage wins, as for owner [PR #17573] (v7.2.3; picked over #17574, #17612 and #17902). The loser's stage history is still not moved (reported in review). The same PR wraps the whole merge in one database transaction, so a failure after the stage change rolls back the stage, the merge record and the field changes together [PR #17573] (v7.2.3).
 
 ### Companies
 - Companies are a separate entity; a contact can have several [PR #2558] (~v2.2). Single-company mode `contact_allow_multiple_companies` (default true) overwrites rather than adds, and `mautic:contact:delete:secondary-companies` cleans up [PR #12219] (v5.1.0).
@@ -140,8 +141,8 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - The company lookup on contact edit loads the first 100 and searches the rest [PR #14461] (v5.2.4); a selected company beyond the first 100 is kept on save [PR #15232] (v6.0.4); names show without location [PR #15801] (v7.0.1).
 - Company changes on contact edit are logged as contact changes, old and new [PR #9317] (~v3.2) [PR #11110] (~v4.3). Owner changes are logged with the user id [PR #12766] (~v5.0) [PR #13346] (~v5.1).
 - The company API uses `lead:leads` permission [PR #7442] (~v2.15.2). Company webhooks [PR #8133] and the Contact Company Subscription Change webhook [PR #8218] exist from ~v3.1.
-- Bulk Change Owner on companies [PR #16853] (v7.2.0); `is:unowned` company search [PR #17451] (7.3.0-rc); bulk remove contacts from a company, max 1,000 ids [PR #16852] (7.3.0-rc); `POST /api/companies/batch/addcontacts` [PR #16512] (7.3.0-rc).
-- Company names with `&` are decoded once in all views [PR #17266] (v7.2.1). A company with a NULL `companyname` no longer breaks the Companies list with a TypeError: `htmlEntityDecode()` accepts null [PR #18062] (7.3.0-rc). Company detail, company form and import mapping templates gain `customContent()` hooks for plugins [PR #18106] (7.3.0-rc). The company detail page loads chart and contacts by AJAX [PR #16015] (~v7.1) and lists only linked contacts [PR #12464] (~v5.0).
+- Bulk Change Owner on companies [PR #16853] (v7.2.0); `is:unowned` company search [PR #17451] (v7.3.0); bulk remove contacts from a company, max 1,000 ids [PR #16852] (v7.3.0); `POST /api/companies/batch/addcontacts` [PR #16512] (v7.3.0).
+- Company names with `&` are decoded once in all views [PR #17266] (v7.2.1). A company with a NULL `companyname` no longer breaks the Companies list with a TypeError: `htmlEntityDecode()` accepts null [PR #18062] (v7.3.0). Company detail, company form and import mapping templates gain `customContent()` hooks for plugins [PR #18106] (v7.3.0). The company detail page loads chart and contacts by AJAX [PR #16015] (~v7.1) and lists only linked contacts [PR #12464] (~v5.0).
 
 ### Do Not Contact
 - The universal `lead_donotcontact` table (channel, channel id, reason 0-3) replaced `email_donotemail` [PR #1513] (~v1.4). One row per contact and channel, written through the model so events fire [PR #1823] (~v2.0).
@@ -162,7 +163,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Permissions: each row is checked against the user who last modified the import, so create-only users cannot update [PR #14554] (v6.0.0). Imports by users without publish permission are saved unpublished [PR #15137] (v7.0.0).
 - "Create new Contacts?" (`create_new`, default Yes): No means update only [PR #17176] (v7.2.0).
 - Robustness: failed rows are logged while the rest imports [PR #14642] (v6.0.0) [PR #15008] (v7.0.0); invalid dates skip the row [PR #15549] (v7.0.0); email `0` is rejected [PR #15779] (~v7.1); an unknown `ownerusername` fails that row only [PR #15877] (~v7.1); raw SQL is hidden [PR #6569] (~v2.15.1) [PR #13367] (~v5.1).
-- Company import "Finish in background" and cancel read the contact session key, so a company import could create an empty Import and fail on `imports.dir`; they now use the object-specific key and queue only a persisted import [PR #18189] (7.2 branch, after 7.2.2).
+- Company import "Finish in background" and cancel read the contact session key, so a company import could create an empty Import and fail on `imports.dir`; they now use the object-specific key and queue only a persisted import [PR #18189] (v7.2.3).
 - Import is generic, with contact and company logic in listeners [PR #7308] (~v4.0.0). Mapping is validated before creation via `ImportValidateEvent` [PR #10884] (~v4.3).
 
 ### Export
@@ -195,17 +196,20 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Segment and campaign add and remove events are logged [PR #6605] (~v2.15.0). Activity API campaign events carry `campaign_id`/`campaign_name` [PR #9507] (~v3.3).
 - Detail views show only fields with a value, and 0 counts as a value [PR #11016] (~v4.3). A missing contact or company redirects with a flash, not a 500 [PR #13173] (~v5.0.0). Tabs always show, with empty states [PR #13929] (v5.2.0).
 - The audit log CSV column is `userSourceName` [PR #15994] (~v7.1).
-- `filters[leadIds][]` on the timeline and `GET /api/contacts/activity` loads several contacts' events in one call; it finished half-built `TimelineTrait` support from 2016 and adds a `$leadIdColumn` option. Review required the multi-contact API path to return `lead.create`, `lead.identified` and `lead.ipadded` too [PR #18182] (7.3.0-rc).
-- The contact photo next to the page title is removed; the details-panel photo stays [PR #18082] (7.3.0-rc).
+- `filters[leadIds][]` on the timeline and `GET /api/contacts/activity` loads several contacts' events in one call; it finished half-built `TimelineTrait` support from 2016 and adds a `$leadIdColumn` option. Review required the multi-contact API path to return `lead.create`, `lead.identified` and `lead.ipadded` too [PR #18182] (v7.3.0).
+- The contact photo next to the page title is removed; the details-panel photo stays [PR #18082] (v7.3.0).
 
 ### Search, list, notes and permissions
 - Permissions are owner-based: "edit/delete other" is checked against the owner, not the creator [PR #2392] (~v2.2). `GET /api/contacts` for `viewown`-only users returns owned contacts plus unowned contacts they created [PR #16022] (v7.2.0).
 - `lead:notes` is its own permission group, checked in the UI, the Notes API and `/api/contacts/{id}/notes`; a migration back-fills it from `lead:leads` [PR #16067] (v7.2.0). The Notes API returns `publishDetails` [PR #17177] (v7.2.0). API notes keep HTML [PR #11793] (~v5.0).
 - Fields marked searchable match plain search without `alias:`; the toggle is labelled "Add to Search Index" [PR #14393] (v6.0.0). Search commands added over time include `ids:` [PR #3101], `stage:` [PR #4405], `company_id:` [PR #10702], `campaign:<id>` [PR #15727] (~v7.1) and `form:<alias>` [PR #16355] (v7.2.0).
 - Anonymous contacts are hidden from the list by default [PR #796] (~v1.2). Configurable list columns `contact_columns` [PR #7511] (~v3.2.0).
-- Contact search `is:unsegmented` [PR #18076] (7.3.0-rc) and `segment_source:manually_added|filter_added`, valid only with a non-negated `segment:` [PR #16350] (7.3.0-rc). Custom Fields "Origin" quick filters `is:systemdefault`/`is:usercreated` [PR #18072] (7.3.0-rc); a change that reserved deleted core aliases was dropped from that PR in review.
-- Contact AJAX actions that change a contact (segment and company toggles, primary company, tag removal, channel DNC toggle, bounce removal) require contact edit permission and return 403 otherwise, following [PR #15761] for `toggleLeadCampaign` [PR #18090] (7.2 branch, after 7.2.2).
-- Bulk Change Owner on contacts offers "No owner" [PR #16849] (7.3.0-rc). Bulk find-and-replace on contacts and companies [PR #16207] (v7.2.0).
+- Contact search `is:unsegmented` [PR #18076] (v7.3.0) and `segment_source:manually_added|filter_added`, valid only with a non-negated `segment:` [PR #16350] (v7.3.0). `segment_source:manually_removed` finds Contacts taken out of a Segment by hand, which no search could list before, and backs the Segment page's "Manually removed contacts" card [PR #18214] (v7.3.0); combining it with an `email:` term or an OR group of emails returned nothing until [PR #18215] (v7.3.0, fixed before release). Custom Fields "Origin" quick filters `is:systemdefault`/`is:usercreated` [PR #18072] (v7.3.0); a change that reserved deleted core aliases was dropped from that PR in review.
+- Contact AJAX actions that change a contact (segment and company toggles, primary company, tag removal, channel DNC toggle, bounce removal) require contact edit permission and return 403 otherwise, following [PR #15761] for `toggleLeadCampaign` [PR #18090] (v7.2.3).
+- Bulk Change Owner on contacts offers "No owner" [PR #16849] (v7.3.0). Bulk find-and-replace on contacts and companies [PR #16207] (v7.2.0).
+- The Contacts and Companies options menu shows a "Data" label with a database icon. Why not "Import/Export": after bulk find-and-replace and plugin actions joined the menu that name no longer covered it. A reviewer preferred an icon with a tooltip; the label won because the toolbar already has a labelled "Quick Add" [PR #15915] (v7.3.0).
+- List search boxes name what they search and have a clear control that also resets the search scope; the search button is gone. `Mautic.updateLiveSearchButton()` was kept as a deprecated no-op and `#btn-filter` hidden rather than removed, because a plugin calling the function would otherwise hit a TypeError [PR #17916] (v7.3.0).
+- The empty Contacts list shows a "lead space" banner with import and create buttons; list introductions moved to `List/introduction.html.twig` partials first [PR #18484] [PR #15094] (v7.3.0).
 
 ### Preference centre and frequency rules
 - Frequency rules per channel skip, not queue, an over-limit message [PR #2114] (~v2.1). A default rule applies only when both number and period are set; 0 or blank means no limit [PR #10753] (~v4.1.2).
@@ -217,9 +221,11 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 
 ### 8.x only
 - Import templates read request parameters through explicit bags [PR #17347]; `UrlType` sets `default_protocol` explicitly [PR #17349]; repository `$_em` and `$_class` are replaced by accessors [PR #17372]. All are on the `8.x` branch only.
+- Per-entity lifecycle event classes were replaced by four generic events (`EntityPreSave`, `EntityPostSave`, `EntityPreDelete`, `EntityPostDelete`): first tags and devices with the core change [PR #17824], then imports and notes [PR #18346], then contacts and custom fields [PR #18416]. Listeners guard on the entity class. Company events were left on their own classes. See version-notes.md.
+- The contact page shows one Points card: the contact total (labelled "Individual" because it need not equal the sum of the groups), every point group including those at 0, and a bar of the positive group scores [PR #18412]. Import screens hide the left sidebar so the upload, mapping and progress steps get the full width [PR #18413]. Both are on `8.x` only.
 
 ## Questions resolved against 7.x code
-- Own unsubscribe reversal: in 7.x a reason-1 (unsubscribed) entry can be removed. `removeDncForContact()` deletes the channel's entry whatever its reason unless a reason filter is passed [code: app/bundles/LeadBundle/Model/DoNotContact.php:32-62 @7.x]. Callers that remove it: the profile channel toggle and bounce badge [code: app/bundles/LeadBundle/Controller/AjaxController.php:332-352 @838c9c772ec] [code: app/bundles/LeadBundle/Controller/AjaxController.php:427-454 @838c9c772ec], `POST /api/contacts/{id}/dnc/{channel}/remove` [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:490-512 @7.x], API create/edit `doNotContact` with reason 0 [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:680-697 @7.x], import `doNotEmail` false [code: app/bundles/LeadBundle/Model/LeadModel.php:1471-1491 @7.x], the campaign Remove DNC action [code: app/bundles/LeadBundle/EventListener/CampaignActionDNCSubscriber.php:81-101 @7.x], the form Remove DNC action [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:320-329 @7.x] and the resubscribe URL [code: app/bundles/EmailBundle/Controller/PublicController.php:511-564 @7.x] [code: app/bundles/EmailBundle/Model/EmailModel.php:1814-1828 @7.x]. The preference form removes only UNSUBSCRIBED or MANUAL, never BOUNCED [code: app/bundles/LeadBundle/Controller/FrequencyRuleTrait.php:173-183 @7.x]. What is protected is overwriting: an add with another reason does not replace an unsubscribe unless override is on [code: app/bundles/LeadBundle/Model/DoNotContact.php:105-118 @7.x]. [PR #1513]'s "not reversible" is historical.
+- Own unsubscribe reversal: in 7.x a reason-1 (unsubscribed) entry can be removed. `removeDncForContact()` deletes the channel's entry whatever its reason unless a reason filter is passed [code: app/bundles/LeadBundle/Model/DoNotContact.php:32-62 @7.x]. Callers that remove it: the profile channel toggle and bounce badge [code: app/bundles/LeadBundle/Controller/AjaxController.php:338-365 @7.x] [code: app/bundles/LeadBundle/Controller/AjaxController.php:440-473 @7.x], `POST /api/contacts/{id}/dnc/{channel}/remove` [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:490-512 @7.x], API create/edit `doNotContact` with reason 0 [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:680-697 @7.x], import `doNotEmail` false [code: app/bundles/LeadBundle/Model/LeadModel.php:1471-1491 @7.x], the campaign Remove DNC action [code: app/bundles/LeadBundle/EventListener/CampaignActionDNCSubscriber.php:81-101 @7.x], the form Remove DNC action [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:320-329 @7.x] and the resubscribe URL [code: app/bundles/EmailBundle/Controller/PublicController.php:511-564 @7.x] [code: app/bundles/EmailBundle/Model/EmailModel.php:1814-1828 @7.x]. The preference form removes only UNSUBSCRIBED or MANUAL, never BOUNCED [code: app/bundles/LeadBundle/Controller/FrequencyRuleTrait.php:173-183 @7.x]. What is protected is overwriting: an add with another reason does not replace an unsubscribe unless override is on [code: app/bundles/LeadBundle/Model/DoNotContact.php:105-118 @7.x]. [PR #1513]'s "not reversible" is historical.
 - Manual merge winner: the viewed contact survives and the selected one is deleted [code: app/bundles/LeadBundle/Controller/LeadController.php:1064 @7.x]. Field values come from whichever contact was modified (or added) most recently, independent of the winner [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:137-190 @7.x]. This matches behaviour.md B6.3 and B6.12.
 - `{leadfield}` token: 7.x does not render it. The token regex matches only `contactfield` and `companyfield` [code: app/bundles/LeadBundle/Helper/TokenHelper.php:11 @7.x]. The BC alias was present at 2.16.0 and gone by 3.0.0 (git grep of `TokenHelper.php` at those tags); no PR in the inputs records the removal [PR #5574].
 - DNC reason 0 through the API: the single `dnc/{channel}/add` endpoint rejects 0 with 400 [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:467-477 @7.x]; create, edit and batch payloads treat reason 0 as "remove DNC" for existing contacts [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:680-697 @7.x]. [PR #7437]'s mapping of 0 to 3 is historical.
@@ -326,11 +332,15 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | Users without permission saw notes through the API | `lead:notes` enforced | [PR #16067] | 7.2.0 |
 | "R&D" not found by global search | No cleaning in global search | [PR #14818] | 6.0.1 |
 | API note HTML stripped | HTML kept | [PR #11793] | ~5.0 |
-| Merging a staged contact into an unstaged one dropped the stage | Winner inherits the stage, with a log entry | [PR #17573] | 7.2 branch, after 7.2.2 |
-| Any logged-in user could change segments, companies, tags or DNC of a contact through AJAX | 403 without contact edit permission | [PR #18090] | 7.2 branch, after 7.2.2 |
-| Company import "Finish in background" created an empty import (NOT NULL `imports.dir`) | Object-specific session key; only persisted imports queued | [PR #18189] | 7.2 branch, after 7.2.2 |
-| Companies list 500 when `companyname` is NULL | Empty cell | [PR #18062] | 7.3.0-rc |
-| Kiosk form IP saved through points or the "Add to contact points" action; kiosk contact actions hit the cookie contact or 500 | No IP stored; actions skipped without a contact | [PR #17847] | 7.3.0-rc |
+| Merging a staged contact into an unstaged one dropped the stage | Winner inherits the stage, with a log entry | [PR #17573] | 7.2.3 |
+| Any logged-in user could change segments, companies, tags or DNC of a contact through AJAX | 403 without contact edit permission | [PR #18090] | 7.2.3 |
+| Company import "Finish in background" created an empty import (NOT NULL `imports.dir`) | Object-specific session key; only persisted imports queued | [PR #18189] | 7.2.3 |
+| Companies list 500 when `companyname` is NULL | Empty cell | [PR #18062] | 7.3.0 |
+| Kiosk form IP saved through points or the "Add to contact points" action; kiosk contact actions hit the cookie contact or 500 | No IP stored; actions skipped without a contact | [PR #17847] | 7.3.0 |
+| Merge that failed half-way left the winner changed (stage, merge record) | The merge is one transaction and rolls back | [PR #17573] | 7.2.3 |
+| `segment:x segment_source:manually_removed email:…` returned nobody | Removed Contact found, also with an OR group of emails | [PR #18215] | 7.3.0 (bug never released) |
+| Untracked form submitter's referer and UTM record kept the full query string and user agent | Only the page address and campaign `utm_*` parameters are kept | [PR #17908] | 7.3.0 |
+| Saving the preference centre unchanged could record a tracking choice | A row is written only when the choice changes | [PR #18009] | 7.3.0 |
 
 ## Feature timeline
 | Version | Change | PR |
@@ -349,9 +359,11 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | 7.1 | Company unique flag re-enabled, field delete 409, `campaign:` search, `data:` URLs rejected | [PR #15784] [PR #15882] [PR #15727] [PR #15749] |
 | 7.2.0 | Company soft delete, merge moves company links, `lead:notes`, viewown fallback, `create_new`, tag merge, fractions kept | [PR #16176] [PR #16247] [PR #16067] [PR #16022] [PR #17176] [PR #15331] [PR #16591] |
 | 7.2.1 | Company `&` decoding, "Import Another" object type | [PR #17266] [PR #17221] |
-| 7.3.0-rc | Company batch addcontacts, bulk remove from company, "No owner", Indexed/Unique quick filters, company `is:unowned` | [PR #16512] [PR #16852] [PR #16849] [PR #16872] [PR #17451] |
-| 7.3.0-rc (Nov 2026) | Untracked form submitters, activity-tracking opt-out for email opens, `is:unsegmented`, `segment_source:`, Origin quick filters, `leadIds` timeline filter, primary-identifier order, company view hooks | [PR #17847] [PR #17868] [PR #18006] [PR #18076] [PR #16350] [PR #18072] [PR #18182] [PR #17687] [PR #18106] |
-| 7.2 branch, after 7.2.2 | Stage kept on merge, AJAX edit permissions, company import queue | [PR #17573] [PR #18090] [PR #18189] |
+| 7.2.3 | Stage kept on merge, transactional merge, AJAX edit permissions, company import queue | [PR #17573] [PR #18090] [PR #18189] |
+| 7.3.0 | Company batch addcontacts, bulk remove from company, "No owner", Indexed/Unique quick filters, company `is:unowned` | [PR #16512] [PR #16852] [PR #16849] [PR #16872] [PR #17451] |
+| 7.3.0 (merged Nov 2026) | Untracked form submitters, activity-tracking opt-out for email opens, `is:unsegmented`, `segment_source:`, Origin quick filters, `leadIds` timeline filter, primary-identifier order, company view hooks | [PR #17847] [PR #17868] [PR #18006] [PR #18076] [PR #16350] [PR #18072] [PR #18182] [PR #17687] [PR #18106] |
+| 7.3.0 (merged 2026-11-23 to 12-09) | `form_track_submitters`, preference-centre tracking choice and `{trackingpreference}`, `segment_source:manually_removed`, "Data" menu label, new list search input, lead-space banner | [PR #17908] [PR #18009] [PR #18214] [PR #18215] [PR #15915] [PR #17916] [PR #15094] |
+| 8.x (unreleased) | Generic entity lifecycle events, Points card on the contact page, focus mode for imports | [PR #17824] [PR #18346] [PR #18416] [PR #18412] [PR #18413] |
 
 ## Removed, deprecated, replaced
 | What | Replaced by | PR | Version |
@@ -388,8 +400,11 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | Tag delete guard | Links removed, then delete | [PR #16132] | 7.2.0 |
 | `js-cookie` | Native `document.cookie` | [PR #16161] | 7.2.0 (BC in a minor) |
 | `addToStages()/removeFromStages()` | `addToStage/changeStage/removeFromStage` | [PR #17041] | 7.2.0 |
-| `CompanyModel::addLeadToCompany()` bool return | List of new ids | [PR #16512] | 7.3.0-rc |
-| `fieldValueTransfomer()` | `fieldValueTransformer()` | [PR #17282] | 7.3.0-rc |
+| `CompanyModel::addLeadToCompany()` bool return | List of new ids | [PR #16512] | 7.3.0 |
+| `fieldValueTransfomer()` | `fieldValueTransformer()` | [PR #17282] | 7.3.0 |
+| Icon-only options menu on Contacts and Companies | "Data" labelled button | [PR #15915] | 7.3.0 |
+| List search button `#btn-filter`, `Mautic.updateLiveSearchButton()` | Search input with clear control; both deprecated, removal planned for 8.0 | [PR #17916] | 7.3.0 |
+| `LeadPostSaveEvent`, `FieldPostSaveEvent`, `NotePostSaveEvent`, `ImportPostSaveEvent`, `TagPostSaveEvent`, `DevicePostSaveEvent` and their pre-save and delete siblings | Generic `EntityPreSave`/`EntityPostSave`/`EntityPreDelete`/`EntityPostDelete` with an `instanceof` guard | [PR #17824] [PR #18346] [PR #18416] | 8.x (unreleased) |
 
 ## Maintainer norms for this area
 - Regression fixes need a functional test that fails without the fix; maintainers add one if missing [PR #5282] [PR #11321] [PR #14085].
@@ -408,6 +423,9 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Keep unrelated behaviour changes out of small feature PRs, and pin new search commands in the area's `*SearchScopeProvider` next to their siblings [PR #18072] [PR #18076].
 - Privacy fixes must close every path that stores the IP (submission, points, audit, campaign logs), and reviewers reproduce the leak before approving [PR #17847] [PR #17868].
 - When several PRs fix the same bug, maintainers merge the most complete one and close the rest [PR #17573].
+- A new privacy default may differ between new and existing installs: the code default keeps the old behaviour and the installer writes the stricter value [PR #17908].
+- A contact's own choice is stored only when the contact changes it, and a page that does not show the choice must not alter it [PR #18009].
+- Removing a JavaScript function or a button that plugins may call needs a deprecated no-op and an UPGRADE note, even when PHP, Twig and the API are unaffected [PR #17916].
 
 ## Open questions
 - Resolved 2026-11-23 (see Questions resolved): `date_modified` on update: in 7.x `setModifiedData()` writes `date_modified` only when it is empty [code: app/bundles/CoreBundle/Model/FormModel.php:278-284 @7.x]. Because [PR #14433] fills it on create and back-fills old rows, an edit of an existing contact may no longer move `date_modified` forward through `setTimestamps()`. No 7.x test asserts that an edit bumps it. This would break the "changed since" sync that [PR #14433] aimed at. Unverified at runtime.
@@ -432,6 +450,9 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - `is:systemdefault` matches by alias against the core field list, so a user field that reuses a deleted core alias counts as system default [PR #18072]; intended?
 - `segment_source:` with `!segment:X` was addressed in review, but `segment_source:` combined with several `segment:` terms is untested [PR #16350].
 - After [PR #17573] the loser's stage-change history is still deleted with the loser; does the survivor's timeline need it?
+- [PR #18009]: the tracking choice is offered only in the public preference centre; whether an admin can see or change a contact's choice inside Mautic is not covered, and the code has no such UI.
+- [PR #17908]: the installer writes `form_track_submitters = false`, but an install created by other means (for example a restored `local.php`) keeps the code default true; intended?
+- The 7.2.3 fixes ([PR #17573], [PR #18090], [PR #18189]) and the 7.3.0 changes merged after 2026-11-16 are not on the 8.x head of 2026-12-09; no merge-up PR existed at the snapshot.
 
 ## Coverage
-The contacts area has about 1,260 merged PRs in 15 chunks (2015-03 to 2026-10), summarised in two digests. About 1,030 are substantive; the rest are refactors, test-only changes, merge-ups or cosmetic fixes that contribute only norms. Segment, campaign, email, form, report and integration items found in these chunks are routed to their skills and left out here. A further 869 noise PRs across all areas were excluded upstream before chunking.
+The contacts area has about 1,260 merged PRs in 15 chunks (2015-03 to 2026-10), summarised in two digests. About 1,030 are substantive; the rest are refactors, test-only changes, merge-ups or cosmetic fixes that contribute only norms. Segment, campaign, email, form, report and integration items found in these chunks are routed to their skills and left out here. A further 869 noise PRs across all areas were excluded upstream before chunking. The 2026-12-10 delta read the 10 PRs of the contacts bucket plus the contact-related PRs of the forms and core buckets (merged 2026-11-23 to 2026-12-09).

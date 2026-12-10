@@ -1,7 +1,7 @@
 # REST API endpoint inventory (Mautic 7.x)
 
-Every HTTP endpoint the 7.x tree (the 7.x snapshot pinned in SOURCES.md; endpoints that are not in 7.2.2 and are
-unreleased on 7.x, bound for 7.3.0-rc, are marked) exposes under `/api` (v1), `/api/v2` (API Platform) and `/oauth/v2`, one line each.
+Every HTTP endpoint the 7.x tree (the 7.x snapshot pinned in SOURCES.md, which is release 7.3.0; endpoints that are new
+in 7.3.0 and absent from 7.2.x are marked) exposes under `/api` (v1), `/api/v2` (API Platform) and `/oauth/v2`, one line each.
 Behaviour of each resource (payload fields, side effects, special codes) lives in the owning skill; this file only says
 that the endpoint exists, which permission gates it, and where it is declared.
 
@@ -29,7 +29,7 @@ that the endpoint exists, which permission gates it, and where it is declared.
 - `<base>` is the controller's `$permissionBase`, which defaults to the model's `getPermissionBase()`.
   [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:143-145 @7.x]
 - Every request also needs `api_enabled = true` and a fully authenticated caller.
-  [code: app/bundles/ApiBundle/EventListener/ApiSubscriber.php:49-68 @7.x] [code: app/config/security.php:171 @838c9c772ec]
+  [code: app/bundles/ApiBundle/EventListener/ApiSubscriber.php:49-68 @7.x] [code: app/config/security.php:171 @7.x]
 - "Owning skill" is where the resource's behaviour is specified. `mautic-rest-api` means this skill owns it.
 
 ## 2. OAuth2 and credentials endpoints
@@ -95,7 +95,7 @@ that the endpoint exists, which permission gates it, and where it is declared.
 | POST | `/api/segments/{id}/contact/{leadId}/add` | Segment access plus Contact edit access | mautic-segments | [code: app/bundles/LeadBundle/Controller/Api/ListApiController.php:151 @7.x] |
 | POST | `/api/segments/{id}/contacts/add` (body `ids`) | Segment access plus Contact edit access per Contact | mautic-segments | [code: app/bundles/LeadBundle/Controller/Api/ListApiController.php:184 @7.x] |
 | POST | `/api/segments/{id}/contact/{leadId}/remove` | Segment access plus Contact edit access | mautic-segments | [code: app/bundles/LeadBundle/Controller/Api/ListApiController.php:227 @7.x] |
-| POST | `/api/companies/batch/addcontacts` (unreleased on 7.x, 7.3.0-rc; [PR #16512]) | `lead:leads:editown` or `editother` | mautic-contacts | [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:122-124 @7.x] |
+| POST | `/api/companies/batch/addcontacts` (new in 7.3.0; [PR #16512]) | `lead:leads:editown` or `editother` | mautic-contacts | [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:122-124 @7.x] |
 | POST | `/api/companies/{companyId}/contact/{contactId}/add` | Contact edit access | mautic-contacts | [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:95 @7.x] |
 | POST | `/api/companies/{companyId}/contact/{contactId}/remove` | `lead:leads:editown`/`editother` on the Contact | mautic-contacts | [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:215-230 @7.x] |
 | GET | `/api/points/actions/types` | `point:points:view` or `viewown` | mautic-points-and-stages | [code: app/bundles/PointBundle/Controller/Api/PointApiController.php:65-67 @7.x] |
@@ -429,7 +429,7 @@ returns report data rows, not the report definition (see mautic-reports-and-dash
 | DELETE | `/api/points/insights/batch/delete?ids=` | `point:insights:deleteown`/`deleteother` | mautic-points-and-stages | [code: app/bundles/PointBundle/Config/config.php:45 @7.x] |
 | DELETE | `/api/points/insights/{id}/delete` | `point:insights:deleteown`/`deleteother` | mautic-points-and-stages | [code: app/bundles/PointBundle/Config/config.php:45 @7.x] |
 
-#### Projects — `/api/projects` (keys `project/projects`; unreleased on 7.x, 7.3.0-rc; [PR #15569])
+#### Projects — `/api/projects` (keys `project/projects`; new in 7.3.0; [PR #15569])
 
 | Method | Path | Permission | Owning skill | Citation |
 |---|---|---|---|---|
@@ -611,9 +611,15 @@ Rows marked "derived" have no `uriTemplate`; API Platform derives the path from 
 
 ## 6. Documentation discrepancies found while building this table
 
-- Snapshot check: no v1 route, API controller or API Platform resource was added or removed on 7.x between the previous
-  7.x snapshot (`419a08a9b35`) and the one pinned in SOURCES.md; the only new routes are the non-API `/s/open_id/*` login routes.
-  [code: app/bundles/UserBundle/Config/config.php:130-142 @7.x]
+- Snapshot check (7.3.0, 2026-12-09): this table was re-checked against the `routes.api` block of every
+  `app/bundles/*/Config/config.php` and `plugins/*/Config/config.php` (93 route entries, 30 of them `standard_entity`), every
+  `Controller/Api/` class and all 34 `#[ApiResource]` entities at tag 7.3.0. Every route and resource is listed and nothing
+  listed is missing from the code. No v1 route, API controller action or API Platform resource was added or removed between
+  the two earlier 7.x snapshots and 7.3.0; the only new routes in that time are non-API: the `/s/open_id/*` login routes and
+  the public `/focus/{id}/tracking.js`. Releases 7.2.3 and 7.2.4 add or remove no endpoint either.
+  [code: app/bundles/UserBundle/Config/config.php:130-142 @7.x] [code: plugins/MauticFocusBundle/Config/config.php:27-30 @7.x]
+- 8.x check (snapshot 2026-12-09): the 63 `#[Route]` attributes on API controllers and the set of `#[ApiResource]` entities
+  are identical to the previous 8.x snapshot. [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127 @8.x]
 
 - Users delete is the standard `DELETE /api/users/{id}/delete`; the docs show `DELETE /users/ID` with no suffix, which
   matches no route. [code: app/bundles/UserBundle/Config/config.php:79-84 @7.x]
@@ -621,9 +627,9 @@ Rows marked "derived" have no `uriTemplate`; API Platform derives the path from 
 - Campaign export is `GET`; the plugin-extension docs say `POST /api/campaigns/export/{id}`.
   [code: app/bundles/CampaignBundle/Config/config.php:132-134 @7.x]
   [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/campaigns.html#exporting-via-api]
-- `POST /api/companies/batch/addcontacts` is unreleased on 7.x (7.3.0-rc; [PR #16512]) and is documented in the 8.0 docs and on the
-  unreleased 7.3 docs branch, not in the 7.2 docs. The 8.x branch now has it as well.
-  [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:122 @7.x] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:128 @8.x]
+- `POST /api/companies/batch/addcontacts` is new in 7.3.0 ([PR #16512]) and is documented in the 8.0 docs and on the
+  7.3 docs branch, not in the 7.2 docs. The 8.x branch has it as well.
+  [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:122 @7.x] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127 @8.x]
   [docs: github.com/mautic/developer-documentation-new/blob/7.3/docs/rest_api/companies.rst]
   [devdocs: https://devdocs.mautic.org/en/8.0/rest_api/companies.html#batch-add-contacts-to-companies]
 - The Point Group docs write the paths with a leading `/api/`; the routes are the normal `/api/contacts/{contactId}/points/groups...`.

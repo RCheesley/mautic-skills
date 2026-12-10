@@ -57,6 +57,16 @@ Other documented facts:
 - Troubleshooting: append `>>/path/to/file.log 2>&1`, use `--no-interaction --no-ansi`, test over SSH, use `php-cli`
   or `php -d register_argc_argv=On` [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#tips-troubleshooting].
 
+7.3 and 8.0 docs branches (snapshots of 2026-12-04):
+- The 7.3 branch cron and CLI pages did not change after the 2026-11-23 snapshot and do not list the 7.3.0 command
+  `mautic:forms:delete-submissions-of-deleted-contacts`
+  [docs: github.com/mautic/user-documentation/blob/7.3/docs/configuration/cron_jobs.rst]
+  [docs: github.com/mautic/user-documentation/blob/7.3/docs/configuration/command_line_interface.rst].
+- The 8.0 cron page no longer has the "Social Monitoring cron job" section, and the 8.0 CLI page no longer lists
+  `social:monitor:twitter:hashtags` and `social:monitor:twitter:mentions`, matching the removal of the Social plugin on 8.x
+  [docs: https://docs.mautic.org/en/8.0/configuration/cron_jobs.html]
+  [docs: https://docs.mautic.org/en/8.0/configuration/command_line_interface.html] [code: UPGRADE-8.0.md:11-17 @8.x].
+
 ## 2. CLI page
 
 - Run from the Mautic root; default environment `prod`; global options `-n`, `-q`, `-v`, `-e`, `--no-debug`
@@ -111,6 +121,7 @@ Other documented facts:
 | `mautic:cache:clear` clears the "10-minute Mautic cache" | Clears the whole configured app cache pool (items with many TTLs) | [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html] [code: app/bundles/CacheBundle/Command/ClearCacheCommand.php:28-31 @7.x] |
 | Legacy queue page: `mautic:queue:process`, `mautic:email:send`, `queue_protocol`, RabbitMQ/Beanstalkd params | Removed in 5.0 | [docs: https://docs.mautic.org/en/7.2/queue/queue.html] [code: UPGRADE-5.0.md:104-109 @7.x] |
 | CLI page lists `mautic:citrix:sync`, `mautic:integration:pipedrive:*` | Not registered in 7.x | [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html#mautic-commands] [code: app/bundles/*/Command, plugins/*/Command (AsCommand grep) @7.x] |
+| 7.3 CLI and cron pages list no command for the Form submissions of deleted Contacts | 7.3.0 ships `mautic:forms:delete-submissions-of-deleted-contacts` (`--form-id`, `--exclude`, `--batch-limit`, `--dry-run`) | [docs: github.com/mautic/user-documentation/blob/7.3/docs/configuration/command_line_interface.rst] [code: app/bundles/FormBundle/Command/DeleteSubmissionsOfDeletedContactsCommand.php:24-95 @7.x] |
 | k-doctrine: `local.php` key `'messenger' => ['transports' => ['doctrine' => ['dsn' => …]]]` | Mautic reads `messenger_dsn_email` / `messenger_dsn_hit` / `messenger_dsn_failed`; transports are fixed in `app/config/config.php` | [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html] [code: app/bundles/MessengerBundle/Config/config.php:6-14 @7.x] |
 
 ## 6. Gaps in the docs

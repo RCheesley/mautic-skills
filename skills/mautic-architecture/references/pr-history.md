@@ -13,8 +13,8 @@
 10. Coverage
 
 ## 1. How to read this file
-Source: merged pull requests on mautic/mautic for the framework layer (core-platform and core-foundation buckets), harvested 2026-10-15, with a delta harvested 2026-11-23.
-Versions are inferred from each PR's base branch and merge date; "unreleased on 7.x (7.3.0-rc)" means merged on `7.x` and in no release yet (7.2.2, released 2026-10-26, is merged into 7.x), "7.2 branch, after 7.2.2" means a fix merged on `7.2` after the 7.2.2 tag (milestone 7.2.3), and "8.0 only" means merged on `8.x`.
+Source: merged pull requests on mautic/mautic for the framework layer (core-platform and core-foundation buckets), harvested 2026-10-15, with deltas harvested 2026-11-23 and 2026-12-09.
+Versions are inferred from each PR's base branch and merge date, and for 7.2.3, 7.2.4 and 7.3.0 from the git tag that contains the merge; 7.3.0 (tagged 2026-12-09) contains 7.2.3 (2026-11-25) and 7.2.4 (2026-12-09), so a fix marked 7.2.3 or 7.2.4 is also in 7.3.0. "8.0 only" means merged on `8.x`, which is unreleased.
 Current behaviour is specified in `behaviour.md`, which is code-verified and wins on any conflict; this file explains why and when.
 
 ## 2. Decisions that shaped current behaviour
@@ -60,7 +60,7 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 - `BundleMetadataBuilder` and the `*Metadata` classes replaced inline `app/config/config.php` bundle logic. [PR #8466] [PR #8578] (v3.0)
 - Config values may reference environment variables: first `getenv(KEY)` [PR #1025] (v1.2.1), then the 3.0 `ParameterLoader`, where most `local.php` changes need no cache clear [PR #8449] (v3.0). The `int-nullable` env processor lets null integers through. [PR #8580] (v3.0)
 - Values derived from `local.php` never override values already set by `.env`, `.env.local` or the system environment; the loader refreshes only keys it populated itself. [PR #17072] (v7.2)
-- For recommended-project installs, the webroot is auto-detected from `composer.json` and `local_root` is set automatically; `PathsHelper` resolves themes, media, plugins, assets, images and translations from it. [PR #17023] (v7.2)
+- For recommended-project installs, the webroot is auto-detected from `composer.json` and `local_root` is set automatically; `PathsHelper` resolves themes, media, plugins, assets, images and translations from it. [PR #17023] (v7.2) That change made an explicit per-path root such as `images_root` or `translations_root` lose to `local_root`; 7.2.4 restored the order explicit `<name>_root`, then `local_root`, then project root, and review added that the root must match at the start of the path. [PR #17954] (v7.2.4) [code: app/bundles/CoreBundle/Helper/PathsHelper.php:244-263 @7.x]
 - AssetMapper compiles into the resolved webroot, not `<project>/public`, through `AssetMapperWebRootPass`. [PR #17300] (v7.2.1)
 - `Configurator::renderArray()` writes `local.php` with single quotes so `$` is not interpolated [PR #6737] (v2.14.2); quotes are escaped [PR #2270] and numeric-string keys preserved [PR #1761].
 - Null config defaults used as arrays default to `[]`. [PR #1135]
@@ -75,7 +75,7 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 - Trusted hosts are validated on save, so a bad pattern is a form error, not a 500. [PR #16006] (v7.1.1)
 - `mautic:motd` runs on Composer hooks and DDEV start [PR #15970] (v7.1) and always exits 0, because non-essential Composer hooks must not block installs [PR #16226] (v7.2.0).
 - The "Support Mautic" menu item is hidden only through `support_mautic_enabled`; making it user-dismissible was rejected. [PR #16337] (v7.2)
-- New shared features go into CoreBundle "following the usual practice" rather than a new bundle; the Privacy Centre (`gravatar_enabled`, default false) lives in CoreBundle and no PrivacyBundle exists. [PR #17781] (unreleased on 7.x, 7.3.0-rc) [code: app/bundles/CoreBundle/Config/config.php:265 @7.x]
+- New shared features go into CoreBundle "following the usual practice" rather than a new bundle; the Privacy Centre (`gravatar_enabled`, default false) lives in CoreBundle and no PrivacyBundle exists. [PR #17781] (v7.3.0) [code: app/bundles/CoreBundle/Config/config.php:265 @7.x]
 - Only code shared by more than one bundle belongs in CoreBundle. [PR #4123]
 
 ### Request lifecycle, routing, errors and logging
@@ -168,7 +168,7 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 - The remember-me secret is `%mautic.secret_key%`, static per install, because a random secret logged everyone out [PR #12425] (v5.0). The lifetime fell from 365 to 90 days. [PR #15739] (v7.1) [code: app/bundles/CoreBundle/Config/config.php:282 @7.x]
 - `EncryptionHelper` took ciphers in priority order with lazy re-encryption [PR #5300] (v2.12); only `OpenSSLCipher` remains.
 - Security hardening that could break installs ships opt-in (`validate_remote_domains`) [PR #15868] (v7.1); a vulnerable library still in use goes behind an off-by-default flag first [PR #12416] (v5.0).
-- No third-party calls by default: fonts are self-hosted [PR #13317] (v5.1) and Gravatar is off [PR #17781] (unreleased on 7.x, 7.3.0-rc).
+- No third-party calls by default: fonts are self-hosted [PR #13317] (v5.1) and Gravatar is off [PR #17781] (v7.3.0). The Titillium Web heading font added in 7.3.0 is bundled as woff2 files in CoreBundle, in the same way. [PR #18482] (v7.3.0) [code: app/bundles/CoreBundle/Assets/css/app.scss:163-166 @7.x]
 - SAML moved to a mautic/SpBundle fork [PR #13742] (v5.1), then `javer/sp-bundle` [PR #14390] (v6.0).
 
 ### Events and extension points
@@ -176,7 +176,8 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 - `CustomButtonEvent` lets plugins add buttons by priority and fires even where core defines no buttons. [PR #2905] [PR #6844]
 - `CoreEvents::MAINTENANCE_CLEANUP_DATA` lets bundles purge old data. [PR #2024] (v2.1)
 - Form actions and fields dispatch an `eventName`, with `callback` kept for BC. [PR #2451]
-- `SearchCommandEvent`, `SearchQueryEvent` and `SearchHelpEvent` let plugins add list search commands. [PR #17281] (unreleased on 7.x, 7.3.0-rc) The shared quick-filters helper then stopped showing search help in list toolbars, so `SearchHelpEvent` is no longer dispatched and is deprecated for removal in 8.0; quick filters go through the toolbar `quickFilters` option. [PR #18069] (unreleased on 7.x, 7.3.0-rc) [code: UPGRADE-7.0.md:71 @7.x]
+- `SearchCommandEvent`, `SearchQueryEvent` and `SearchHelpEvent` let plugins add list search commands. [PR #17281] (v7.3.0) The shared quick-filters helper then stopped showing search help in list toolbars, so `SearchHelpEvent` is no longer dispatched and is deprecated for removal in 8.0; quick filters go through the toolbar `quickFilters` option. [PR #18069] (v7.3.0) [code: UPGRADE-7.0.md:71 @7.x]
+- 8.x replaces per-entity save and delete events with four generic events dispatched by the base `FormModel::dispatchEvent()`; a model that relies on the default needs no event class of its own, listeners guard with `instanceof`, and the entity setters on the old events have no replacement. It was done in four steps: the base events with Emails, tags, devices, notifications, Users, Roles and Webhooks [PR #17824], then Assets, SMS, imports, notes and Campaigns [PR #18346], the remaining bundles [PR #18347], and Contacts and custom fields [PR #18416] (all 8.0 only). [code: app/bundles/CoreBundle/Model/FormModel.php:393-420 @8.x] [code: UPGRADE-8.0.md:524 @8.x]
 - Global search is built from each bundle's `SearchSubscriber`, gated by view permission. [PR #14432] (v6.0)
 - Symfony 5: `dispatch()` returns the event, and tests may not mock Symfony event classes. [PR #12213] (v5.0)
 - Event-class properties are `private` and typed, so plugin subclasses must use getters. [PR #16821] (v7.2)
@@ -184,7 +185,7 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 
 ### Commands and locking
 - `ModeratedCommand` prevents overlapping runs [PR #1139] (v1.2.3), gained PID locking with a file-lock fallback [PR #2998] (v2.3), `--lock_mode` [PR #4337] and `flock` for NFS [PR #7137]. In 7.x `file_lock` is mapped to `flock`. [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:91-93 @7.x]
-- `checkRunStatus()` returns false only for contention and callers exit SUCCESS; an unopenable lock file throws a `RuntimeException` naming the path, because returning false would make all ten callers report SUCCESS. [PR #17188] (unreleased on 7.x, 7.3.0-rc) The lock file is removed only if it exists. [PR #15257] (v7.1)
+- `checkRunStatus()` returns false only for contention and callers exit SUCCESS; an unopenable lock file throws a `RuntimeException` naming the path, because returning false would make all ten callers report SUCCESS. [PR #17188] (v7.3.0) The lock file is removed only if it exists. [PR #15257] (v7.1)
 - Subclasses pass every parent dependency to the two-argument constructor. [PR #12303] (v5.0)
 - Commands return an int exit code [PR #11576] using `Command::SUCCESS/FAILURE` [PR #12268] (v5.0); help goes in `#[AsCommand(help:)]` [PR #16723] and leaf commands are `final` [PR #16885] (v7.2).
 - Long-running commands finish the current batch on SIGTERM/SIGINT and exit 143. [PR #14745] (v7.0) `ProcessSignalService` arrived with a resumable `mautic:import`. [PR #12845] (v5.1)
@@ -199,21 +200,24 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 - JS dependency policy is same versions first, then max-minor updates, then majors. [PR #12373] Script order matters: touch-punch loads after jQuery UI. [PR #13216] (v5.0.2)
 - Minification stays on `mrclay/minify`. [PR #12461] (v5.0)
 - Styling moved from LESS and Grunt [PR #12942] [PR #14687] to SCSS through the SymfonyCasts Sass Bundle plus AssetMapper, with Bootstrap 3.4.1 from `twbs/bootstrap-sass`; this was judged not a BC break because plugins ship compiled CSS. [PR #16143] (v7.2.0)
-- Bootstrap 5.3.8 replaces 3.4.1 with a generated BS3 compatibility layer and a JS shim for the BS3 jQuery API, to be removed in Mautic 8; targeting 8.x directly was rejected. [PR #17767] (unreleased on 7.x, 7.3.0-rc) [code: app/composer.json:113 @7.x]
+- Bootstrap 5.3.8 replaces 3.4.1 with a generated BS3 compatibility layer and a JS shim for the BS3 jQuery API, to be removed in Mautic 8; targeting 8.x directly was rejected. [PR #17767] (v7.3.0) [code: app/composer.json:113 @7.x]
 - Update ZIPs must contain `assets/build/` and `var/sass/`, and release CI checks it. [PR #17300] (v7.2.1)
-- Core then moved to Bootstrap 5 in stages on top of that layer: PHP markup [PR #17826], Twig markup [PR #17827], JS attributes [PR #17829] and native Bootstrap 5 JS APIs instead of jQuery plugin calls [PR #17830], plus custom utilities renamed to Bootstrap ones while the old definitions stay [PR #17871] [PR #17872] (all unreleased on 7.x, 7.3.0-rc). Reviewers required legacy `data-toggle` markup from plugins to keep working, which is why insert handlers and `onPageLoad` still initialise legacy tooltips and popovers. [PR #17829] [PR #17830] Removing the custom utilities and unused BS3 styles is 8.0 only. [PR #17873] [PR #18266]
-- Chart.js 2.9.4 (unmaintained) was replaced by 4.6.1, keeping the chart look. [PR #17917] [PR #17955] (unreleased on 7.x, 7.3.0-rc) [code: package.json:53 @7.x]
-- Marketplace UI components move into CoreBundle as Twig components (`Resources/views/Components/`), one PR per component rather than per call site: checkbox [PR #17843], text and password inputs on the login page [PR #17909], progress bar for email send and contact import [PR #18217] (unreleased on 7.x, 7.3.0-rc).
+- Core then moved to Bootstrap 5 in stages on top of that layer: PHP markup [PR #17826], Twig markup [PR #17827], JS attributes [PR #17829] and native Bootstrap 5 JS APIs instead of jQuery plugin calls [PR #17830], plus custom utilities renamed to Bootstrap ones while the old definitions stay [PR #17871] [PR #17872] (all v7.3.0). Reviewers required legacy `data-toggle` markup from plugins to keep working, which is why insert handlers and `onPageLoad` still initialise legacy tooltips and popovers. [PR #17829] [PR #17830] Removing the custom utilities and unused BS3 styles is 8.0 only. [PR #17873] [PR #18266] It continued after the last snapshot with the vertical tabs stylesheet [PR #18255], the custom typography classes [PR #18261], the BS3 navbar, jumbotron and carousel styles [PR #18267] and the legacy offcanvas plugin [PR #18401] (all 8.0 only). [code: UPGRADE-8.0.md:649 @8.x] [code: UPGRADE-8.0.md:680 @8.x]
+- Chart.js 2.9.4 (unmaintained) was replaced by 4.6.1, keeping the chart look. [PR #17917] [PR #17955] (v7.3.0) [code: package.json:53 @7.x]
+- Marketplace UI components move into CoreBundle as Twig components (`Resources/views/Components/`), one PR per component rather than per call site: checkbox [PR #17843], text and password inputs on the login page [PR #17909], progress bar for email send and contact import [PR #18217], then code block [PR #18201], gauge [PR #18231], toggle [PR #18372], quantity stepper [PR #18191], hold-to-confirm button [PR #18202], partition bar [PR #18234], field slider [PR #18417], segmented control with its own form type [PR #18293], password strength meter [PR #18470], lead space [PR #15094] and a chip variant of the checkbox [PR #18402] (all v7.3.0). Component scripts were consolidated into one file, `Assets/js/3.components.js`. [PR #18201] [code: app/bundles/CoreBundle/Assets/js/3.components.js:291-900 @7.x]
+- List search moved to the `search-input` component and lost its button. Reviewers judged this not a BC break for PHP, Twig or the API, but asked for `Mautic.updateLiveSearchButton()` to stay as a deprecated no-op (it shipped in 7.2.0, so a plugin calling it would hit a TypeError) and for the `#btn-filter` removal to be noted in the upgrade file; the button stays hidden and working until 8.0. [PR #17916] (v7.3.0) [code: app/bundles/CoreBundle/Assets/js/1a.content.js:2838-2841 @7.x] [code: UPGRADE-7.0.md:66-67 @7.x]
 - Remix Icon was installed from npm [PR #13318] (v5.1), vendored into CoreBundle because release packages lack `node_modules` [PR #13758] (v5.1), and hand-patched at 4.6.0 [PR #14520] (v6.0). See section 8 for the 7.x state.
 - Third-party licences go in `LICENSE.txt`. [PR #14868]
-- The file manager is elFinder through FMElfinderBundle [PR #8306] (v3.0). Until 7.3 any logged-in user could open it; it now needs `core:file_manager:full`, and the upgrade migration grants it to roles that already create or edit Emails, Landing Pages, Assets or Dynamic Content so existing workflows keep working. [PR #17870] (unreleased on 7.x, 7.3.0-rc) [code: app/bundles/CoreBundle/EventListener/ElFinderSubscriber.php:30-50 @7.x]
-- Plugin discovery at kernel boot skips unreadable plugin directories and logs them with `error_log()`; `trigger_error()` was rejected because Symfony's debug error handler turns the warning into an exception and the boot fails again. [PR #18025] (7.2 branch, after 7.2.2)
+- The file manager is elFinder through FMElfinderBundle [PR #8306] (v3.0). Until 7.3 any logged-in user could open it; it now needs `core:file_manager:full`, and the upgrade migration grants it to roles that already create or edit Emails, Landing Pages, Assets or Dynamic Content so existing workflows keep working. [PR #17870] (v7.3.0) [code: app/bundles/CoreBundle/EventListener/ElFinderSubscriber.php:30-50 @7.x]
+- Plugin discovery at kernel boot skips unreadable plugin directories and logs them with `error_log()`; `trigger_error()` was rejected because Symfony's debug error handler turns the warning into an exception and the boot fails again. [PR #18025] (v7.2.3) [code: app/AppKernel.php:158-177 @7.x]
 
 ### IP lookup, tracking gate and shared helpers
 - IP lookup services are pluggable through `AbstractRemoteDataLookup`/`AbstractLocalDataLookup` and `mautic:iplookup:download`. [PR #964] [PR #1252] (v1.2.3) MaxMind downloads never crash the app. [PR #16137] (v7.1.3)
 - `IpLookupHelper::isRequestTrackable()` is the single tracking gate: false for bots, HEAD, prefetch, `DNT: 1` and `Sec-GPC: 1`. [PR #15844] (v7.1) Bot detection uses Matomo DeviceDetector and `do_not_track_bots` holds only custom extras. [PR #12750] (v7.1)
-- Form submitters the gate rejects (and kiosk-mode submitters) are treated as untracked: no tracked-contact lookup, no stored IP, referer stripped to the page address [PR #17868], and `IpLookupHelper::markVisitorAsUntracked()` keeps the IP out of the audit, point-trigger and campaign logs the submission writes; checking trackability no longer saves the IP of bots or do-not-track addresses. [PR #17899] (both unreleased on 7.x, 7.3.0-rc) [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:176-187 @7.x] [code: app/bundles/FormBundle/Model/SubmissionModel.php:142-149 @7.x]
-- The MaxMind GeoLite2 City download lookup read `location->postalCode`, which is always null, so contacts never got a zip code; it now reads `postal->code`. [PR #18084] (7.2 branch, after 7.2.2)
+- Form submitters the gate rejects (and kiosk-mode submitters) are treated as untracked: no tracked-contact lookup, no stored IP, referer stripped to the page address [PR #17868], and `IpLookupHelper::markVisitorAsUntracked()` keeps the IP out of the audit, point-trigger and campaign logs the submission writes; checking trackability no longer saves the IP of bots or do-not-track addresses. [PR #17899] (both v7.3.0) [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:176-187 @7.x] [code: app/bundles/FormBundle/Model/SubmissionModel.php:142-149 @7.x]
+- The MaxMind GeoLite2 City download lookup read `location->postalCode`, which is always null, so contacts never got a zip code; it now reads `postal->code`. [PR #18084] (v7.2.3)
+- Anonymous totals get a second gate, `isRequestCountable()`: Do Not Track and Global Privacy Control do not stop a count that is linked to nobody, but bots, HEAD and prefetch requests and excluded addresses do. Forwarded headers are honoured only from a trusted proxy so a visitor cannot send one to escape the exclusion list, a request whose trusted-proxy headers conflict is not counted, and the address is checked on an unsaved entity so nothing is stored. [PR #17982] (v7.3.0) [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:304-346 @7.x]
+- Console option validation is shared: `InputHelper::positiveIntegerOption()` throws `InvalidOptionException` instead of each command checking its own options. [PR #18232] (v7.3.0) [code: app/bundles/CoreBundle/Helper/InputHelper.php:600-634 @7.x]
 - Private ranges map to 127.0.0.1 unless `track_private_ip_ranges` is set. [PR #6422]
 - The HTTP client is Guzzle `mautic.http.client`, replacing `joomla/http`. [PR #9833] (v4.0)
 - Charts aggregate in SQL with a minimum one-hour bucket. [PR #1169] [PR #6222]
@@ -284,8 +288,12 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 | `getPublishedByDateExpression()` | 7.2 | 8.0 planned | ORM/DBAL variants | [PR #16970] |
 | `BuilderEvent::addTokensFromHelper()` | 7.2 | 8.0 planned | `getFormattedTokens()` | [PR #15855] |
 | EmojiMap classes, `EmojiHelper` | 7.2 | 8.0 | none | [PR #16992] [PR #17031] |
-| Bootstrap 3.4.1 as native UI | unreleased on 7.x (7.3.0-rc) | 8 planned | Bootstrap 5.3.8 | [PR #17767] |
-| Gravatar by default | — | unreleased on 7.x (7.3.0-rc) | `gravatar_enabled` opt-in | [PR #17781] |
+| Bootstrap 3.4.1 as native UI | 7.3.0 | 8 planned | Bootstrap 5.3.8 | [PR #17767] |
+| Gravatar by default | — | 7.3.0 | `gravatar_enabled` opt-in | [PR #17781] |
+| `SearchHelpEvent` | 7.3.0 | 8.0 | toolbar `quickFilters` option | [PR #18069] |
+| `Mautic.updateLiveSearchButton()`, `#btn-filter` | 7.3.0 | 8.0 planned | search field with its own clear control | [PR #17916] |
+| Per-entity save/delete event classes and constants | — | 8.0 only | `EntityPreSave`/`EntityPostSave`/`EntityPreDelete`/`EntityPostDelete` | [PR #17824] [PR #18346] [PR #18347] [PR #18416] |
+| `.tabs-left`/`.tabs-right`, custom typography classes, BS3 navbar/jumbotron/carousel styles, offcanvas plugin | — | 8.0 only | Bootstrap 5 utilities and components | [PR #18255] [PR #18261] [PR #18267] [PR #18401] |
 | `TranslatorLoader extends Translator` | — | 8.0 only | `MauticResourceTranslator` | [PR #17393] |
 | `Request::get()`, `ClassMetadataInfo` | — | 8.0 only | Explicit bags, `ClassMetadata` | [PR #17309] [PR #17359] |
 
@@ -323,7 +331,7 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 | Fixtures | "No active transaction" on install under PHP 8 | No DDL inside fixtures | [PR #10787] [PR #11701] | 4.2/5.0 |
 | DB | Install failed obscurely without `pdo_mysql` | Cache build fails with a clear message | [PR #13210] | 5.0.2 |
 | Locking | Second Apply reported "changed by someone else" | Version refreshed after each partial save | [PR #15894] | 7.1 |
-| Commands | Cron died with a `flock()` TypeError or silently succeeded | Permanent errors throw; false means contention | [PR #17188] | unreleased on 7.x (7.3.0-rc) |
+| Commands | Cron died with a `flock()` TypeError or silently succeeded | Permanent errors throw; false means contention | [PR #17188] | 7.3.0 |
 | Commands | Overlapping cron runs caused duplicate keys | A second run is refused | [PR #1139] [PR #1867] | 1.2.3 |
 | Commands | Unused-IP delete locked tables | Select IDs, delete by PK in batches | [PR #7491] [PR #10710] | 2.15.2/4.1.2 |
 | CSRF | False "invalid CSRF" on Symfony 5 | `isTokenValid()`, not string compare | [PR #12198] | 5.0 |
@@ -348,11 +356,15 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 | Assets | Stale `libraries.css` overrode new SCSS | Asset generation clears legacy files | [PR #17597] | 7.2.2 |
 | Search | `a   b` (3+ spaces) fataled with `Attempt to assign property "command" on null`, and the saved search broke the list on every load | Empty terms keep the pending filter slot | [PR #17857] | 7.2.2 |
 | Twig | Nested `<form>` in free HTML/free text fields broke the form editor | Builder previews use the `purify_builder_preview` HTML Purifier policy; published output unchanged | [PR #17796] | 7.2.2 |
-| Boot | An unreadable directory under `plugins/` gave HTTP 500 before logging was up | Skip it and `error_log()` the path | [PR #18025] | 7.2 branch, after 7.2.2 |
-| UI | Sorting `/s/contacts?search=alice` sent `search=alice?tmpl=list` | Keep the query string; wait for a pending search | [PR #18095] | 7.2 branch, after 7.2.2 |
-| IP lookup | MaxMind download lookup never returned a zip code | Read `postal->code` | [PR #18084] | 7.2 branch, after 7.2.2 |
-| Translations | Non-200 language list response logged an empty status code and a PHP warning | Log `getStatusCode()` | [PR #18086] | 7.2 branch, after 7.2.2 |
-| UI | Bootstrap 5 tooltips from plugin-supplied legacy `data-toggle` markup lost their title and placement | Mirror legacy attributes before constructing the instance | [PR #17829] [PR #17830] | unreleased on 7.x (7.3.0-rc) |
+| Boot | An unreadable directory under `plugins/` gave HTTP 500 before logging was up | Skip it and `error_log()` the path | [PR #18025] | 7.2.3 |
+| UI | Sorting `/s/contacts?search=alice` sent `search=alice?tmpl=list` | Keep the query string; wait for a pending search | [PR #18095] | 7.2.3 |
+| IP lookup | MaxMind download lookup never returned a zip code | Read `postal->code` | [PR #18084] | 7.2.3 |
+| Translations | Non-200 language list response logged an empty status code and a PHP warning | Log `getStatusCode()` | [PR #18086] | 7.2.3 |
+| Security | The `^/api` access rule also matched public paths that only start with `/api` | Rule is `^/api(?:/\|$)` | [PR #18058] | 7.2.3 |
+| Config | With `local_root` set, `images_root` and other explicit per-path roots were ignored (since 7.2.0) | Explicit `<name>_root`, then `local_root`, then project root; root matched only at the start of the path | [PR #17023] [PR #17954] | 7.2.4 |
+| Reports | Changing a multiselect dynamic filter failed with `Input value "value" contains a non-scalar value.` | `setListFilters()` reads `value` from the raw query array | [PR #18252] | 7.3.0 |
+| A/B tests | A variant's explicit weight was replaced by an equal split, and rounding could push published weights over the total | Keep an explicit weight, cap each rounded weight at what is left, flag percentages above 100 and negative weights as configuration errors | [PR #18417] | 7.3.0 |
+| UI | Bootstrap 5 tooltips from plugin-supplied legacy `data-toggle` markup lost their title and placement | Mirror legacy attributes before constructing the instance | [PR #17829] [PR #17830] | 7.3.0 |
 | URLs | Dots in query keys became underscores | Guzzle query parsing | [PR #15725] [PR #15744] | 7.1 |
 | Input | `iconv` notices on emoji input | `mb_check_encoding` detection | [PR #13572] [PR #15006] | 5.2.6 |
 | Sanitiser | Doctype duplicated on every save | Cleaning is idempotent | [PR #9108] [PR #9516] | 4.4.6 |
@@ -381,9 +393,10 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 | 7.2.0 | `services.php` wave; `final` sweep; SCSS and AssetMapper; container smoke test; `#[AutowireIterator]`; container-by-name ban; env precedence; theme sandbox; PHPUnit 11 | [PR #16843] [PR #16754] [PR #16143] [PR #16747] [PR #16776] [PR #16737] [PR #17072] [PR #16238] [PR #16891] |
 | 7.2.1 | Deprecated aliases restored; AssetMapper webroot; update ZIP contents | [PR #17251] [PR #17300] |
 | 7.2.2 | Per-request `DateTimeHelper` timezone; sandbox denylist dropped; `libraries.css` regenerated; search with runs of spaces fixed; builder-preview purifier | [PR #17627] [PR #17620] [PR #17597] [PR #17857] [PR #17796] |
-| 7.2 branch, after 7.2.2 | Unreadable plugin directories skipped at boot; list sort keeps the query string; MaxMind zip code | [PR #18025] [PR #18095] [PR #18084] |
-| unreleased on 7.x (7.3.0-rc) | Privacy Centre; search events; Bootstrap 5.3.8 with BS3 layer; lock errors throw; core on Bootstrap 5 markup and native JS; Chart.js 4; elFinder permission; favourite themes AJAX action; `SearchHelpEvent` deprecated; untracked submitters keep no IP | [PR #17781] [PR #17281] [PR #17767] [PR #17188] [PR #17830] [PR #17917] [PR #17870] [PR #18138] [PR #18069] [PR #17899] |
-| 8.0 only | ORM 3 preparation; `Request::get()` removed; Symfony 8.1; translator decorator | [PR #17359] [PR #17309] [PR #17392] [PR #17393] |
+| 7.2.3 | Unreadable plugin directories skipped at boot; list sort keeps the query string; MaxMind zip code; `^/api` access rule bounded | [PR #18025] [PR #18095] [PR #18084] [PR #18058] |
+| 7.2.4 | Explicit path roots win over `local_root`; Symfony 7.4.24 lock | [PR #17954] [PR #18394] |
+| 7.3.0 | Privacy Centre; search events; Bootstrap 5.3.8 with BS3 layer; lock errors throw; core on Bootstrap 5 markup and native JS; Chart.js 4; elFinder permission; favourite themes AJAX action; `SearchHelpEvent` deprecated; untracked submitters keep no IP; search-input list search; component set with `3.components.js`; segmented control form type; `isRequestCountable()`; console option validators; brand heading font | [PR #17781] [PR #17281] [PR #17767] [PR #17188] [PR #17830] [PR #17917] [PR #17870] [PR #18138] [PR #18069] [PR #17899] [PR #17916] [PR #18201] [PR #18293] [PR #17982] [PR #18232] [PR #18482] |
+| 8.0 only | ORM 3 preparation; `Request::get()` removed; Symfony 8.1; translator decorator; generic entity lifecycle events; parallel test runs | [PR #17359] [PR #17309] [PR #17392] [PR #17393] [PR #17824] [PR #18432] |
 
 ## 6. Platform requirements timeline
 
@@ -403,7 +416,8 @@ Current behaviour is specified in `behaviour.md`, which is code-verified and win
 | 7.0 | ~8.2 (to 8.4.99) | 7.4 | MySQL 8.4.0 / MariaDB 10.11 minimum | oauth-server-bundle 5.x | [PR #14689] [PR #14887] |
 | 7.1 | 8.5 supported | — | — | — | [PR #15721] |
 | 7.2.0 | 8.2 floor (PHPUnit 11) | 7.4 | ORM 2.20, DBAL 3.7 | SCSS, AssetMapper, `twbs/bootstrap-sass` 3.4.1 | [PR #16891] [PR #16143] |
-| unreleased on 7.x (7.3.0-rc) | — | — | — | Bootstrap 5.3.8 plus BS3 layer; Chart.js 4.6.1 | [PR #17767] [PR #17917] |
+| 7.2.4 | — | 7.4.24 locked | — | — | [PR #18394] |
+| 7.3.0 | — | 7.4.24 locked | — | Bootstrap 5.3.8 plus BS3 layer; Chart.js 4.6.1 | [PR #17767] [PR #17917] [PR #18397] |
 | 8.0 only | — | 8.1 | ORM 3, DBAL 4 | — | [PR #17392] [PR #17359] |
 
 The 4.4, 5.0, 6.0 and 7.0 PHP and Symfony constraints were read from `app/composer.json` and `app/release_metadata.json` at those git tags; the 5.0 row corrects the inputs, which said PHP 8.1. The current values are in the 7.x snapshot. [code: app/composer.json:18-116 @7.x] [code: app/release_metadata.json:4-7 @7.x]
@@ -473,5 +487,6 @@ Review and testing
 
 ## 10. Coverage
 - 19 chunk analyses: core-platform 1–3 (214 PRs) and core-foundation 1–16 (1,310 PRs), 1,524 PRs in all; core-foundation chunk 9 appeared in both digests and is counted once. [PR #12395] [PR #13380]
+- Delta of 2026-12-09: the core-foundation bucket (24 PRs merged 2026-11-23 to 2026-12-09) plus the other PRs from that period that touch CoreBundle or `app/config`; feature behaviour in them (tracking preference, Focus consent, asset counts, form submission clean-up) was left to the feature skills. [PR #15915] [PR #18559]
 - About 1,200 were substantive; the rest were release merges, typo fixes, mechanical Rector or CS series, and UI-only tweaks. A further 869 noise PRs were excluded upstream before chunking. [PR #16486] [PR #17516]
 - Items that belong to feature skills (tracking, emails, contacts, segments, forms, campaigns, themes, API, users, i18n, cron, dashboard) were routed there and are not repeated here. [PR #17781]
