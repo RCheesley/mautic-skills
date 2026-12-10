@@ -165,6 +165,7 @@ Worked examples: bitwise `52` = view 4 + edit 16 + create 32 (standard) [code: a
 | `category:categories` | Std | [code: app/bundles/CategoryBundle/Security/Permissions/CategoryPermissions.php:17 @7.x] |
 | `channel:categories` | Std | [code: app/bundles/ChannelBundle/Security/Permissions/ChannelPermissions.php:17 @7.x] |
 | `channel:messages` (Marketing Messages) | Ext | [code: app/bundles/ChannelBundle/Security/Permissions/ChannelPermissions.php:18 @7.x] |
+| `core:file_manager` (7.3.0+) | custom `{full: 1024}`; enforced for every elFinder controller by `ElFinderSubscriber` | [code: app/bundles/CoreBundle/Security/Permissions/SystemPermissions.php:17,28 @7.x] [code: app/bundles/CoreBundle/EventListener/ElFinderSubscriber.php:30-50 @7.x] |
 | `core:themes` | Std | [code: app/bundles/CoreBundle/Security/Permissions/SystemPermissions.php:16 @7.x] |
 | `dynamiccontent:categories` | Std | [code: app/bundles/DynamicContentBundle/Security/Permissions/DynamicContentPermissions.php:17 @7.x] |
 | `dynamiccontent:dynamiccontents` | Ext | [code: app/bundles/DynamicContentBundle/Security/Permissions/DynamicContentPermissions.php:18 @7.x] |

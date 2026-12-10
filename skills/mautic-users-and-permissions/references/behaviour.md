@@ -10,7 +10,7 @@ User whose Role has Full System Access (`is_admin = 1`).
 3. User records and CRUD (B30–B44, B145)
 4. Invitations (B45–B48)
 5. Profile, preferences, timezone and locale (B49–B57, B144)
-6. Roles (B58–B68)
+6. Roles (B58–B68, B146)
 7. Permission evaluation framework (B69–B90)
 8. API authentication and the Users/Roles API (B91–B104)
 9. Plugin, SSO and SAML authentication (B105–B115)
@@ -173,6 +173,8 @@ B66. The Role list shows a per-Role User count, sortable as `user_count`. [code:
 B67. Role search commands: `is:admin`, `name:`. [code: app/bundles/UserBundle/Entity/RoleRepository.php:107-139,185-193 @7.x]
 
 B68. On upgrade to 7.2.0, migration `Version20260501090000` gives every non-admin Role that has `lead:leads` levels but no `lead:notes` entry a mapped `lead:notes` set, so Notes access matches Contact access. [code: app/migrations/Version20260501090000.php @7.x] [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#contact-permissions]
+
+B146. New in 7.3.0: the file manager (elFinder, opened from the text editor's image and file browser, the builders' media manager and the "Upload" button for MMS media on a Text Message) needs the Core permission "File Manager - User has access to" (`core:file_manager`, a single `full` level, bit 1024). Every request to an elFinder controller (`/elfinder`, `/efconnect`, `/elfinder.main.js`) from a User without it gets HTTP 403; admins pass as usual. Before 7.3.0 any logged-in User could open it. On upgrade, migration `Version20261015121426` grants `core:file_manager:full` to every non-admin Role that has `create`, `editown`, `editother` or `full` on Emails, Landing Pages, Assets or Dynamic Content, and leaves other Roles without it. Roles created after the upgrade must be given it by hand. It writes through the ORM in `postUp()` and returns early under `--dry-run`. The same permission and migration are on 8.x. [code: app/bundles/CoreBundle/Security/Permissions/SystemPermissions.php:13-29 @7.x] [code: app/bundles/CoreBundle/EventListener/ElFinderSubscriber.php:30-50 @7.x] [code: app/migrations/Version20261015121426.php:17-64 @7.x] [code: app/bundles/CoreBundle/Assets/js/11.editor.js:8,412 @7.x] [code: app/bundles/CoreBundle/Assets/js/4.builder.js:63-68 @7.x] [code: app/bundles/SmsBundle/Resources/views/Sms/form.html.twig:39 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:733 @7.x] [code: app/bundles/CoreBundle/Tests/Functional/Controller/ElFinderControllerTest.php:23-56 @7.x] [PR #17870]
 
 ## 7. Permission evaluation framework
 
