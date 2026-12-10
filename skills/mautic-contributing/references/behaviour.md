@@ -29,29 +29,45 @@ A.1 Branch roles. `a` is the current major, `b` the current minor, `c` the futur
 enhancements, `a.b` takes bug fixes, `c.x` takes changes with backward-compatibility (BC) breaks.
 [code: .github/PULL_REQUEST_TEMPLATE.md:1-11 @7.x]
 
-A.2 Current mapping (2026-11): `7.x` is the default branch and takes features for 7.3; `7.2` is the newest maintenance
-branch for bug fixes (7.2.2 released 2026-10-26, next patch milestone 7.2.3; older `7.1`, `7.0`, `6.0`, `5.2` branches
-also exist); `8.x` is the next major and takes BC breaks. The PR template did not change between the two snapshots.
-[PR #17934] [PR #18010] [PR #18069]
+A.2 Current mapping (2026-12): `7.x` is the default branch and takes features for the next 7.x minor; 7.3.0 was tagged
+from it on 2026-12-09, and a `7.3` branch now exists at the same commit as `7.x` and the tag, so `7.3` is the `a.b`
+branch for bug fixes to 7.3. The `7.2` branch shipped 7.2.3 (2026-11-25) and 7.2.4 (2026-12-09), both merged into
+7.3.0; older `7.1`, `7.0`, `6.0`, `5.2` branches also exist. `8.x` is the next major and takes BC breaks. The PR
+template did not change between the snapshots. Milestones seen on merged PRs: 7.2.3 and 7.2.4 on `7.2`, 7.3.0 on
+`7.x`, 8.0.0-alpha on `8.x`. [PR #17934] [PR #18010] [PR #18069] [PR #18345] [PR #18556] [PR #18557]
+[code: git tag @7.x] [code: git branch -r @7.x] [code: app/release_metadata.json:2-3 @7.x]
+
+A.2a Planned releases, from the GitHub milestones on mautic/mautic as read on 2026-12-09 (see SOURCES.md; due dates
+are plans and they move): patch milestones 7.3.1 (due 2027-03-22), 7.3.2 (2027-04-19), 7.3.3 (2027-05-24), 7.3.4
+(2027-07-26), 7.3.5 (2027-10-18), 7.3.6 (2028-01-31) and 7.3.7 (2028-04-24) are open and empty; 8.0.0-alpha (due
+2027-01-25) is open with 511 closed and 15 open items; 8.0.0-beta (2027-04-19), 8.0.0-rc (2027-07-26), 8.0.0
+(2027-10-18) and 8.1.0 (2028-01-31) are open and empty. There is no milestone for a 7.4 minor. No PR had been merged
+with base `7.3` by 2026-12-09, and what `7.x` builds next is not stated in the git refs, the PR template or the docs.
+[unverified] Whether `7.2` receives another patch is also unstated: on 2026-11-26 a maintainer
+wrote that no new 7.2 patch versions would be released because 7.3 was due the next week, but 7.2.4 was tagged on
+2026-12-09 with a Symfony 7.4.24 lock update, two product fixes and two workflow fixes. [PR #18394] [PR #17954]
+[PR #18461] [PR #18551] [PR #18562] [PR #18556]
 [code: .github/PULL_REQUEST_TEMPLATE.md:1-11 @7.x] (branch list from `git branch -a`, recorded in
 analysis migrations-upgrades-releases §9.C.3)
 
 A.3 Submit a bug fix against the lowest maintained branch where it applies. Lower branches are merged upward regularly,
 so upper branches receive the fix. [code: .github/PULL_REQUEST_TEMPLATE.md:30-36 @7.x]
 
-A.4 Only the 7.2.x series is listed as supported in the bug-report form; 7.1.x, 7.0.x, 6.0.x, 5.x, 4.x and 3.3.x are
-labelled "(not supported)". The authoritative support matrix is https://www.mautic.org/mautic-releases.
+A.4 In the 7.3.0 tag the bug-report form still lists only the 7.2.x series as supported and has no 7.3.x entry; 7.1.x,
+7.0.x, 6.0.x, 5.x, 4.x and 3.3.x are labelled "(not supported)". The 8.x form was updated on 2026-12-09: it lists
+"7.3.x series" first and marks 7.2.x "(not supported)". [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:27-28 @8.x]
+[PR #18565] The authoritative support matrix is https://www.mautic.org/mautic-releases.
 [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:24-41 @7.x] [code: README.md:77 @7.x] [code: SECURITY.md:17-21 @7.x]
-In practice a non-security bug fix today targets `7.2`. Security fixes also go to `5.2` and `6.0` as `[5.2]`/`[6.0]`
+In practice a non-security bug fix targeted `7.2` until 7.3.0; by the template rule it now targets `7.3` (A.2). Security fixes also go to `5.2` and `6.0` as `[5.2]`/`[6.0]`
 PRs, although the bug form marks those series not supported: 5.2.12 and 6.0.10 were released with 7.2.2 on 2026-10-26.
 [PR #17880] [PR #17881] [PR #17932] [PR #17933] [code: SECURITY.md:23-25 @7.x]
 
 A.5 Semantic versioning: breaking database changes only in majors; additive database changes may appear in minors.
 [kb: https://kb.mautic.org/article/understanding-migrations-and-schema-update-with-doctrine-in-mautic.html]
 
-A.6 Observed release content confirms A.5: 7.1.0 added 9 migrations and 7.2.0 added 13, while the 7.2.1 and 7.2.2 patch
-releases added none. After 7.2.2 the `7.2` branch fixed two existing migrations that broke upgrades (fixes to existing
-migrations in a patch, see pr-history.md section 13). [PR #17274] [PR #17907] Treat a migration in a patch-branch PR as exceptional and justify it in the PR description.
+A.6 Observed release content confirms A.5: 7.1.0 added 9 migrations, 7.2.0 added 13 and 7.3.0 added 7, while the
+7.2.1, 7.2.2, 7.2.3 and 7.2.4 patch releases added none. 7.2.3 fixed two existing migrations that broke upgrades (fixes
+to existing migrations in a patch, see pr-history.md section 13). [PR #17274] [PR #17907] [code: app/migrations/ @7.2.4] Treat a migration in a patch-branch PR as exceptional and justify it in the PR description.
 [code: app/migrations/ @7.x] (per-tag catalogue in analysis migrations-upgrades-releases §9.A.20)
 
 A.7 Release cadence: bug-fix releases monthly, feature releases quarterly, breaking changes about once a year.
@@ -61,7 +77,7 @@ A.8 What may go where (synthesis of A.1-A.7):
 
 | Change | Branch | Release type |
 |---|---|---|
-| Bug fix, regression fix, no new behaviour, no schema change | lowest maintained `a.b` (now `7.2`) | patch `a.b.Z` |
+| Bug fix, regression fix, no new behaviour, no schema change | lowest maintained `a.b` (`7.3` since 7.3.0; see A.2a for `7.2`) | patch `a.b.Z` |
 | Feature, enhancement, new option, new event, additive schema change (new column/table/index) | `a.x` (now `7.x`) | minor `a.Y.0` |
 | Deprecation (old API kept working, alternative added) | `a.x` | minor |
 | Removal of deprecated code, signature change, renamed/removed service, event constant, route, column or config key, platform bump | `c.x` (now `8.x`) | major |
@@ -73,11 +89,16 @@ https://contribute.mautic.org/en/latest/contributing/developer.html#backward-com
 [code: .agents/skills/mautic-dev/SKILL.md:50 @7.x]
 
 A.9 Tags are `X.Y.Z` plus pre-releases `X.Y.0-alpha`, `-beta`, `-rc`, `-rc2`. Observed: 7.0.0 on 2026-01-20, 7.1.0 on
-2026-04-14, 7.2.0 on 2026-09-02, 7.2.1 on 2026-09-23, 7.2.2 on 2026-10-26. [code: git tag @7.x] (analysis §9.C.4)
+2026-04-14, 7.2.0 on 2026-09-02, 7.2.1 on 2026-09-23, 7.2.2 on 2026-10-26, 7.2.3 on 2026-11-25, 7.2.4 and 7.3.0 on
+2026-12-09 (dates of the tagged commits). [code: git tag @7.x] (analysis §9.C.4)
 
 A.10 Releasing: the pushed tag must equal `app/release_metadata.json` `version`, so `version` and `announcement_url` are
 bumped before tagging; the workflow builds a DRAFT GitHub release and tests a fresh install and an update from
-`minimum_mautic_version`. [code: .github/workflows/release.yml:38-47,78-104,185-251 @7.x]
+`minimum_mautic_version`. [code: .github/workflows/release.yml:38-47,78-104,185-251 @7.x] Since 7.3.0 the m.mautic.org
+asset is registered by a separate workflow when a maintainer publishes the draft, after it re-checks that the release
+is stable and both install tests passed. [code: .github/workflows/upload-release-asset.yml:7-68 @7.x] [PR #18563] A
+tag can be moved before the release is published: 7.2.4 was re-pointed to include a workflow fix merged after the
+release-prep PR. [PR #18559] [PR #18562]
 
 A.11 Release notes are grouped by PR labels: `bc-break` (Breaking Changes), `refactoring`, `security`,
 `feature`/`enhancement`, `bug`/`regression`; `chore` and `github-actions` are excluded. Label PRs accordingly.
@@ -88,7 +109,10 @@ A.12 There are no `UPGRADE-7.1.md` or `UPGRADE-7.2.md` files; BC notes for a maj
 [code: UPGRADE-8.0.md @8.x]
 
 A.13 Branch topology: `7.x` is not an ancestor of `8.x`. Forward merges so far: 7.2.0 → 8.x ([PR #17253], 138
-conflicting files), 7.2.2 → 8.x on 2026-11-03 [PR #18036], and 7.x up to #15680 → 8.x on 2026-11-17 [PR #18236]. The last
+conflicting files), 7.2.2 → 8.x on 2026-11-03 [PR #18036], and 7.x up to #15680 → 8.x on 2026-11-17 [PR #18236]. The
+next forward merge is pending: 7.2.3, 7.2.4 and 7.3.0 will all be ported and count as part of 8.x, but are not on the
+8.x snapshot yet (for example its core-lib manifest does not yet carry the 7.2.3 `symfony/error-handler` conflict).
+[code: app/composer.json:118-120 @8.x] The 2026-11-17 merge
 was squash-merged, so git ancestry still does not show which 7.x commits are on 8.x; compare content. Each merge adapts
 the 7.x change to 8.x structure (route attributes, `#[AsEventListener]`, class dispatch). A 7.x fix is not on 8.x until
 the next forward merge, so maintainers open `[8.x]` "Backport of #N" PRs for fixes 8.x needs sooner. [PR #18135] [PR #18136]
@@ -100,7 +124,9 @@ resolve conflicts with `git add` and `git rebase --continue`.
 
 A.15 As with `[8.x]` backports (A.13), a `7.2` fix that 7.x needs before the next 7.2 → 7.x merge (for example to unblock 7.x CI) gets a `[7.x]`
 counterpart PR. Merge-up PRs are titled "Merge 7.2.2 into 7.x" or "Merge 7.x into 8.x <date>" and labelled `chore`
-only. [PR #17918] [PR #18064] [PR #18065] [PR #17953] [code: .coderabbit.yaml:45-46 @7.x]
+only. [PR #17918] [PR #18064] [PR #18065] [PR #17953] [code: .coderabbit.yaml:45-46 @7.x] Each 7.2 patch tag was merged
+into `7.x` before 7.3.0: 7.2.3 on 2026-11-26 [PR #18382] and 7.2.4 on 2026-12-09 [PR #18559], so 7.3.0 contains every
+7.2.3 and 7.2.4 fix. [code: git tag --contains @7.x]
 
 ## B. Pull request content (the template)
 
@@ -196,22 +222,25 @@ PHPStan fails. After adding a plugin entity, clear `var/cache/prod` and `var/php
 C.11 CodeRabbit reviews every PR on every base branch, with path instructions for PHP (BC, DI, queries, permissions),
 `**/Tests/**` (prefer `MauticMysqlTestCase` for DB behaviour, flag mock-only assertions, order- or time-dependent tests),
 Codeception tests (no fixed delays, `AcceptanceTester::TIMEOUT`, no shared data, no JS clicks), migrations,
-translations, Twig, JS, workflows and `UPGRADE-*.md`. [code: .coderabbit.yaml:3-16,136-235 @7.x] The Codeception
-instruction is on `7.2` and `7.x`. [PR #18063] [PR #18064]
+translations, Twig, JS, workflows and `UPGRADE-*.md`. [code: .coderabbit.yaml:3-16,136-267 @7.x] The Codeception
+instruction shipped in 7.2.3 and 7.3.0. [PR #18063] [PR #18064] Since 7.3.0 the `**/Tests/**` and Codeception
+instructions also ask it to review the value of each added test and to suggest removing tests that duplicate coverage
+or only lock in static data or low-impact presentation details; being a regression test, or failing without the
+change, is not by itself a reason to keep one. [code: .coderabbit.yaml:164-174,199-208 @7.x] [PR #18463]
 
-C.12 SonarCloud is not a project check on 7.x any more: [PR #17923] (7.x, unreleased 7.3) removed `.sonarcloud.properties`
+C.12 SonarCloud is not a project check on 7.x any more: [PR #17923] (7.3.0) removed `.sonarcloud.properties`
 and the mautic-dev note, citing CodeRabbit as the replacement. Duplicated code is no longer gated automatically.
 [code: .agents/skills/mautic-dev/SKILL.md:24-30 @7.x]
 
 C.13 `rector/rector` is pinned to `dev-main`, so new Rector findings can appear after a rebase without any Mautic change.
 [code: composer.json:45 @7.x]
 
-C.14 On 7.x (unreleased, 7.3) CodeRabbit also applies labels from the existing set, with one type label (`bug`,
+C.14 Since 7.3.0 CodeRabbit also applies labels from the existing set, with one type label (`bug`,
 `enhancement`, `feature`, `refactoring`, `chore`) per PR [PR #18198], and runs a "PR template" pre-merge check in
 warning mode: the five Q/A rows answered with exactly one of ✔️ or ❌, a Description with text, and at least one test
 step beyond the Codespaces step. Merge-up PRs always pass. Title, description and issue checks are off.
-[code: .coderabbit.yaml:35-135,247-284 @7.x] [PR #18240] For issues it posts duplicates, related work, labels
-(type, one of T1/T2/T3, triage state, area) and an implementation plan. [code: .coderabbit.yaml:289-330 @7.x]
+[code: .coderabbit.yaml:35-135,268-305 @7.x] [PR #18240] For issues it posts duplicates, related work, labels
+(type, one of T1/T2/T3, triage state, area) and an implementation plan. [code: .coderabbit.yaml:310-351 @7.x]
 
 ## D. Coding standards
 
@@ -288,9 +317,11 @@ F.2 `withTypeGuardedClasses` protects the signatures of the common controllers, 
 `AbstractIntegration` and `CrmAbstractIntegration`, because plugins extend them. [code: rector.php:27-41 @7.x]
 
 F.3 `reportUnusedSkips()` is on: a skip entry that no longer matches fails. Add skips sparingly.
-[code: rector.php:55-129 @7.x] Skips also protect BC where `withTypeGuardedClasses` does not reach: `UserProvider` is
+[code: rector.php:55-134 @7.x] Skips also protect BC where `withTypeGuardedClasses` does not reach: `UserProvider` is
 skipped for `ReturnTypeFromStrictTypedCallRector` so `saveUser()` stays compatible with authentication plugins that
-override its untyped return. [code: rector.php:58-61 @7.x] [PR #18117]
+override its untyped return. [code: rector.php:58-61 @7.x] [PR #18117] Since 7.3.0 `IpLookupHelper` is skipped for
+`StringReturnTypeFromStrictStringReturnsRector` for the same reason: plugins override the public
+`getIpAddressFromRequest()`. [code: rector.php:75-78 @7.x] [PR #17982]
 
 F.4 Run `ddev composer rector` (rewrites files) and commit the result; CI runs `bin/rector --dry-run`.
 [code: .github/workflows/tests.yml:250-253 @7.x]
@@ -315,16 +346,16 @@ G.4 Every console command has `#[AsCommand(name: ..., description: ...)]`; every
 G.5 New 7.x code should already avoid what 8.x removes: `*Events::CONST` as subscriber keys or as the second
 `dispatch()` argument, `CacheStorageHelper`, `Core\Controller\FormController`, `services`/`menus`/`models` arrays in
 `config.php`, string service ids, `Request::get()`, `$this->_em` in repositories, constraint option arrays.
-[code: UPGRADE-8.0.md:205,243,295,386 @8.x] [code: UPGRADE-8.0.md:596-1000 @8.x]
+[code: UPGRADE-8.0.md:211,249,301,392 @8.x] [code: UPGRADE-8.0.md "Changed code" @8.x]
 
 ## H. Schema changes (entity metadata AND migration)
 
 H.1 Fresh installs and functional tests build the schema from ORM metadata (`SchemaTool`) and mark every migration as
 executed without running it; existing installs change only through migrations. Every schema change must therefore exist
 twice, with identical names and types: in the entity's `loadMetadata()` and in a migration.
-[code: app/bundles/InstallBundle/Install/InstallService.php:528-547 @7.x]
+[code: app/bundles/InstallBundle/Install/InstallService.php:531-550 @7.x]
 [code: app/bundles/InstallBundle/Helper/SchemaHelper.php:142 @7.x]
-[code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x]
+[code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x]
 
 H.2 Entity side: `public const TABLE_NAME`, `loadMetadata()` with `ClassMetadataBuilder` (`setTable(self::TABLE_NAME)`,
 `createField()->columnName()`, `addIndex()`, `addNullableField`, `addUuid`, `addVersionField`).
@@ -415,7 +446,7 @@ after the GrapesJS plugin `ddev gjs-build`. Generated files are gitignored and m
 
 J.2 Root scaffolded files (`.env`, `.gitignore`, `webpack.config.js`, `importmap.php`, `package.json`,
 `package-lock.json`, `tsconfig.json`, `index.php`, `.htaccess`, `robots.txt`, `bin/console`, `patches/*`) change together
-with their twin in `app/assets/scaffold/files/`. [code: app/composer.json:116-137 @7.x]
+with their twin in `app/assets/scaffold/files/`. [code: app/composer.json:134-162 @7.x]
 [code: .github/workflows/tests.yml:265-277 @7.x]
 
 ## K. Documentation expectations
@@ -480,7 +511,7 @@ M.6 Agent skills for the core repo live in `.agents/skills/` (symlinked from `.c
 ignores dot-directories, new skills are added with `git add -f`. [code: AGENTS.md:137-143 @7.x]
 
 M.7 Before building or changing any UI, read `DESIGN.md` in the repository root (design tokens, typography, layout,
-components, accessibility), added on 7.x for 7.3. [code: AGENTS.md:100-102 @7.x] [PR #17879]
+components, accessibility), new in 7.3.0. [code: AGENTS.md:100-102 @7.x] [PR #17879]
 
 M.8 PRs written with coding agents are merged through normal review; several delta PRs end with "Generated with Claude
 Code" and were reviewed and merged by maintainers. The repository has no written AI-contribution policy in the PR
@@ -522,7 +553,7 @@ O.2 Always pass `-c app/phpunit.xml.dist` (or use `composer test`); it sets `KER
 O.3 Prefer the real route or command over calling a service, and never mock objects without service dependencies
 (events, entities). [code: .github/prompts/write-test.prompt.md:17-18 @7.x]
 
-O.3a `AGENTS.md` test rules (7.x, unreleased 7.3): never read source files by path to reach internals, never assert a
+O.3a `AGENTS.md` test rules (new in 7.3.0): never read source files by path to reach internals, never assert a
 stubbed helper's exact call arguments, order or hard-coded style values, and never add globals or exports only for a
 test; assert the observable result through the public entry point. [code: AGENTS.md:95-98 @7.x] [PR #17955]
 
@@ -552,9 +583,9 @@ https://www.mautic.org/mautic-security-team/how-to-report-a-security-issue; `MAI
 https://mautic.org/security/reporting-a-security-issue/. All require private reporting; prefer the GitHub security tab.
 [code: SECURITY.md:32 @7.x] [code: .github/CONTRIBUTING.md:3 @7.x] [code: MAINTAINERS.md:3 @7.x]
 
-P.6 Stale governance: `README.md` links to the `6.x` branch; `RELEASE_LEADS.md` has no 7.1/7.2 schedule and wrong 7.0 dates;
+P.6 Stale governance: `README.md` links to the `6.x` branch; `RELEASE_LEADS.md` has no 7.1, 7.2 or 7.3 schedule and wrong 7.0 dates;
 `.github/CODEOWNERS` assigns EmailBundle to @mabumusa1, who is on the maintainers' honor roll, not the current list;
-`MAINTAINERS.md` links `CONTRIBUTING.md` at the root, which lives in `.github/`. [code: README.md:17,120,416 @7.x]
+`MAINTAINERS.md` links `CONTRIBUTING.md` at the root, which lives in `.github/`. [code: README.md:17,120,418 @7.x]
 [code: RELEASE_LEADS.md @7.x] [code: .github/CODEOWNERS @7.x] [code: MAINTAINERS.md @7.x]
 
 P.7 Open: whether e2e tests are required for every UI PR or only "for UI changes" (AGENTS.md wording). [unverified]

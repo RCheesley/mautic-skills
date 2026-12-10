@@ -50,7 +50,7 @@ Scripts [code: composer.json:164-212 @7.x]:
 | `rector` | `bin/rector process --ansi` |
 | `githooks` | copies `build/hooks/pre-commit` and `post-checkout` into `.git/hooks/` |
 
-`extra.patches` patches `twig/twig` to make `IntegrationTestCase` data providers static for PHPUnit 11 [code: composer.json:252-256 @7.x].
+`extra.patches` patches `twig/twig` to make `IntegrationTestCase` data providers static for PHPUnit 11 [code: composer.json:232-236 @7.x].
 
 ## 2. PHPUnit configuration and extensions
 
@@ -82,7 +82,7 @@ Scripts [code: composer.json:164-212 @7.x]:
 
 ## 4. Base classes and helpers (`app/bundles/CoreBundle/Test/`)
 
-`AbstractMauticTestCase` (extends Symfony `WebTestCase`) [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:32-223 @7.x]:
+`AbstractMauticTestCase` (extends Symfony `WebTestCase`) [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:30-214 @7.x]:
 
 | Member | Lines | Purpose |
 |---|---|---|
@@ -90,12 +90,12 @@ Scripts [code: composer.json:164-212 @7.x]:
 | `$configParams` | 52-61 | config overrides (defaults listed in behaviour.md 2.4) |
 | `$clientOptions`, `$clientServer`, `$authenticateApi` | 32-65 | client construction; basic auth when `$authenticateApi` |
 | `getMailerMessage()`, `getMailerMessagesByToAddress()` | 70-93 | static mailer readers |
-| `setUp()`, `setUpSymfony()`, `tearDown()` | 95-128 | kernel boot, exception-handler restore |
-| `loginUser()`, `logoutUser()` | 130-139 | firewall `mautic`; `/s/logout` |
-| `loadFixtures()`, `loadFixtureFiles()` | 141-155 | Liip database tool, append by default |
-| `applyMigrations()` | 157-165 | marks all migrations executed |
-| `setCsrfHeader()`, `getCsrfToken()`, `createAjaxHeaders()` | 172-195 | CSRF and AJAX headers |
-| `testSymfonyCommand()` | 200-223 | `CommandTester` with auto `--bypass-locking` |
+| `setUp()`, `setUpSymfony()` | 95-118 | kernel boot; no `tearDown()` override since 7.2.3 [PR #18053] |
+| `loginUser()`, `logoutUser()` | 120-129 | firewall `mautic`; `/s/logout` |
+| `loadFixtures()`, `loadFixtureFiles()` | 134-145 | Liip database tool, append by default |
+| `applyMigrations()` | 147-155 | marks all migrations executed |
+| `setCsrfHeader()`, `getCsrfToken()`, `createAjaxHeaders()` | 162-188 | CSRF and AJAX headers |
+| `testSymfonyCommand()` | 190-213 | `CommandTester` with auto `--bypass-locking` |
 
 `MauticMysqlTestCase` [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:20-406 @7.x]:
 
@@ -145,7 +145,7 @@ Helper traits and classes:
 | Others | `FormBundle/Tests/FormTestHelperTrait`, `SmsBundle/Tests/SmsTestHelperTrait`, `PointBundle/Tests/Functional/TriggerTrait`, `NotificationBundle/Tests/NotificationTrait`, `AssetBundle/Tests/RemoteFileServerTrait`, `CoreBundle/Tests/Twig/TwigIntegrationTestTrait`, `UserBundle/Tests/Traits/CreateEntityTrait`, `UserBundle/Tests/Controller/LoginUserWithSamlTrait` | area helpers |
 [code: app/bundles/CoreBundle/Tests/Functional/ @7.x]
 
-Counts at 7.x (`838c9c772ec`), over `*Test.php` files in `app/bundles` and `plugins` (`git ls-tree` and `git grep -l`): 1370 test files, 468 extend `MauticMysqlTestCase`, 14 extend `AbstractMauticTestCase` directly, 253 use `#[DataProvider]`, 99 set `$useCleanupRollback` false, 0 declare a non-final `class ...Test`. The same method at the previous snapshot `419a08a9b35` gives 1301, 438, 15, 222, 86 and 0 [code: app/bundles/ @7.x].
+Counts at 7.x (tag 7.3.0), over `*Test.php` files in `app/bundles` and `plugins` (`git ls-tree` and `git grep -l`): 1397 test files, 484 extend `MauticMysqlTestCase`, 14 extend `AbstractMauticTestCase` directly, 265 use `#[DataProvider]`, 109 set `$useCleanupRollback` false, 0 declare a non-final `class ...Test`. The same method at the previous snapshots gives 1370, 468, 14, 253, 99 and 0 (2026-11-19 snapshot) and 1301, 438, 15, 222, 86 and 0 (`419a08a9b35`) [code: app/bundles/ @7.x].
 
 ## 6. Representative tests to copy
 
@@ -180,17 +180,18 @@ Counts at 7.x (`838c9c772ec`), over `*Test.php` files in `app/bundles` and `plug
 | `codeception.yml` | paths `tests`, `_output`, `_data`, `_support`, `_envs`; `RunFailed`; params from `.env.test.local` |
 | `tests/acceptance.suite.yml` | `AcceptanceTester`; modules Asserts, `\Helper\EnvHelper`, `\Helper\DbHelper`, WebDriver (`https://web:443`, `selenium-chrome:4444`, Chrome), Db (dump `tests/_data/dump.sql`, populate) |
 | `tests/_support/AcceptanceTester.php:27-68` | `TIMEOUT`, `login()`, `createACategory()`, `ensureNotificationAppears()` |
-| `tests/_support/Helper/DbHelper.php:15-100` | build/import the e2e DB |
+| `tests/_support/Helper/DbHelper.php:15-110` | build/import the e2e DB; `deleteFromDatabase()` (7.3.0) |
 | `tests/_support/Helper/EnvHelper.php:16-83` | switch `.env.local` to test mode and back |
 | `tests/_support/Page/Acceptance/` | `CampaignPage`, `CategoriesPage`, `ContactPage`, `EmailsPage`, `FormPage`, `MenuPage`, `SegmentsPage`, `ThemesPage` |
 | `tests/_support/Step/Acceptance/` | `CampaignStep`, `ContactStep`, `EmailStep`, `FormStep`, `MenuStep`, `SegmentStep` |
-| `tests/acceptance/` | `AssetBatchDownloadCest`, `ContactManagementCest`, `DisplayTestCest`, `EmailManagementCest`, `EmailScheduleCest`, `FormActionSendToUserCest`, `GrapesJsBuilderPageCest`, `MauticScriptSplitCest`, `MenuNavigationCest`, `ThemeManagementCest` |
+| `tests/acceptance/` | 14 Cests at 7.3.0: `AssetBatchDownloadCest`, `CampaignChosenTooltipCest` (7.2.3), `ContactManagementCest`, `DisplayTestCest`, `EmailManagementCest`, `EmailScheduleCest`, `FocusTrackingCest` (7.3.0), `FormActionSendToUserCest`, `GrapesJsBuilderEmailCest`, `GrapesJsBuilderPageCest`, `LoginPasswordResetCest`, `MauticScriptSplitCest`, `MenuNavigationCest`, `ThemeManagementCest` |
+| `tests/_data/` | `10contacts.csv`, `mautic-script-split.html`, `focus-tracking.html` (7.3.0): static pages and import data the Cests load |
 | `.ddev/docker-compose.selenium-chrome.yaml`, `.ddev/php/codeception.ini` | Selenium Chromium; `register_argc_argv` on, `E_DEPRECATED` hidden |
-[code: codeception.yml @7.x] [code: tests/acceptance.suite.yml @7.x]
+[code: codeception.yml @7.x] [code: tests/acceptance.suite.yml @7.x] [code: tests/acceptance/ @7.x] [PR #18119] [PR #18057]
 
 ## 8. PHPStan rules
 
-Config: `phpstan.neon` (includes `phpstan-baseline.neon` first, about 2040 entries), bootstrap `phpstan-bootstrap.php` defines `MAUTIC_ENV`, `MAUTIC_VERSION`, `MAUTIC_TABLE_PREFIX` as `''` and `MAUTIC_DB_SERVER_VERSION='8.0.0'`; `dynamicConstantNames` covers the first three [code: phpstan.neon:1-65 @7.x] [code: phpstan-bootstrap.php @7.x]. The baseline has 2038 entries at the 7.x head [code: phpstan-baseline.neon @7.x].
+Config: `phpstan.neon` (includes `phpstan-baseline.neon` first, about 2040 entries), bootstrap `phpstan-bootstrap.php` defines `MAUTIC_ENV`, `MAUTIC_VERSION`, `MAUTIC_TABLE_PREFIX` as `''` and `MAUTIC_DB_SERVER_VERSION='8.0.0'`; `dynamicConstantNames` covers the first three [code: phpstan.neon:1-65 @7.x] [code: phpstan-bootstrap.php @7.x]. The baseline has 2034 entries at 7.3.0 (2038 at the previous snapshot) [code: phpstan-baseline.neon @7.x] [PR #18085] [PR #18086].
 
 Registered custom rules in `utils/phpstan/src/Rule/`, tests in `utils/phpstan/tests/Rule/` [code: phpstan.neon:279-299 @7.x]:
 
@@ -218,7 +219,7 @@ Project-wide `ignoreErrors` (`phpstan.neon:66-262`) tolerate, among others, `mis
 
 ## 9. Rector and coding standard
 
-- `rector.php`: paths `app/bundles`, `plugins`; sets listed in behaviour.md 6.9; extra rules `AssertClassToThisAssertRector`, `MergePhpstanDocTagIntoNativeRector`, `FlipNegatedTernaryInstanceofRector`, `NarrowArrayCollectionUnionReturnDocblockRector`, `Utils\Rector\UnserializeToSerializerDecodeRector`, `Utils\Rector\ModelGetRepositoryToRepositoryServiceRector`; `withTypeGuardedClasses` protects common controllers, `CommonRepository`, `AbstractPermissions`, `AbstractIntegration`, `CrmAbstractIntegration`; cache `var/cache/rector`; `withParallel(timeoutSeconds: 300)`; `ReturnTypeFromStrictTypedCallRector` is skipped for `UserBundle/Security/Provider/UserProvider.php` so authentication plugins that override the untyped `saveUser()` keep working [code: rector.php:10-129 @7.x] [PR #18117].
+- `rector.php`: paths `app/bundles`, `plugins`; sets listed in behaviour.md 6.9; extra rules `AssertClassToThisAssertRector`, `MergePhpstanDocTagIntoNativeRector`, `FlipNegatedTernaryInstanceofRector`, `NarrowArrayCollectionUnionReturnDocblockRector`, `Utils\Rector\UnserializeToSerializerDecodeRector`, `Utils\Rector\ModelGetRepositoryToRepositoryServiceRector`; `withTypeGuardedClasses` protects common controllers, `CommonRepository`, `AbstractPermissions`, `AbstractIntegration`, `CrmAbstractIntegration`; cache `var/cache/rector`; `withParallel(timeoutSeconds: 300)`; `ReturnTypeFromStrictTypedCallRector` is skipped for `UserBundle/Security/Provider/UserProvider.php` so authentication plugins that override the untyped `saveUser()` keep working, and since 7.3.0 `StringReturnTypeFromStrictStringReturnsRector` is skipped for `CoreBundle/Helper/IpLookupHelper.php` so plugins that override the public `getIpAddressFromRequest()` keep working [code: rector.php:10-134 @7.x] [code: rector.php:75-78 @7.x] [PR #18117] [PR #17982].
 - Custom rectors: `utils/rector/src/`, fixture tests in `utils/rector/tests/` (`*.php.inc`) [code: rector.php:42-54 @7.x].
 - `.php-cs-fixer.php`: finder over `app/bundles`, `app/config`, `app/middlewares`, `app/migrations`, `plugins`, `tests`, `utils` and root PHP files [code: .php-cs-fixer.php:5-57 @7.x].
 - `ecs.php`: sets `comments`, `docblocks`, `namespaces`, `cleanup`, `controlStructures`, `standaloneLine`, with skips; run only by `composer fixcs` [code: ecs.php:7-43 @7.x].
@@ -237,11 +238,12 @@ Project-wide `ignoreErrors` (`phpstan.neon:66-262`) tolerate, among others, `mis
 | `build-grapesjs-assets.yml` | `plugins/GrapesJsBuilderBundle/**` | npm build |
 | `validate-json.yml` | changed JSON | `jq empty` |
 | `release.yml` | tags | package, install and update tests; checks the full zip contains `vendor/symfony/dom-crawler/Crawler.php` (7.2.2) |
+| `upload-release-asset.yml` | release published, or manual with a tag (7.3.0) | registers the stable release zip on m.mautic.org after checking that both install-test jobs of the tag's release run passed |
 | `publish-grapesjs-package.yml` | every tag | builds the GrapesJS assets and pushes the tag, with compiled assets, to the split plugin repository (7.2.2) |
-[code: .github/workflows/tests.yml:3-316 @7.x] [code: .github/workflows/release.yml:71 @7.x] [code: .github/workflows/publish-grapesjs-package.yml @7.x] [PR #17616] [PR #17831] [code: .github/workflows/e2e-tests.yml:25-28 @7.x] [code: .github/workflows/coverage-check.yml:7-88 @7.x] [code: .github/workflows/api-library-tests.yml:20-125 @7.x]
+[code: .github/workflows/tests.yml:3-316 @7.x] [code: .github/workflows/release.yml:71 @7.x] [code: .github/workflows/publish-grapesjs-package.yml @7.x] [PR #17616] [PR #17831] [code: .github/workflows/upload-release-asset.yml:7-68 @7.x] [PR #18563] [code: .github/workflows/e2e-tests.yml:25-28 @7.x] [code: .github/workflows/coverage-check.yml:7-88 @7.x] [code: .github/workflows/api-library-tests.yml:20-125 @7.x]
 
 CI support files: `.github/ci-files/.my.cnf` (`column-statistics=0` for mysqldump), `.github/ci-files/local.php`, `.github/ci-files/composer.json` [code: .github/workflows/tests.yml:94-101 @7.x].
 
 ## 11. Agent guidance files shipped in core
 
-`AGENTS.md` (command execution rule, PR checklist, base classes), `.agents/skills/mautic-dev/SKILL.md` (functional test notes, cache hygiene, migrations), `.github/prompts/write-test.prompt.md` (test-writing rules), `.coderabbit.yaml` (review instructions for `**/Tests/**` and migrations) [code: AGENTS.md @7.x] [code: .github/prompts/write-test.prompt.md @7.x] [code: .coderabbit.yaml @7.x].
+`AGENTS.md` (command execution rule, PR checklist, base classes), `.agents/skills/mautic-dev/SKILL.md` (functional test notes, cache hygiene, migrations), `.github/prompts/write-test.prompt.md` (test-writing rules), `.coderabbit.yaml` (review instructions for `**/Tests/**`, `tests/{acceptance,_support}/**` and migrations, including the 7.3.0 test-value review [PR #18463]) [code: AGENTS.md @7.x] [code: .github/prompts/write-test.prompt.md @7.x] [code: .coderabbit.yaml @7.x].

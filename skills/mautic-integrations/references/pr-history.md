@@ -28,7 +28,7 @@
 9. Coverage
 
 ## 1. How to read this file
-Source: merged pull requests on mautic/mautic, harvested 2026-10-15, with a delta harvested 2026-11-23. Versions are inferred from the base branch and the
+Source: merged pull requests on mautic/mautic, harvested 2026-10-15, with deltas harvested 2026-11-23 and 2026-12-09. Versions are inferred from the base branch and the
 merge date, so `(v2.8)` means "first released in about 2.8". Current behaviour is in references/behaviour.md; this file
 explains why and when it became so. Where a PR conflicts with behaviour.md, behaviour.md (code-verified) wins and the PR
 is listed as historical or under section 8.
@@ -56,6 +56,7 @@ is listed as historical or under section 8.
 - 46 IntegrationsBundle services moved to autowired `Config/services.php`; plugins should reference services by FQCN. [PR #16781] (v7.2)
 - IntegrationsBundle DAOs and DTOs with no children are `final` in 7.2 (for example `ObjectMappingDAO`, `FieldMappingDAO`, `ObjectChangeDAO`, `NotificationDAO`, `OrderResultsDAO`). Plugins must compose, not extend. [PR #16888] (v7.2)
 - Re-thrown exceptions in MarketplaceBundle and in the sync `ObjectChangeGenerator` chain the original exception. [PR #16488] (v7.2)
+- Apply in the config modal returns the saved Integration's `name` and `enabled` state, in the modern `ConfigController` and the legacy `PluginController` alike, so the Plugins page can update the card while the modal stays open. An invalid Apply returns neither key and does not publish. [PR #18480] (v7.3.0) [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:149-159,235 @7.x] [code: app/bundles/PluginBundle/Controller/PluginController.php:364 @7.x]
 
 ### 2.2 Sync engine
 - Field-change lookup is scoped to the exact Mautic object being synced. A wrong comparison had matched objects with greater ids and could overwrite one Contact with another's data. [PR #8590] (v3.0)
@@ -101,6 +102,8 @@ is listed as historical or under section 8.
 - CRM errors from `AbstractIntegration` go to `monolog.logger.mautic`. [PR #9821] (v4.0) Plugin services use the same channel. [PR #13951] (v5.2)
 - The legacy field-mapping AJAX reads `integration`, `page` and `settings` from POST with GET fallback, so mapping pages 2+ work and save. [PR #16202] (v7.2) Earlier pagination fixes: [PR #8980] (v3.0.2), [PR #11753] [PR #11761] (v4.4.5, v5.0), [PR #15056] (v7.0).
 - The config modal shows the plugin version as a badge. [PR #15789] (v7.1)
+- The Plugins page uses the shared card component: logo and title, no description, an "Enabled" or "Disabled" tag on Integrations in place of the greyscale logo, an accessible plugin filter that runs in the browser (the Shuffle.js layout is gone), and a "no match" message. Bundled plugin logos were replaced. [PR #18479] (v7.3.0) [code: app/bundles/PluginBundle/Resources/views/Integration/grid.html.twig:60-96 @7.x] [code: app/bundles/PluginBundle/Assets/js/plugin.js:148-172 @7.x]
+- The Plugins page lists "Enabled integrations" above "Other plugins", alphabetical inside each, and moves a card to the right section on save without a reload. In review the tester reported that the grid shifted width when the modal opened; that was fixed before merge. The modal icon on each card signals that the card opens a popup, not a page. [PR #18480] (v7.3.0) [code: app/bundles/PluginBundle/Assets/js/plugin.js:74-96 @7.x]
 
 ### 2.4 Legacy CRM base: field mapping, push to integration, fetchleads
 - Each mapped field has one direction (`update_mautic`). Direction applies only on update; on create all mapped fields are used. Reviewers asked for "both directions"; the PR kept one direction per field. [PR #3508] (v2.7) [PR #4247] (v2.9)
@@ -201,8 +204,8 @@ is listed as historical or under section 8.
 - Outlook and Gmail tracking use a signed tracking GIF verified with a shared secret; the public endpoint must be sanitised because it writes into the timeline. [PR #2175] [PR #2604] (v2.2)
 - Tracked emails create email Stat rows and "email read" timeline events. [PR #4022] (v2.8.1) The Outlook config shows the site URL. [PR #4004] (v2.8.1)
 - Gmail moved from `AbstractIntegration` to `BasicIntegration` with `GmailKeysType` in 7.2.0. [PR #16847] (v7.2) This is the change behind the `getDecryptedApiKeys()` pitfall in SKILL.md: 7.1.3 still extends `AbstractIntegration`. [code: plugins/MauticGmailBundle/Integration/GmailIntegration.php:10 @7.x]
-- The 7.2.0 Gmail move did break tracking: `doTracking()` loaded Gmail through the legacy `IntegrationHelper` and called `getDecryptedApiKeys()`, so signed requests returned 500. The fix reads keys through `IntegrationsHelper` first and keeps the legacy path for `AbstractIntegration` objects; its functional test covers Gmail and Outlook, signed, badly signed and unknown. [PR #18061] (7.2 branch, after 7.2.2) [PR #18065] (unreleased 7.x) [code: app/bundles/EmailBundle/Controller/PublicController.php:906-921 @7.x]
-- Outlook moved from `AbstractIntegration` to `BasicIntegration` with `ConfigSupport` and `OutlookKeysType`. The reviewer asked whether this was a BC break needing re-authentication or a migration; the answer was no, because Outlook has only a secret and the integration name, settings row, key name and `EncryptionHelper` are unchanged. The migration exposed the tracking bug above, so it was merged only with that fix. [PR #16848] (unreleased 7.x, 7.3.0-rc)
+- The 7.2.0 Gmail move did break tracking: `doTracking()` loaded Gmail through the legacy `IntegrationHelper` and called `getDecryptedApiKeys()`, so signed requests returned 500. The fix reads keys through `IntegrationsHelper` first and keeps the legacy path for `AbstractIntegration` objects; its functional test covers Gmail and Outlook, signed, badly signed and unknown. [PR #18061] (v7.2.3) [PR #18065] (v7.3.0) [code: app/bundles/EmailBundle/Controller/PublicController.php:906-921 @7.x]
+- Outlook moved from `AbstractIntegration` to `BasicIntegration` with `ConfigSupport` and `OutlookKeysType`. The reviewer asked whether this was a BC break needing re-authentication or a migration; the answer was no, because Outlook has only a secret and the integration name, settings row, key name and `EncryptionHelper` are unchanged. The migration exposed the tracking bug above, so it was merged only with that fix. [PR #16848] (v7.3.0)
 - Zapier is info-only, and plugin descriptions split on `\n---\n` into a secondary description. [PR #5794] (v2.13)
 
 ### 2.13 Amazon S3 (CloudStorage)
@@ -223,7 +226,8 @@ Manager plugin's own screens.
 - Search matches name or description in the UI and in `GET /api/tags?search=`. [PR #16003] (v7.2)
 - A tag in use can be deleted; its `lead_tags_xref` rows are removed first and the Contacts are kept. [PR #16132] (v7.2)
 - Tag Manager moved to `BasicIntegration`. [PR #16795] (v7.2)
-- Creating a duplicate tag name saves nothing and links to the existing tag; renaming to an existing name is refused. [PR #17341] (unreleased 7.x, 7.3.0-rc)
+- Creating a duplicate tag name saves nothing and links to the existing tag; renaming to an existing name is refused. [PR #17341] (v7.3.0)
+- The empty Tags list renders its introduction block from `Tag/List/introduction.html.twig`, and the search box has the placeholder "Search tags". [PR #18484] [PR #17916] (v7.3.0) [code: plugins/MauticTagManagerBundle/Resources/views/Tag/list.html.twig:19,157 @7.x]
 
 ### 2.15 Packaging and the monorepo
 - Bundled plugins live in mautic/mautic; per-plugin repos are read-only mirrors. [PR #9925] (v4.0) Mirrors close PRs automatically. [PR #11154] (v4.3)
@@ -232,7 +236,7 @@ Manager plugin's own screens.
 - Plugin migrations load from the plugin's own directory [PR #8688] (v3.0), a plugin that newly declares a version runs its update [PR #13423] (v5.1), and `mautic:plugins:reload` runs DDL outside a transaction [PR #13249] (v5.1).
 - The IntegrationsBundle migration engine skips the commit when DDL already committed. [PR #14440] (v5.2.2)
 - `MauticFactory::getDatabase()` is removed; install and update classes receive the connection by DI. [PR #14418] (v6.0) Plugins without an `Entity` directory update correctly. [PR #15951] (v7.0.2)
-- First install creates only the plugin's own tables: tables a schema listener adds (Messenger's `messenger_messages`) are dropped from the generated schema when they already exist. Before this, the reload failed midway and left plugin tables without foreign keys, which a second reload did not repair. The reviewer asked for the check to cover tables added by plugin listeners too. [PR #17977] (unreleased 7.x, 7.3.0-rc)
+- First install creates only the plugin's own tables: tables a schema listener adds (Messenger's `messenger_messages`) are dropped from the generated schema when they already exist. Before this, the reload failed midway and left plugin tables without foreign keys, which a second reload did not repair. The reviewer asked for the check to cover tables added by plugin listeners too. [PR #17977] (v7.3.0)
 
 ### 2.16 Marketplace
 - MarketplaceBundle is a core bundle, read-only at first, listing allowlisted packages, with view/create permissions and a config switch. [PR #9650] (v4.0)
@@ -242,8 +246,9 @@ Manager plugin's own screens.
 - Detail pages show the CLI install command, and a failed UI install returns a JSON error. [PR #12529] (v5.0)
 - Pager and cache-clear fixes [PR #12728] [PR #12729] (v5.0), marketer-friendly copy [PR #13326] [PR #13329] [PR #13375] [PR #13377] (v5.1), and `|purify` for HTML descriptions [PR #12528] (v5.0).
 - A name-derived, theme-aware header colour [PR #14199] (v6.0) and a working check-all box [PR #14413] (v5.2.2).
-- Type filter (Plugin, Theme, Campaign) through the standard list-filter popover, sent to the registry as a separate `type` parameter; a Type column; Markdown descriptions (HTML stripped, unsafe links disabled, then purified) with a fallback to the short description; author metadata on the details tab. Needs registry support (mautic-public-marketplace PR 115). The maintainer confirmed that all 7.x PRs are merged into 8.x. [PR #17764] (unreleased 7.x, 7.3.0-rc)
-- The registry moved from Packagist to `marketplace.mautic.org` outside the inputs; log messages still say "Packagist". [PR #9650] [code: app/bundles/MarketplaceBundle/Service/Config.php:32-38 @7.x]
+- Type filter (Plugin, Theme, Campaign) through the standard list-filter popover, sent to the registry as a separate `type` parameter; a Type column; Markdown descriptions (HTML stripped, unsafe links disabled, then purified) with a fallback to the short description; author metadata on the details tab. Needs registry support (mautic-public-marketplace PR 115). The maintainer confirmed that all 7.x PRs are merged into 8.x. [PR #17764] (v7.3.0)
+- Package details use the public Marketplace's lead-space layout: the type tag above the title, over the package banner or a placeholder. The banner comes from the registry's `banner_url`; only an absolute `https` URL or a `package-media/` storage path (resolved against the new `marketplace_media_url`) is accepted. A review comment asked the test to assert the full uploaded-banner URL, which it now does. The PR builds on the lead-space component of [PR #15094]. [PR #18483] (v7.3.0) [code: app/bundles/MarketplaceBundle/Service/Config.php:46-61 @7.x] [code: app/bundles/MarketplaceBundle/Tests/Functional/Controller/DetailControllerTest.php:116-129 @7.x]
+- The registry moved from Packagist to `marketplace.mautic.org` outside the inputs; log messages still say "Packagist". [PR #9650] [code: app/bundles/MarketplaceBundle/Service/Config.php:34-40 @7.x]
 
 ## 3. Removed plugins
 | Plugin | Added | Deprecated | Removed | In 7.x `plugins/`? | Replacement |
@@ -334,11 +339,13 @@ Rows describe contracts still true in 7.x. Seeds for tests.
 | S3 | PHP error browsing without credentials | User-facing error | [PR #14865] | 7.0 |
 | Tag Manager | Tag with spaces showed no Contacts | Quoted filter | [PR #10252] | 4.0 |
 | Tag Manager | Tag in use could not be deleted | xref rows removed, Contacts kept | [PR #16132] | 7.2 |
-| Tag Manager | Duplicate name "updated" a null-id tag | Nothing saved; link to existing tag | [PR #17341] | unreleased 7.x |
+| Tag Manager | Duplicate name "updated" a null-id tag | Nothing saved; link to existing tag | [PR #17341] | 7.3.0 |
 | Marketplace | UI install failure returned nothing | JSON error | [PR #12529] | 5.0 |
 | Marketplace | Check-all selected nothing | All visible rows selected | [PR #14413] | 5.2.2 |
-| Gmail | Signed tracking pixel returned 500 (`getDecryptedApiKeys()` undefined) | Keys read via `IntegrationsHelper`; open recorded | [PR #18061] [PR #18065] | 7.2 branch after 7.2.2; unreleased 7.x |
-| Plugin install | `messenger_messages` already exists: reload failed, plugin tables without foreign keys | Existing tables skipped; full schema with foreign keys | [PR #17977] | unreleased 7.x |
+| Gmail | Signed tracking pixel returned 500 (`getDecryptedApiKeys()` undefined) | Keys read via `IntegrationsHelper`; open recorded | [PR #18061] [PR #18065] | 7.2.3; 7.3.0 |
+| Plugin install | `messenger_messages` already exists: reload failed, plugin tables without foreign keys | Existing tables skipped; full schema with foreign keys | [PR #17977] | 7.3.0 |
+| Plugins page | Apply with invalid settings must not flip the card to "Enabled" | `name`/`enabled` returned only for a valid form; Integration stays unpublished | [PR #18480] | 7.3.0 |
+| Marketplace | Banner from an `http`, `javascript:` or other non-registry value | Placeholder image; only `https` URLs and `package-media/` paths are rendered | [PR #18483] | 7.3.0 |
 
 ## 5. Feature timeline
 | Version | Change | PR |
@@ -362,10 +369,12 @@ Rows describe contracts still true in 7.x. Seeds for tests.
 | 7.1 | Plugin version badge; page-load JS events | [PR #15789] |
 | 7.2 | Clearbit, Gmail, Tag Manager on `BasicIntegration`; final DAOs; autowired services; tag merge, search, delete-in-use; legacy mapping pagination | [PR #16586] [PR #16847] [PR #16795] [PR #16888] [PR #16781] [PR #15331] [PR #16003] [PR #16132] [PR #16202] |
 | 7.2.2 | `pushleadactivity` pushes again | [PR #17815] |
-| unreleased 7.x | Duplicate tag names refused | [PR #17341] |
-| unreleased 7.x | Outlook on `BasicIntegration`; Marketplace type filter and Markdown details; plugin install skips existing tables | [PR #16848] [PR #17764] [PR #17977] |
-| 7.2 branch after 7.2.2 | Gmail tracking pixel fixed | [PR #18061] |
+| 7.2.3 | Gmail tracking pixel fixed | [PR #18061] |
+| 7.3.0 | Duplicate tag names refused | [PR #17341] |
+| 7.3.0 | Outlook on `BasicIntegration`; Marketplace type filter and Markdown details; plugin install skips existing tables | [PR #16848] [PR #17764] [PR #17977] |
+| 7.3.0 | Plugins page card grid with status tags, grouped into enabled and other; Apply returns the saved state; Marketplace banner header and `marketplace_media_url` | [PR #18479] [PR #18480] [PR #18483] |
 | 8.x | Clearbit removed | [PR #17785] |
+| 8.x | Contact save/delete listeners on generic entity events; `getMauticLead()` typed `array|string` and `?Lead` | [PR #18416] [PR #18305] [PR #18386] |
 
 ## 6. Removed, deprecated, replaced
 | What | Replaced by | PR | Version |
@@ -387,7 +396,9 @@ Rows describe contracts still true in 7.x. Seeds for tests.
 | `MauticFactory::getDatabase()`, `FieldModel::getUniqueIdentiferFields()` | DI, unique-identifier lookup | [PR #14418] [PR #14144] | 6.0 |
 | Froala styles, Gated Video | removed | [PR #14271] [PR #14284] | 6.0 |
 | `config.php` service arrays, tagged compiler passes, `getModel('plugin')` | `services.php`, `#[AutowireIterator]`, typed injection | [PR #16781] [PR #16776] [PR #16625] | 7.2 |
+| Shuffle.js plugin grid, `.integration-disabled` greyscale logos | Shared card grid with "Enabled"/"Disabled" tags | [PR #18479] | 7.3.0 |
 | Clearbit | nothing | [PR #17785] | 8.x |
+| `LeadPostSaveEvent`, `LeadPreDeleteEvent`, `LeadPostDeleteEvent` in integration listeners | `EntityPostSave`, `EntityPreDelete`, `EntityPostDelete` with an `instanceof Lead` guard | [PR #18416] | 8.x |
 
 ## 7. Maintainer norms for this area
 - Keep all core-supported CRMs in `MauticCrmBundle`; do not add a plugin per CRM. [PR #4212]
@@ -404,6 +415,7 @@ Rows describe contracts still true in 7.x. Seeds for tests.
 - Bug fixes need a regression test that fails without the fix. [PR #16202] [PR #17815]
 - When a shared CRM base class changes, check every caller. [PR #17815]
 - Migrating a plugin off `AbstractIntegration` must check callers outside the plugin that use legacy-only methods (for example `getDecryptedApiKeys()` in EmailBundle), and show that stored credentials survive without re-authentication. [PR #16848] [PR #18061]
+- A UI change that removes CSS classes or markup must keep a stable hook for tests and scripts: the Plugins grid exposes `data-integration-name`, `data-plugin-id`, `data-integration-group` and `data-integration-status`. [PR #18479] [PR #18480]
 - No back-merges; each branch needs its own PR. [PR #11775] [PR #11857]
 - BC breaks need labelling and an UPGRADE entry; childless classes are made `final`. [PR #9886] [PR #13842] [PR #16902]
 - "Unforking" upstreams Acquia fork code but drops needless indirection. [PR #14666] [PR #15056]
@@ -421,6 +433,7 @@ Rows describe contracts still true in 7.x. Seeds for tests.
 - PR #5424 removed the ConnectWise company from the push while PR #5333 added company lookup; current precedence unchecked. [PR #5424] [PR #5333]
 - PR #16132 deletes an in-use tag without rewriting segment or campaign references, unlike PR #15331 merge. [PR #16132] [PR #15331]
 - PR #17341: whether duplicate tag matching is case-sensitive. [PR #17341]
+- PR #18483: Mautic renders `banner_url` only if the registry returns it; whether marketplace.mautic.org already serves that field for all package types was not checked. [PR #18483]
 - PR #4063 broke a third-party SSO plugin; never resolved whether that was a core BC break. [PR #4063]
 
 ## 9. Coverage
@@ -429,4 +442,5 @@ Rows describe contracts still true in 7.x. Seeds for tests.
 - Some PRs appear in both buckets (for example [PR #3784], [PR #4024], [PR #11470]) and are merged here.
 - 869 noise PRs were excluded upstream before chunking. [PR #740]
 - November 2026 delta (merged 2026-10-15 to 2026-11-23): integrations-plugins-marketplace 4 PRs, bundled-plugins 3 PRs, plus [PR #18061] and [PR #18065] from the emails bucket. The 8.x-only PRs are not described in this file. [PR #17764] [PR #16848]
+- December 2026 delta (merged 2026-11-23 to 2026-12-09): integrations-plugins-marketplace 2 PRs ([PR #18479], [PR #18480]), plus [PR #18483] from the core bucket and three 8.x-only PRs that change integration listener and method signatures ([PR #18416], [PR #18305], [PR #18386]). The 8.x-only type and coding-style sweeps that touch these bundles without changing behaviour are not described. [PR #18303] [PR #18383] [PR #18385]
 - Items tagged [plugin-dev] are covered by mautic-plugin-development and are summarised here only where they change integration behaviour. [PR #13696]

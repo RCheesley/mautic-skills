@@ -47,22 +47,42 @@ Authoritative behaviour is 7.x (the 7.x snapshot pinned in SOURCES.md). 8.x is u
   [code: app/bundles/ApiBundle/Config/services.php:29-31 @7.x]
 - 7.2: the 7.2 plugin docs document `ApiEvents::API_PLATFORM_PERMISSION_CONTEXT` for placeholder permissions.
   [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html#api-permission-context-event]
-- 7.2 branch, after 7.2.2 (milestone 7.2.3, not in the 7.x snapshot): the `^/api` access rule is anchored to a path boundary so
+- 7.2.3 (2026-11-25; every item is also in 7.3.0): the `^/api` access rule is anchored to a path boundary so
   `/api-keys` and similar public paths no longer get 401 [PR #18058]; `oAuth2\Client` declares `deletedId`, removing a
-  PHP 8.2 deprecation when a client is deleted [PR #18085].
-- Unreleased on 7.x (7.3.0-rc): `POST /api/companies/batch/addcontacts` exists (documented in the 8.0 docs and the 7.3 docs
+  PHP 8.2 deprecation when a client is deleted [PR #18085]; `processForm()` stops on an error array returned by
+  `preSaveEntity()`, and a failed batch item is removed from the returned entity list; the Forms API rejects unregistered
+  field types with 400 and sets `isCustom`/`customParameters` from the server registry [PR #18163]. Contact AJAX actions
+  (UI, not `/api`) now check Contact edit permission [PR #18090].
+  [code: app/config/security.php:171 @7.x] [code: app/bundles/ApiBundle/Controller/CommonApiController.php:446-452,563-571 @7.x]
+- 7.2.4 (2026-12-09): no API, OAuth or permission change (path helper, Point Groups toolbar, dependency and workflow
+  updates only). [code: app/bundles/ApiBundle/Controller/CommonApiController.php @7.2.4]
+- 7.3.0 (tagged 2026-12-09): `POST /api/companies/batch/addcontacts` exists (documented in the 8.0 docs and the 7.3 docs
   branch) [PR #16512]; legacy `/api/projects` CRUD is added [PR #15569] (`/api/v2/projects` already ships in 7.2.x).
   The API firewalls name `user_provider` explicitly and `ApiUserSubscriber` moves to priority 2560 as part of OpenID Connect [PR #17527].
+  Assets gain `trackDownloads`; a create or `PUT` that omits it keeps the entity's value [PR #17987]
+  [code: app/bundles/AssetBundle/Controller/Api/AssetApiController.php:104-107 @7.x]. The API Credentials list gets a search
+  placeholder and a lead-space banner (UI only) [PR #17916] [PR #15094]. No `/api` route, API controller action or API
+  Platform resource was added or removed between the previous 7.x snapshot and 7.3.0.
   [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:122-124 @7.x]
-- Component versions on 7.2.1: API Platform core `^4.1.0`, FOSRestBundle `^3.8`, OAuth server bundle 5.1.3, Symfony
+- Component versions on 7.2.1 (not re-checked for 7.3.0): API Platform core `^4.1.0`, FOSRestBundle `^3.8`, OAuth server bundle 5.1.3, Symfony
   `~7.4.0`, PHP 8.2. [PR #17355] [PR #17350] [PR #17342]
 
 ## Mautic 8.x delta (8.x snapshot pinned in SOURCES.md)
 
-Branch topology: 7.2.2 and the unreleased 7.x work are merged into 8.x, so `POST /api/companies/batch/addcontacts` (now a
+Branch topology: 7.2.2 and the 7.x work up to mid-November 2026 are merged into 8.x, so `POST /api/companies/batch/addcontacts` (now a
 `#[Route]` attribute) and the legacy `/api/projects` routes exist on 8.x. [PR #18036] [PR #18236]
 [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127-129 @8.x] [code: app/bundles/ProjectBundle/Config/config.php:11-12 @8.x]
-The 7.2-branch fixes after 7.2.2 are not: 8.x still has the unanchored `^/api` access rule. [PR #18058] [code: app/config/security.php:172 @8.x]
+Releases 7.2.3, 7.2.4 and 7.3.0 are part of 8.x but not on the 8.x snapshot yet (forward merge pending; the Project Lead
+confirmed on 2026-12-10 that all of this work will be ported), so treat the anchored `^/api(?:/|$)` access rule, the batch
+`preSaveEntity` fix, the declared `oAuth2\Client::$deletedId`, the Forms field-type check and Asset `trackDownloads` handling
+as 8.x behaviour. At the snapshot itself the 8.x checkout still carries `^/api`, and its `processForm()` stops only on a
+`Response` from `preSaveEntity()`. [PR #18058] [PR #18163] [PR #18085] [PR #17987] [code: app/config/security.php:177 @8.x]
+[code: app/bundles/ApiBundle/Controller/CommonApiController.php:547-551 @8.x]
+
+Between the two 8.x snapshots (2026-11-22 to 2026-12-09) no `#[Route]` attribute on an API controller and no API Platform
+resource changed; the ApiBundle and API-controller changes are typing and style only, and `Oauth2Test` isolates only the
+methods that make authenticated calls. [PR #18303] [PR #18419]
+[code: app/bundles/ApiBundle/Controller/CommonApiController.php:381 @8.x]
 
 | Change | Impact on API code | Source |
 |---|---|---|
@@ -80,4 +100,4 @@ The 7.2-branch fixes after 7.2.2 are not: 8.x still has the unanchored `^/api` a
 No 8.x change to the v1 URL scheme, response envelopes, `api_*` parameters, the token endpoints or the 409 lock contract
 is recorded in the inputs. [devdocs: https://devdocs.mautic.org/en/8.0/rest_api/getting_started.html]
 
-Unreleased 7.x changes (bound for 7.3, in no release yet): see [unreleased-7.x-prs.md](../../mautic-upgrades-and-versions/references/unreleased-7.x-prs.md).
+The list of pull requests in 7.3.0: see [7.3.0-prs.md](../../mautic-upgrades-and-versions/references/7.3.0-prs.md).

@@ -18,7 +18,8 @@
 | Test | What it shows |
 |---|---|
 | `app/bundles/ReportBundle/Tests/Builder/MauticReportBuilderTest.php` | Filters, OR groups (`testOrFiltersKeepRemainingAndGroup`), empty values, relative dates (`testRelativeDatetimeEqualityUsesTheWholePeriod`, `testRelativeAnniversary*`), GROUP BY completion (`testGroupByCompletes*`), tags, column sanitisation |
-| `app/bundles/ReportBundle/Tests/Controller/ReportControllerFunctionalTest.php` | Create/clone, order, SQL injection, aggregates + totals export (`testEmailReportWithAggregatedColumnsAndTotals`), `testScheduleEdit` matrix (`:380-446`), `testDelayedTransport` (scheduler → email → attachment removal), dynamic filters |
+| `app/bundles/ReportBundle/Tests/Controller/ReportControllerFunctionalTest.php` | Create/clone, order, SQL injection, aggregates + totals export (`testEmailReportWithAggregatedColumnsAndTotals`), `testScheduleEdit` matrix (`:380-446`), `testDelayedTransport` (scheduler → email → attachment removal), dynamic filters; since 7.3.0 `testDynamicMultiselectFilterWithSavedValueIsApplied` and `testDynamicMultiselectFilterWithMultipleRequestValuesIsApplied` (`:754-768`, a Tags filter with a saved value and a `value[]` request) [PR #18252] |
+| `app/bundles/ReportBundle/Tests/Controller/ReportControllerTest.php` | since 7.2.3 `testIndexRouteSupportsIsMineSearch` (`:29`), the `is:mine` list regression [PR #17978] |
 | `app/bundles/ReportBundle/Tests/Functional/Api/ReportApiDateHandlingTest.php` | API dates and timezone offsets |
 | `app/bundles/ReportBundle/Tests/Controller/Api/ReportApiControllerTest.php` | `viewown` vs `viewother`, list `select` |
 | `app/bundles/ReportBundle/Tests/Unit/Model/ReportModelTest.php` | UI date range normalisation (`testThatGetReportDataUsesCorrectDataRange`) |

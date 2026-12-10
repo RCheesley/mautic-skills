@@ -4,8 +4,8 @@
 
 - Functional tests extend `Mautic\CoreBundle\Test\MauticMysqlTestCase`. It logs in the `admin` user (from `$clientServer['PHP_AUTH_USER']`) and wraps each test in a transaction that is rolled back. [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:35-64 @7.x]
 - Set `protected $useCleanupRollback = false;` when a test changes the schema (creating a custom field runs `ALTER TABLE`, which commits the open transaction) or relies on full-text search. [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:22-30 @7.x]
-- Override configuration by writing to `$this->configParams` before `parent::setUp()` (for example `api_enabled`, `create_custom_field_in_background`, `contact_unique_identifiers_operator`). [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:38-55 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:52 @7.x]
-- `$this->client` is a Symfony test client authenticated with Basic auth for API calls. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-50 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:117 @7.x]
+- Override configuration by writing to `$this->configParams` before `parent::setUp()` (for example `api_enabled`, `create_custom_field_in_background`, `contact_unique_identifiers_operator`). [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:41-58 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:52 @7.x]
+- `$this->client` is a Symfony test client authenticated with Basic auth for API calls. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:47-50 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:107 @7.x]
 - Unit tests extend PHPUnit `TestCase` and mock repositories and models. [code: app/bundles/LeadBundle/Tests/Model/LeadModelTest.php @7.x]
 - In 8.x, PHPUnit 13 is used, many classes are `final` (use the `dg/bypass-finals` bootstrap), and `Request`/`InputBag`/`Router` must not be mocked. See version-notes.md.
 
@@ -16,10 +16,10 @@
 | `TestEntityCreationTrait` | `createContact()`, `createCompany()`, `attachContactToCompany()`, `updateCompanyName()`, `softDeleteCompany()` | [code: app/bundles/LeadBundle/Tests/TestEntityCreationTrait.php:9-56 @7.x] |
 | `StandardImportTestHelper` | import mocks (extends `CommonMocks`) | [code: app/bundles/LeadBundle/Tests/StandardImportTestHelper.php @7.x] |
 | `LeadFieldTestTrait` | create custom fields in tests | [code: app/bundles/LeadBundle/Tests/Traits/LeadFieldTestTrait.php @7.x] |
-| `ApiTestUserTrait`, `CreateTestEntitiesTrait` | API users and entities | [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:34-35 @7.x] |
+| `ApiTestUserTrait`, `CreateTestEntitiesTrait` | API users and entities | [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:37-38 @7.x] |
 | `Tests/Fixtures`, `Tests/DataFixtures` | CSV and data fixtures | [code: app/bundles/LeadBundle/Tests/Fixtures @7.x] |
 
-Get services from the container by class: `self::getContainer()->get(LeadModel::class)`. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:21-27 @7.x]
+Get services from the container by class: `self::getContainer()->get(LeadModel::class)`. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:22-28 @7.x]
 
 ## Representative tests to copy from
 
@@ -27,7 +27,7 @@ Get services from the container by class: `self::getContainer()->get(LeadModel::
 |---|---|
 | `app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php` | create-or-update by unique identifier, merged ids, batch limits and status codes, DNC add/remove, own-list permissions |
 | `app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerTest.php` | every merge rule (fields, timestamps, owners, points, tags, companies) |
-| `app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php` | merge-record resolution, points accuracy, company links |
+| `app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php`, `ContactMergerTransactionFunctionalTest.php` | merge-record resolution, points accuracy, company links, stage inheritance; rollback of a failed merge (the transaction test sets `$useCleanupRollback = false`) |
 | `app/bundles/LeadBundle/Tests/Command/DeduplicateCommandFunctionalTest.php` | AND/OR unique operator |
 | `app/bundles/LeadBundle/Tests/Model/LeadModelTest.php`, `LeadModelFunctionalTest.php` | duplicates, import rules, IP lookup, manipulator, primary company, select validation, single company |
 | `app/bundles/LeadBundle/Tests/Tracker/ContactTrackerTest.php`, `ContactTrackerFunctionalTest.php`, `Tests/Helper/ContactRequestHelperTest.php` | tracking identity |
@@ -37,13 +37,17 @@ Get services from the container by class: `self::getContainer()->get(LeadModel::
 | `app/bundles/LeadBundle/Tests/Controller/Api/CompanyApiControllerFunctionalTest.php`, `Tests/Model/BatchCompanyContactAssignmentModelTest.php`, `Tests/Helper/IdentifyCompanyHelperTest.php` | companies |
 | `app/bundles/LeadBundle/Tests/Model/SetFrequencyRulesFunctionalTest.php` | frequency rules |
 | `app/bundles/LeadBundle/Tests/Functional/ContactExportLimitFunctionalTest.php` | export limit |
+| `app/bundles/LeadBundle/Tests/Controller/AjaxControllerFunctionalTest.php` | 403 without contact edit permission on the contact-changing AJAX actions (data-provider tests for own and other contacts) |
+| `app/bundles/LeadBundle/Tests/Controller/LeadListSearchFunctionalTest.php` | contact search `segment:`, `is:unsegmented`, `segment_source:` including `manually_removed` with an unrelated OR group |
+| `app/bundles/EmailBundle/Tests/Controller/PreferenceCentreTrackingChoiceFunctionalTest.php` | preference-centre tracking choice: off, back on, unchanged save records nothing, landing page with and without `{trackingpreference}` |
+| `app/bundles/FormBundle/Tests/Controller/FormSubmitWithoutTrackingFunctionalTest.php`, `FormSubmissionTrackabilityFunctionalTest.php` | `form_track_submitters` off and non-trackable requests: no cookie, device, IP or merge with the tracked contact; referer and "Record UTM Tags" record reduced to the page address and `utm_*` parameters |
 
-[code: app/bundles/LeadBundle/Tests @7.x] Codeception coverage under the repository-root `tests/` was not inspected. [unverified]
+[code: app/bundles/LeadBundle/Tests @7.x] [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerTransactionFunctionalTest.php:23 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/AjaxControllerFunctionalTest.php:1108-1159 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/LeadListSearchFunctionalTest.php:98-176 @7.x] [code: app/bundles/EmailBundle/Tests/Controller/PreferenceCentreTrackingChoiceFunctionalTest.php:37-106 @7.x] Codeception coverage under the repository-root `tests/` was not inspected. [unverified]
 
 ## What a good regression test asserts
 
-- The observable outcome in the database or API response, not only the absence of an exception: for example `doNotContact[0].reason === 3` after a DNC add, and the `lead.donotcontact` activity event. [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:1232-1272 @7.x]
-- For merges: the surviving id, the merged id resolving to the winner, and each field/points/tag/company rule. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:19-75 @7.x]
+- The observable outcome in the database or API response, not only the absence of an exception: for example `doNotContact[0].reason === 3` after a DNC add, and the `lead.donotcontact` activity event. [code: app/bundles/LeadBundle/Tests/Controller/Api/LeadApiControllerFunctionalTest.php:1285-1325 @7.x]
+- For merges: the surviving id, the merged id resolving to the winner, and each field/points/tag/company rule. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:20-76 @7.x]
 - For API create: 201 versus 200 depending on a unique-identifier match, and that no duplicate row was created.
 - For identification: `date_identified` set once, `LEAD_IDENTIFIED` dispatched, and the webhook `_new` versus `_update` choice.
 - For custom fields: column presence (`SHOW COLUMNS`) and the background-mode 202 path; disable rollback.
@@ -115,5 +119,6 @@ Rows from the regression catalogue in pr-history.md with no matching test found 
 | Import with "Create new Contacts?" = No updates matches and skips unmatched rows | [PR #17176] |
 | A company named `R&D` shows once-decoded in the company list, detail and contact views | [PR #17266] |
 | Editing a field of an existing contact updates `modified_by` but, per the 7.x code, leaves `date_modified` unchanged (behaviour.md B4.14a); a DNC-only change updates neither. A test pins whichever is intended | [PR #14433] [PR #13994] |
-| Merging a staged contact into an unstaged one gives the winner the stage and one stage-change log entry (7.2 branch after 7.2.2) | [PR #17573] |
-| A user without contact edit permission gets 403 from `lead:toggleLeadList` and the five other contact AJAX actions, and the contact is unchanged (7.2 branch after 7.2.2) | [PR #18090] |
+| An unknown DNC id posted to `lead:removeBounceStatus` returns an error response instead of a PHP error (behaviour.md C7) | [PR #18090] |
+
+The two rows this table carried for [PR #17573] (stage on merge) and [PR #18090] (AJAX edit permission) are covered since 7.2.3 by `ContactMergerFunctionalTest::testMergedContactInheritsLoserStage` and `AjaxControllerFunctionalTest::testContactChangingActionIsDeniedWithoutContactEditPermission`. [code: app/bundles/LeadBundle/Tests/Deduplicate/ContactMergerFunctionalTest.php:79 @7.x] [code: app/bundles/LeadBundle/Tests/Controller/AjaxControllerFunctionalTest.php:1108 @7.x]

@@ -71,42 +71,68 @@
 - 7.2.2: `mautic:assets:generate` deletes a stale `media/css/libraries.css` before regenerating it [PR #17597]
   [code: app/bundles/CoreBundle/Command/GenerateProductionAssetsCommand.php:80-84 @7.x].
 
-## Unreleased on 7.x (7.3.0-rc)
+## 7.2.3 and 7.2.4
 
+- Neither patch release changes a console command, the lock, Messenger or the CacheBundle: the `Command/` directories,
+  `MessengerBundle`, `CacheBundle`, `app/config/config.php` and `app/console-application.php` are identical between the
+  7.2.2 and 7.2.4 tags [code: git diff 7.2.2 7.2.4 -- '**/Command/**' app/bundles/MessengerBundle app/bundles/CacheBundle @7.2.4].
+- 7.2.3 was tagged on 2026-11-25 and 7.2.4 on 2026-12-09; both are merged into 7.3.0 [PR #18382] [PR #18559].
+
+## 7.3.0 (tagged 2026-12-09)
+
+- New command `mautic:forms:delete-submissions-of-deleted-contacts` (`--form-id`, `--exclude`, `--batch-limit`,
+  `--dry-run`), with the new column `form_submissions.deleted_lead_id` that records a deleted Contact. It is the only
+  command added, removed or changed between the 2026-11-19 snapshot and the 7.3.0 tag [PR #18232]
+  [code: app/bundles/FormBundle/Command/DeleteSubmissionsOfDeletedContactsCommand.php:24-157 @7.x]
+  [code: app/migrations/Version20261119000000.php:11-45 @7.x].
+- While processing a page hit for a redirect, the click totals are increased only when `aggregate_analytics` is on
+  [PR #17991] [code: app/bundles/PageBundle/Model/PageModel.php:635-659 @7.x].
 - The email tracking pixel dispatches no `EmailHitNotification` when the Contact has turned activity tracking off
   [PR #18006] [code: app/bundles/EmailBundle/Controller/PublicController.php:138-157 @7.x].
 - `/mtc/event` returns null ids and no events for untrackable visitors [PR #18013], and `success:0` instead of a 500
-  when no Contact is available [PR #18028] [code: app/bundles/PageBundle/Controller/PublicController.php:400-458 @7.x].
+  when no Contact is available [PR #18028] [code: app/bundles/PageBundle/Controller/PublicController.php:402-460 @7.x].
 - Installing a Plugin with entities no longer fails when `messenger_messages` already exists [PR #17977]
   [code: app/bundles/PluginBundle/Bundle/PluginDatabase.php:42-53 @7.x].
-- The full list of unreleased 7.x PRs is in [unreleased-7.x-prs.md](../../mautic-upgrades-and-versions/references/unreleased-7.x-prs.md) [code: git log --first-parent 7.2.2..838c9c772ec @7.x].
+- The list of pull requests in 7.3.0 is in [7.3.0-prs.md](../../mautic-upgrades-and-versions/references/7.3.0-prs.md) [code: git log --first-parent 7.2.2..7.3.0 @7.x].
 
 ## 8.x delta: 8.x (snapshot pinned in SOURCES.md)
 
 - Symfony `~7.4` → `~8.1`, PHP minimum 8.2 → 8.4; Messenger and Lock follow Symfony 8.1 [code: app/composer.json @8.x].
 - `ModeratedCommand::MODE_LOCK` removed: `--lock_mode=file_lock` now fails with `Unknown locking method specified.`;
-  use `flock` [code: UPGRADE-8.0.md:358 @8.x].
+  use `flock` [code: UPGRADE-8.0.md:364 @8.x].
 - `CacheStorageHelper`, `mautic.helper.cache_storage` and `Entity\Cache` removed; the `cache_items` table is no longer
-  mapped or written; use CacheBundle (#17033, #17155) [code: UPGRADE-8.0.md:229,295 @8.x] [PR #17033] [PR #17155].
+  mapped or written; use CacheBundle (#17033, #17155) [code: UPGRADE-8.0.md:235,301 @8.x] [PR #17033] [PR #17155].
 - Legacy filesystem dashboard-widget cache removed; widgets use the tag-aware CacheBundle pool only [PR #17033] [PR #17034].
 - A cache miss returns `null`, not `false`; integration and widget data live in `cache_adapter` and are dropped by a
   cache clear [PR #17033] [PR #17155].
 - Service ids `mautic.cache.adapter.*` removed: a custom `cache_adapter` parameter must be a class name
-  [code: UPGRADE-8.0.md:267 @8.x].
+  [code: UPGRADE-8.0.md:273 @8.x].
 - `ResultCacheHelper::getCache()` returns a PSR-6 pool; `doctrine/cache` and `doctrine/common` removed [PR #17361].
 - `AbstractIntegration` takes `CacheProviderInterface` as its second constructor argument and `getCache()` returns a
-  PSR-16 cache [code: UPGRADE-8.0.md:316 @8.x].
+  PSR-16 cache [code: UPGRADE-8.0.md:322 @8.x].
 - `MauticSocialBundle` is removed, and with it `mautic:social:monitoring`, `social:monitor:twitter:hashtags` and
   `social:monitor:twitter:mentions`. Before upgrading, remove those cron entries; afterwards clear the cache and run
-  `mautic:plugins:reload`. No other console command is added or removed between the 7.x and 8.x snapshots. The 8.0
-  user docs do not yet mention `file_lock` and still describe the social monitoring cron job
-  [code: UPGRADE-8.0.md:9-21 @8.x] [PR #17473] [docs: https://docs.mautic.org/en/8.0/configuration/cron_jobs.html].
+  `mautic:plugins:reload`. The 8.0 user docs do not mention `file_lock`; since 2026-12-04 they no longer describe the
+  social monitoring cron job or list the `social:monitor:twitter:*` commands
+  [code: UPGRADE-8.0.md:9-21 @8.x] [PR #17473] [docs: https://docs.mautic.org/en/8.0/configuration/cron_jobs.html]
+  [docs: https://docs.mautic.org/en/8.0/configuration/command_line_interface.html].
+- `mautic:forms:delete-submissions-of-deleted-contacts` (7.3.0) is part of 8.x but not on the 8.x snapshot yet (forward
+  merge pending): at the snapshot 8.x `FormBundle/Command/` holds only the two orphan-cleanup commands
+  [code: app/bundles/FormBundle/Command @8.x] [PR #18232]. The 7.3.0 code records the deleted Contact on
+  `LeadEvents::LEAD_PRE_DELETE`, which 8.x replaces with the generic `EntityPreDelete` event, so the port will have to
+  adapt to that [code: app/bundles/FormBundle/EventListener/LeadSubscriber.php:32 @7.x] [code: UPGRADE-8.0.md:154 @8.x].
+- Between the 2026-11-22 and 2026-12-09 8.x snapshots no command name, option or exit code changed; the command files
+  only received coding-style edits (explicit `if (!defined(...))`, quote style) [PR #18457] [PR #18387]
+  [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php @8.x].
+- 8.x tests can run in parallel with paratest: with `TEST_TOKEN` set, `config_test.php` gives each worker its own
+  `mautic.cache_prefix` (`worker_<token>`) and import directory, so cache entries do not collide across workers
+  [PR #18432] [code: app/config/config_test.php:24-32 @8.x].
 - Most core subscribers, including the ones that feed cron-run listeners, are `#[AsEventListener]` methods on 8.x;
   a plugin that extends an abstract core subscriber must be an autoconfigured service or its listeners stop firing
-  [code: UPGRADE-8.0.md:635-638 @8.x] [PR #17988].
+  [code: UPGRADE-8.0.md:817-820 @8.x] [PR #17988].
 - The 7.2.2 `mautic:assets:generate` deletion of a stale `libraries.css` is on 8.x, because 7.2.2 is merged into 8.x
   [code: app/bundles/CoreBundle/Command/GenerateProductionAssetsCommand.php:82-84 @8.x] [PR #17597] [PR #18036]. The
-  unreleased 7.x fix that skips existing tables such as `messenger_messages` on plugin install is on 8.x too, from the
+  7.3.0 fix that skips existing tables such as `messenger_messages` on plugin install is on 8.x too, from the
   2026-11-17 merge [code: app/bundles/PluginBundle/Bundle/PluginDatabase.php:55 @8.x] [PR #17977] [PR #18236].
 - Code that must run on both: avoid `--lock_mode=file_lock` and `CacheStorageHelper`; inject `CacheProviderInterface`
-  and treat both `null` and `false` as a miss [code: UPGRADE-8.0.md:295-316 @8.x].
+  and treat both `null` and `false` as a miss [code: UPGRADE-8.0.md:301-322 @8.x].

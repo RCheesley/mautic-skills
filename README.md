@@ -9,8 +9,9 @@ indexes every skill.
 
 ## What the skills cover
 
-- **Authoritative version:** Mautic 7.x, the head of the upstream `7.x` branch at commit `838c9c772ec` (2026-11-19).
-  That is release 7.2.2 plus 181 merged pull requests bound for 7.3. Skills mark behaviour from those pull requests.
+- **Authoritative version:** Mautic 7.x, release 7.3.0, the head of the upstream `7.x` and `7.3` branches at commit `5e4837c2c`
+  (tagged 2026-12-09). Nothing on `7.x` is unreleased at this snapshot. Skills mark behaviour that is new in 7.3.0, and
+  fixes that also shipped in the 7.2.3 and 7.2.4 patch releases.
 - **Next major:** Mautic 8.x is in development. Every skill has version notes for what changes there, and
   `mautic-upgrades-and-versions` holds the full 7.x to 8.x guide.
 - **Older versions:** differences in 5.x and 6.x are called out where the sources show them. Earlier versions appear

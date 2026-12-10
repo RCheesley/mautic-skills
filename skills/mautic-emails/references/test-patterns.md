@@ -5,7 +5,7 @@
 - Default functional config: `mailer_dsn = null://null`, `messenger_dsn_email = in-memory://default`, `messenger_dsn_hit = sync://`, `messenger_dsn_failed = in-memory://default`, API basic auth on (`admin` / `Maut1cR0cks!`), `site_url = https://localhost`. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:41-61 @7.x]
 - Override per test class by setting `$this->configParams[...]` before `parent::setUp()` (e.g. `disable_trackable_urls`, `mailer_from_email`, `mailer_custom_headers`). [code: app/bundles/EmailBundle/Tests/Controller/EmailControllerFunctionalTest.php:55-64 @7.x]
 - Read sent messages with `self::getMailerMessages()`, `self::getMailerMessage($i)` or `self::getMailerMessagesByToAddress('x@y.z')`. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:70-93 @7.x]
-- Run commands with `$this->testSymfonyCommand($name, $params)` (returns a `CommandTester`). [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:200 @7.x]
+- Run commands with `$this->testSymfonyCommand($name, $params)` (returns a `CommandTester`). [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:190 @7.x]
 - To exercise the real transport path set `messenger_dsn_email = 'sync://'`; to assert queueing keep `in-memory://default`. [code: app/bundles/EmailBundle/Tests/Controller/Api/SMimeFunctionalTest.php:27-28 @7.x]
 
 ## Fixtures
@@ -30,13 +30,17 @@
 | `MonitoredEmail/Processor/{BounceTest,UnsubscribeTest,ReplyTest,FeedbackLoopTest}.php` | Inbox processing |
 | `Functional/BotRatioHelperFunctionalTest.php` | Bot-filtered opens |
 | `Functional/EmailTokenTest.php` | Tokens rendered in a real send |
+| `Controller/EmailExampleFunctionalTest.php` | Send example with and without a Contact; since 7.3.0 batch **Send tests to me** (`:24`), CSRF rejection (`:52`), list offers the action (`:67`) |
+| `Controller/PreferenceCentreTrackingChoiceFunctionalTest.php` (7.3.0) | Tracking choice: turn off in the default Preference Centre (`:37`), unchanged save records nothing (`:59`), back on (`:70`), landing page with (`:88`) and without (`:106`) `{trackingpreference}` |
+| `Helper/MailHelperTest.php` embedded images (7.2.3) | Images embedded again after `reset(true)` (`:1252`), query string and `%20` URLs (`:1329`), null byte and non-image content not embedded (`:1379`), content type and `<md5>.png` name (`:1615`) |
+| `EventListener/ConfigSubscriberTest.php` (7.2.3) | Restored monitored-inbox password keeps its stored `%%` form (`:15`) |
 
 Line references from [code: app/bundles/EmailBundle/Tests/ @7.x] as recorded in the code analysis.
 
 ## What a good regression test asserts
 - Rows, not UI text: `email_stats` (count per Contact/email, `is_failed`, `is_read`, `list_id`, `source`), `lead_donotcontact` (reason, `channel`, `channel_id`, comment), `emails.sent_count`/`read_count`, `message_queue`, `email_stat_replies`.
 - The number and recipients of messages in the mailer (`getMailerMessagesByToAddress`), and headers (`List-Unsubscribe`, `X-EMAIL-ID`, `Reply-To`).
-- Both sides of a guard: e.g. one Contact added before `publishUp` (sent) and one after (not sent) when Continue sending is off. [code: app/bundles/EmailBundle/Tests/Controller/EmailControllerFunctionalTest.php:1277-1324 @7.x]
+- Both sides of a guard: e.g. one Contact added before `publishUp` (sent) and one after (not sent) when Continue sending is off. [code: app/bundles/EmailBundle/Tests/Controller/EmailControllerFunctionalTest.php:1325-1372 @7.x]
 - For pending-count bugs, call the AJAX endpoint after the change that should invalidate the cache.
 
 ## Skeleton: Segment Email eligibility
@@ -117,7 +121,7 @@ final class SegmentEmailEligibilityFunctionalTest extends MauticMysqlTestCase
 The entity setup mirrors
 `app/bundles/EmailBundle/Tests/Functional/PendingCountTest.php` and the broadcast test in
 `EmailControllerFunctionalTest.php`, which runs `mautic:broadcast:send` with `--channel` and `--id`. That name is not an alias: Symfony Console resolves it to `mautic:broadcasts:send` as an unambiguous abbreviation [code: app/bundles/ChannelBundle/Command/SendChannelBroadcastCommand.php:23 @7.x].
-[code: app/bundles/EmailBundle/Tests/Controller/EmailControllerFunctionalTest.php:1316 @7.x]
+[code: app/bundles/EmailBundle/Tests/Controller/EmailControllerFunctionalTest.php:1364 @7.x]
 
 ## Skeleton: unsubscribe endpoint
 Create a Contact, an email and a `Stat` with a `tracking_hash`, compute `secretHash` with `MailHashHelper` (HMAC-SHA256 of

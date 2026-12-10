@@ -31,10 +31,10 @@ MySQL generated columns `generated_date_added_{hour,day,week,month,year}` are ad
 ## 2. Repositories
 | Repository | Notable methods | Source |
 |---|---|---|
-| `CampaignRepository` | `getEntities()` excludes deleted; `setCampaignAsDeleted()`; `getPendingContactIds()` (kickoff); `findStuckEventsToExecute()`; `getCampaignPublishAndVersionData()` (FOR UPDATE); `getPublishedCampaigns()` | [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:26-825 @7.x] |
+| `CampaignRepository` | `getEntities()` excludes deleted; `setCampaignAsDeleted()`; `getPendingContactIds()` (kickoff); `findStuckEventsToExecute()`; `getCampaignPublishAndVersionData()` (FOR UPDATE); `getPublishedCampaigns()`; `addSearchCommandWhereClause()` / `getSearchCommands()` (list search: `is:expired`, `is:pending`, `project:`, and since 7.3.0 `source:segment`, `source:form` [PR #18075], :273-357) | [code: app/bundles/CampaignBundle/Entity/CampaignRepository.php:26-846 @7.x] |
 | `LeadRepository` | `getCampaignContactsBySegments`, `getOrphanedContacts`, `getInactiveContacts`, `getContactRotations`, `incrementCampaignRotationForContacts`, `updateLead` (merge) | [code: app/bundles/CampaignBundle/Entity/LeadRepository.php:92-660 @7.x] |
 | `LeadEventLogRepository` | `getScheduled`, `getScheduledByIds`, `getScheduledCounts`, `unscheduleEvents`, `getCampaignLogCounts`, `getLeadLogs`, `getUpcomingEvents`, `markEventLogsQueued` | [code: app/bundles/CampaignBundle/Entity/LeadEventLogRepository.php:67-742 @7.x] |
-| `EventRepository` | `getContactPendingEvents` (real time; on 7.x the parent log must carry the final path for the decision's branch [PR #16513]), `setEventsAsDeletedWithRedirect`, failed-count helpers | [code: app/bundles/CampaignBundle/Entity/EventRepository.php:56-551 @7.x] |
+| `EventRepository` | `getContactPendingEvents` (real time; since 7.3.0 the parent log must carry the final path for the decision's branch [PR #16513]), `setEventsAsDeletedWithRedirect`, failed-count helpers | [code: app/bundles/CampaignBundle/Entity/EventRepository.php:56-551 @7.x] |
 
 ## 3. Services and models
 | Class | Responsibility | Source |
@@ -47,21 +47,21 @@ MySQL generated columns `generated_date_added_{hour,day,week,month,year}` are ad
 | `Executioner/*Executioner` | kickoff, scheduled, inactive, real-time, event | [code: app/bundles/CampaignBundle/Executioner/EventExecutioner.php:109-425 @7.x] |
 | `Executioner/Scheduler/EventScheduler` + `Mode/{Interval,DateTime,Optimized}` | dates, rescheduling, republish | [code: app/bundles/CampaignBundle/Executioner/Scheduler/EventScheduler.php:89-433 @7.x] |
 | `Executioner/Dispatcher/{Action,Condition,Decision,LegacyEvent}Dispatcher` | per-type dispatch | [code: app/bundles/CampaignBundle/Executioner/Dispatcher/ActionDispatcher.php:35-124 @7.x] |
-| `Executioner/Logger/EventLogger` | log creation/persistence; sets `non_action_path_taken` NULL for new condition logs and skips the IP for untracked form submitters (7.x) [PR #16513] [PR #17868] | [code: app/bundles/CampaignBundle/Executioner/Logger/EventLogger.php:47-230 @7.x] |
+| `Executioner/Logger/EventLogger` | log creation/persistence; sets `non_action_path_taken` NULL for new condition logs and skips the IP for untracked form submitters (since 7.3.0) [PR #16513] [PR #17868] | [code: app/bundles/CampaignBundle/Executioner/Logger/EventLogger.php:47-230 @7.x] |
 | `Executioner/ContactFinder/Limiter/ContactLimiter` | command option limits | [code: app/bundles/CampaignBundle/Executioner/ContactFinder/Limiter/ContactLimiter.php:41-121 @7.x] |
 | `Executioner/Helper/{Decision,Inactive,EventRedirection,Notification}Helper` | decision rules, inactivity, redirects, notifications | [code: app/bundles/CampaignBundle/Executioner/Helper/DecisionHelper.php:22-69 @7.x] |
 | `EventCollector/EventCollector` | registry of event types | [code: app/bundles/CampaignBundle/EventCollector/EventCollector.php:26-84 @7.x] |
 | `Service/PublishStateService` | publish history for republish behaviour | [code: app/bundles/CampaignBundle/Service/PublishStateService.php:28-303 @7.x] |
-| `Helper/EventEntityReferences` | which event properties reference which entities, and how import remaps them (exported, linked by UUID, named, removed); 7.x only [PR #17928] | [code: app/bundles/CampaignBundle/Helper/EventEntityReferences.php:50-118 @7.x] |
+| `Helper/EventEntityReferences` | which event properties reference which entities, and how import remaps them (exported, linked by UUID, named, removed); new in 7.3.0 [PR #17928] | [code: app/bundles/CampaignBundle/Helper/EventEntityReferences.php:50-118 @7.x] |
 | `Service/CampaignShareService` | marketplace ZIP + token | [code: app/bundles/CampaignBundle/Service/CampaignShareService.php:20-61 @7.x] |
 | `Helper/ChannelExtractor`, `Helper/RemovedContactTracker`, `Helper/CampaignContactCountHelper` | channel fields, deleted-contact tracking, cached counts | [code: app/bundles/CampaignBundle/Helper/ChannelExtractor.php:11-59 @7.x] |
 
 ## 4. Events (CampaignEvents)
 | Constant (value) | Event class | Dispatched at | Core listener | 8.x |
 |---|---|---|---|---|
-| `CAMPAIGN_PRE_SAVE` | `CampaignEvent` | `Model/CampaignModel.php:188-209` | `CampaignEventSubscriber::onCampaignPreSave` | `CampaignPreSaveEvent` |
-| `CAMPAIGN_POST_SAVE` | `CampaignEvent` | `Model/CampaignModel.php:191` | audit, jump-target resolution | `CampaignPostSaveEvent` |
-| `CAMPAIGN_PRE_DELETE` / `CAMPAIGN_POST_DELETE` | `CampaignEvent` | `Model/CampaignModel.php:161,171` | audit | `CampaignPreDeleteEvent` / `CampaignPostDeleteEvent` |
+| `CAMPAIGN_PRE_SAVE` | `CampaignEvent` | `Model/CampaignModel.php:188-209` | `CampaignEventSubscriber::onCampaignPreSave` | generic `EntityPreSave` |
+| `CAMPAIGN_POST_SAVE` | `CampaignEvent` | `Model/CampaignModel.php:191` | audit, jump-target resolution | generic `EntityPostSave` |
+| `CAMPAIGN_PRE_DELETE` / `CAMPAIGN_POST_DELETE` | `CampaignEvent` | `Model/CampaignModel.php:161,171` | audit | generic `EntityPreDelete` / `EntityPostDelete` |
 | `ON_CAMPAIGN_DELETE` | `DeleteCampaign` | `Model/CampaignModel.php:164` | log purge | class |
 | `CAMPAIGN_ON_BUILD` (`mautic.campaign_on_build`) | `CampaignBuilderEvent` | `EventCollector/EventCollector.php:77` | every bundle's CampaignSubscriber | `CampaignBuilderEvent` |
 | `CAMPAIGN_ON_TRIGGER` | `CampaignTriggerEvent` (`doNotTrigger()`) | `Command/TriggerCampaignCommand.php:288-296` | none | class |
@@ -77,7 +77,7 @@ MySQL generated columns `generated_date_added_{hour,day,week,month,year}` are ad
 | `ON_EVENT_EXECUTION`, `ON_EVENT_DECISION_TRIGGER` (legacy) | `CampaignExecutionEvent`, `CampaignDecisionEvent` | `LegacyEventDispatcher.php` | legacy plugins | removed |
 | `ON_CAMPAIGN_FAILURE_NOTIFY` / `ON_CAMPAIGN_UNPUBLISH_NOTIFY` | `NotifyOfFailureEvent` / `NotifyOfUnpublishEvent` | `EventListener/CampaignEventSubscriber.php:117-139` | `NotificationHelper` | class |
 
-Sources: [code: app/bundles/CampaignBundle/CampaignEvents.php:20-248 @7.x]; 8.x column from the 8.x constant table [PR #17161] [PR #17225].
+Sources: [code: app/bundles/CampaignBundle/CampaignEvents.php:20-248 @7.x]; 8.x column from the 8.x constant table [PR #17161] [PR #17225]. The four save and delete rows: 8.x first gave each its own class (`CampaignPreSaveEvent` and so on), then deleted those classes; `CampaignModel` no longer overrides `dispatchEvent()`, so the base model dispatches the generic `Mautic\CoreBundle\Event\Entity*` events and each listener checks `getEntity() instanceof Campaign` [PR #18346] [code: app/bundles/CampaignBundle/EventListener/CampaignEventSubscriber.php:50-56 @8.x] [code: UPGRADE-8.0.md:93-100 @8.x].
 
 ## 5. Registered campaign event keys (full table)
 Registered via `CampaignBuilderEvent::addAction/addDecision/addCondition` [code: app/bundles/CampaignBundle/Event/CampaignBuilderEvent.php:50-196 @7.x].
@@ -126,7 +126,7 @@ In 8.x every `*::ON_CAMPAIGN_TRIGGER_ACTION` above is replaced by an `ON_CAMPAIG
 | `mautic_campaign_share_download` (public) | `/campaign-share/{token}` | `CampaignShareDownloadController::downloadAction` |
 | metrics / map stats | `/campaign/metrics/...`, `/campaign-map-stats/...` | `CampaignMetricsController`, `CampaignMapStatsController` |
 
-Source: [code: app/bundles/CampaignBundle/Config/config.php:8-74 @7.x]. AJAX: `updateConnectionsAction`, `updateScheduledCampaignEventAction`, `cancelScheduledCampaignEventAction` [code: app/bundles/CampaignBundle/Controller/AjaxController.php:39-108 @7.x]. Builder JS: `Assets/js/campaign.js` (`Mautic.launchCampaignEditor`, `campaignBuilderValidateConnection`, `saveCampaignFromBuilder`, `updateJumpToEventOptions`) [code: app/bundles/CampaignBundle/Assets/js/campaign.js @7.x].
+Source: [code: app/bundles/CampaignBundle/Config/config.php:8-74 @7.x]. AJAX: `updateConnectionsAction`, `updateScheduledCampaignEventAction`, `cancelScheduledCampaignEventAction` [code: app/bundles/CampaignBundle/Controller/AjaxController.php:39-108 @7.x]. Builder JS: `Assets/js/campaign.js` (`Mautic.launchCampaignEditor`, `campaignBuilderValidateConnection`, `saveCampaignFromBuilder`, `updateJumpToEventOptions`) [code: app/bundles/CampaignBundle/Assets/js/campaign.js @7.x]. List view: `Resources/views/Campaign/list.html.twig` holds the quick-filter groups (Statuses, Ownership, Source type, Others) and passes the search placeholder "Search campaigns"; since 7.3.0 the empty-list introduction is its own template, `Resources/views/Campaign/List/introduction.html.twig`, with no change to what is shown [PR #18075] [PR #17916] [PR #18484] [code: app/bundles/CampaignBundle/Resources/views/Campaign/list.html.twig:28-30,55-128,266 @7.x].
 
 ## 7. REST API
 | Method | Path | Notes | Source |

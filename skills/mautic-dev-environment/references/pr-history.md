@@ -23,7 +23,7 @@
 
 ## How to read this file
 Source: merged pull requests on github.com/mautic/mautic for DDEV, Codespaces, build, packaging and dependency tooling, harvested 2026-10-15.
-Versions are inferred from each PR's base branch and merge date; `~` marks an inference. "7.x, unreleased" and "unreleased on 7.x (7.3.0-rc)" mean merged to 7.x and not in 7.2.2.
+Versions are inferred from each PR's base branch and merge date; `~` marks an inference. "7.3.0" means merged to 7.x after 7.2.2 and released in 7.3.0 (tagged 2026-12-09); "7.2.3" and "7.2.4" mean merged to the `7.2` branch and released in that patch, which is also merged into 7.3.0.
 Current behaviour lives in behaviour.md (code-verified); this file explains why and when it came to be.
 
 ## Decisions that shaped current behaviour
@@ -125,7 +125,8 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - The update package lists deleted files in `deleted_files.txt` [PR #10228] (~v4.0) and, since 6.0, also the vendor files removed since the minimum supported version [PR #14683] (~v6.0).
 - Update packages include renamed files, use a higher rename limit and run Composer scripts explicitly [PR #12519] [PR #12521] (~v5.0).
 - Update packages include generated Carbon pictograms and `media/bundles`; missing pictograms caused HTTP 500 on emails after 7.0.0 [PR #15841] (7.0.1).
-- The release zip is uploaded to m.mautic.org only for stable releases, comparing `is-prerelease` as the string `'false'` [PR #10882] [PR #15938] (v7.1.0). It is registered as a remote asset pointing at the GitHub download [PR #15704] (v7.1.0).
+- The release zip is uploaded to m.mautic.org only for stable releases, comparing `is-prerelease` as the string `'false'` [PR #10882] [PR #15938] (v7.1.0). It is registered as a remote asset pointing at the GitHub download [PR #15704] (v7.1.0). That job ran while the GitHub release was still a draft, whose download URL is not public, so m.mautic.org rejected the asset for 7.2.1 to 7.2.4; since 7.3.0 a separate `upload-release-asset.yml` runs on `release: published`, re-checks that the release is stable and that both install-test jobs passed, and can be run by hand for an already published tag [PR #18563] (7.3.0) [code: .github/workflows/upload-release-asset.yml:7-68 @7.x].
+- The monorepo split and the GrapesJS package publish authenticate with a short-lived Mautic CI GitHub App token scoped to the one target repository, not a personal access token. Why: the `ACCESS_TOKEN` PAT stopped working, the split failed on every 7.x and 8.x push from 2026-12-04, and the GrapesJS publish failed for tag 7.2.4 [PR #18551] [PR #18562] (7.2.4) [code: .github/workflows/split-monorepo-in-multi-repo.yml:106-132 @7.x] [code: .github/workflows/publish-grapesjs-package.yml:110-132 @7.x].
 - `build/exclude_files.txt` must not list vendor packages, because the build already uses `--no-dev`; a vendor exclusion stripped DomCrawler from the 7.2.1 package. The release workflow now checks `Crawler.php` is present, and `build/package_devhead.php` was deleted [PR #17616] [PR #17832] (7.2.2). These shipped in 7.2.2 and are in the 7.x head: `exclude_files.txt` lists no vendor paths, and `build/package_devhead.php` was removed by commit `acca20fdd53` ("Remove broken dev_head packaging and stale vendor exclusions") [PR #17832] [code: build/exclude_files.txt @7.x] [code: .github/workflows/release.yml:71 @7.x].
 - Composer releases of the GrapesJS plugin carry prebuilt assets: on each tag, `publish-grapesjs-package.yml` builds them in a job without publishing credentials, pushes the tag with the compiled `dist` files to the split repository, verifies it with a clean Composer install, and the monorepo split skips that tag. Development branches stay source-only, and the matching `mautic/recommended-project` release waits for this workflow. Why: Composer installs of 7.2.1 had no builder assets (issue mautic/mautic#17261) [PR #17831] (7.2.2) [code: .github/workflows/publish-grapesjs-package.yml @7.x] [code: .github/workflows/split-monorepo-in-multi-repo.yml:95-97 @7.x].
 - `mautic:assets:generate` deletes `media/css/libraries.css` before regenerating it, so a stale combined file is not kept [PR #17597] (7.2.2) [code: app/bundles/CoreBundle/Command/GenerateProductionAssetsCommand.php:80-84 @7.x].
@@ -168,6 +169,9 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | 7.2.1 release zip lacked DomCrawler | No vendor exclusions; package check | [PR #17616] | 7.2.2 |
 | Composer installs had no GrapesJS builder assets | Tags in the split repo carry compiled assets | [PR #17831] | 7.2.2 |
 | `media/css/libraries.css` stayed stale after asset generation | The file is deleted and rebuilt | [PR #17597] | 7.2.2 |
+| Subtree split stopped pushing to `core-lib`, plugin and theme repositories (expired PAT) | Mautic CI GitHub App token per job | [PR #18551] | 7.2.4 |
+| GrapesJS package publish failed for tag 7.2.4 (same PAT) | App token in the publish job; fixes later tags only | [PR #18562] | 7.2.4 |
+| m.mautic.org release asset failed for 7.2.1 to 7.2.4 (draft download URL not public) | Upload moved to a workflow that runs on `release: published` | [PR #18563] | 7.3.0 |
 
 ## Feature timeline
 | Version | Change | PR |
@@ -183,9 +187,12 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | 7.1 | DDEV UTC; Guzzle minor lock; stable-only release upload; Codespaces in templates (7.1.1) | [PR #15650] [PR #15737] [PR #15938] [PR #16032] |
 | 7.2.0 | Gitpod removed; Codespaces prebuilds; grouped lock-only Dependabot; SHA-pinned actions; `js-cookie` removed | [PR #16310] [PR #16309] [PR #16219] [PR #16234] [PR #16227] [PR #16161] |
 | 7.2.1-7.2.2 | DomCrawler in `require`; no vendor exclusions; `package_devhead.php` deleted; GrapesJS package with prebuilt assets; stale `libraries.css` fix (all merged into 7.x) | [PR #17265] [PR #17592] [PR #17616] [PR #17832] [PR #17831] [PR #17597] |
-| Unreleased on 7.x (7.3.0-rc) | Bug template lists 7.2 first; imports sorted | [PR #17340] [PR #17556] |
-| Unreleased on 7.x (7.3.0-rc) | `DESIGN.md` and the `AGENTS.md` design gate; `AGENTS.md` test rules; Sonar references removed; Chart.js 4; dev-tool bump without `rector/type-perfect` | [PR #17879] [PR #17955] [PR #17923] [PR #17917] [PR #17846] |
-| 8.x | PHP 8.4 minimum; Symfony 8 dependency upgrades | [PR #16993] [PR #17342] [PR #17370] |
+| 7.3.0 | Bug template lists 7.2 first; imports sorted | [PR #17340] [PR #17556] |
+| 7.3.0 | `DESIGN.md` and the `AGENTS.md` design gate; `AGENTS.md` test rules; Sonar references removed; Chart.js 4; dev-tool bump without `rector/type-perfect` | [PR #17879] [PR #17955] [PR #17923] [PR #17917] [PR #17846] |
+| 7.2.3 | Composer conflict with `symfony/error-handler <7.4.19` | [PR #18053] |
+| 7.2.4 | Symfony 7.4.24 and Twig 3.31.1 in the lock file; GitHub App token for the split and GrapesJS publish workflows | [PR #18394] [PR #18551] [PR #18562] |
+| 7.3.0 | Symfony 7.4.24 lock; release-asset upload on `release: published`; installer writes `form_track_submitters` false | [PR #18397] [PR #18563] [PR #17908] |
+| 8.x | PHP 8.4 minimum; Symfony 8 dependency upgrades; Rector `^2.9.3`; paratest in `require-dev` and CI | [PR #16993] [PR #17342] [PR #17370] [PR #18457] [PR #18432] |
 
 ## Removed, deprecated, replaced
 | What | Replaced by | PR | Version |
@@ -202,6 +209,8 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | `js-cookie` | Native `document.cookie` | [PR #16161] | 7.2.0 |
 | `doctrine/annotations` | Nothing (never used) | [PR #16178] | 7.2.0 |
 | Vendor entries in `exclude_files.txt`, `package_devhead.php` | `--no-dev` only | [PR #17616] [PR #17832] | 7.2.2 |
+| `upload-release-asset` job in `release.yml` | `upload-release-asset.yml` workflow | [PR #18563] | 7.3.0 |
+| `ACCESS_TOKEN` personal access token in the split and GrapesJS publish workflows | Mautic CI GitHub App token | [PR #18551] [PR #18562] | 7.2.4 |
 | javer/sp-bundle | lightsaml2 packages | [PR #17370] | 8.x |
 
 ## Maintainer norms for this area
@@ -233,3 +242,4 @@ This file uses the `[dev-env]` items; `[testing]` items are in mautic-testing, a
 Repository-process items (PR and issue templates, branching, stalebot, bounties, Transifex) are left to mautic-contributing.
 A further 869 noise PRs across all areas were excluded upstream before chunking.
 The 2026-11-23 update read the delta bucket (10 PRs, #17831 to #18236, merged 2026-10-19 to 2026-11-17) and the 7.x commits that changed the cited build files; 8.x-only items went to the Phase 4 notes.
+The 2026-12-10 update read the delta bucket (8 PRs, #18394 to #18565, merged 2026-12-03 to 2026-12-09), the list of excluded dependency and tooling PRs, and the diff of the cited build, DDEV and workflow files between the previous snapshot and tag 7.3.0.

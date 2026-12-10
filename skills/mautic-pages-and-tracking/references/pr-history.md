@@ -11,8 +11,8 @@
 8. Coverage
 
 ## 1. How to read this file
-- Source: merged pull requests on mautic/mautic for Pages, Tracking, Redirects and DWC, harvested 2026-10-15, plus the delta merged 2026-10-15 to 2026-11-23. Versions come from the base branch, milestone, merge date and, where checked, the release tags in the 7.x tree; pre-3.0 versions are inferred from merge dates. [PR #1582] [PR #16660]
-- "Unreleased on 7.x (7.3.0-rc)" means the merge is on the 7.x head but in no release tag (the latest release is 7.2.2, 2026-10-26); a PR on the 8.x base branch applies to 8.x only. [PR #17671]
+- Source: merged pull requests on mautic/mautic for Pages, Tracking, Redirects and DWC, harvested 2026-10-15, plus the deltas merged 2026-10-15 to 2026-11-23 and 2026-11-23 to 2026-12-09. Versions come from the base branch, milestone, merge date and, where checked, the release tags in the 7.x tree; pre-3.0 versions are inferred from merge dates. [PR #1582] [PR #16660]
+- "7.3.0" means the merge first ships in release 7.3.0 (tagged 2026-12-09), which is the head of the 7.x branch, so nothing on 7.x is unreleased. The patch releases 7.2.3 (2026-11-25) and 7.2.4 (2026-12-09) hold no change in this area. A PR on the 8.x base branch applies to 8.x only, and 8.x is unreleased. [PR #17671]
 - Current behaviour is in behaviour.md; this file explains why and when. Where the two disagree, behaviour.md (code-verified) wins and the conflict is listed in section 7. [PR #9265]
 
 ## 2. Decisions that shaped current behaviour
@@ -77,18 +77,21 @@
 - Page data uses `page_title` and `page_url`; `title` and `url` stay as fallbacks, but `title` is the contact field [PR #670] (v1.1.3).
 - Company fields can be sent in a pageview; a company is created only when a name can be found [PR #5611] (v2.13.0). Dropping the email-domain lookup was called "a business decision" and deferred.
 - Tracking by IP is opt-in (`track_contact_by_ip`, default false) because shared IPs merged different people [PR #3196] (v2.6.0) [code: app/bundles/PageBundle/Config/config.php:96 @7.x].
-- Fingerprint identification was opt-in from the start, "since tracking by fingerprint is illegal in some countries" [PR #3279] (v2.8.0). It was removed in 3.0 with fingerprintjs2 and adblock detection, because identical fingerprints (for example iPhones) merged strangers: "this feature is a trap" [PR #8428] (v3.0.0). The dead `track_by_fingerprint` key stayed until [PR #17671] (unreleased on 7.x, 7.3.0-rc).
+- Fingerprint identification was opt-in from the start, "since tracking by fingerprint is illegal in some countries" [PR #3279] (v2.8.0). It was removed in 3.0 with fingerprintjs2 and adblock detection, because identical fingerprints (for example iPhones) merged strangers: "this feature is a trap" [PR #8428] (v3.0.0). The dead `track_by_fingerprint` key stayed until [PR #17671] (v7.3.0).
 - "Identify visitor by tracking URL" arrived on by default for cross-device identification [PR #3685] (v2.9.0). It was removed as a BC break in 7.0: the `ct` clickthrough now identifies through `LeadEvents::ON_CLICKTHROUGH_IDENTIFICATION`, which email and SMS implement. Why: legacy, manual setup, unused, and it put email in the query string [PR #14974] (v7.0.0). Confirmed: `track_by_tracking_url` is in 6.0.0 and gone from 7.0.0 [code: app/bundles/LeadBundle/LeadEvents.php:788 @7.x].
 - A logged-in Mautic user is never tracked as a contact [PR #4395] (v2.9.0).
-- Mautic-wide "Anonymize IP" first masked the last octet of new IPs only [PR #6121] (v2.15.0). Since [PR #10116] (v5.1.0) turning it on anonymises existing IP rows and audit-log IPs too, irreversibly, with a red warning. Not storing IP rows was rejected because changing foreign keys on huge tables locked them for hours. In 7.x the key is `anonymize_ip`, declared with default false in the tracking config form, not in a bundle `parameters` list, and every hit stores `*.*.*.*` [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:51 @7.x] [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:111-125 @7.x]. Background anonymisation is controlled by `anonymize_ip_address_in_background` [code: app/bundles/CoreBundle/Config/config.php:711 @7.x].
+- Mautic-wide "Anonymize IP" first masked the last octet of new IPs only [PR #6121] (v2.15.0). Since [PR #10116] (v5.1.0) turning it on anonymises existing IP rows and audit-log IPs too, irreversibly, with a red warning. Not storing IP rows was rejected because changing foreign keys on huge tables locked them for hours. In 7.x the key is `anonymize_ip`, declared with default false in the tracking config form, not in a bundle `parameters` list, and every hit stores `*.*.*.*` [code: app/bundles/PageBundle/EventListener/ConfigSubscriber.php:51 @7.x] [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:124-138 @7.x]. Background anonymisation is controlled by `anonymize_ip_address_in_background` [code: app/bundles/CoreBundle/Config/config.php:711 @7.x].
 - Requests from "do not track" IPs and bots create no hit and log no click; Bitly's preview bot was the trigger. Adding vendor bots to the default list was rejected [PR #3196] (v2.6.0) [PR #6591] (v2.15.0).
 - Anonymous 404s can be excluded with `do_not_track_404_anonymous` (default false); known contacts' 404s are still tracked, at aspiers' insistence [PR #7614] (v4.1) [code: app/bundles/PageBundle/Config/config.php:104 @7.x].
-- Bot filtering for opens and email-click page hits uses `bot_helper_blocked_ip_addresses`, `bot_helper_blocked_user_agents`, `bot_helper_time_email_threshold` (2 s) and `bot_helper_bot_ratio_threshold` (0.6). These are cheap metrics with no DB queries, separate from the do-not-track lists [PR #14593] (v6.0.0) [code: app/bundles/EmailBundle/Config/config.php:214-221 @7.x]. In 7.x a page hit is checked only when `ct` carries an email stat [code: app/bundles/PageBundle/Model/PageModel.php:427-433 @7.x].
+- Bot filtering for opens and email-click page hits uses `bot_helper_blocked_ip_addresses`, `bot_helper_blocked_user_agents`, `bot_helper_time_email_threshold` (2 s) and `bot_helper_bot_ratio_threshold` (0.6). These are cheap metrics with no DB queries, separate from the do-not-track lists [PR #14593] (v6.0.0) [code: app/bundles/EmailBundle/Config/config.php:214-221 @7.x]. In 7.x a page hit is checked only when `ct` carries an email stat [code: app/bundles/PageBundle/Model/PageModel.php:433-439 @7.x].
 - The `Blocked-Tracking` cookie must not cause a 500; tracking cookies are cleared [PR #15102] (v6.0.3).
 
-- A visitor who was tracked before and then turns on DNT or GPC is no longer recognised from the old cookie: `/mtc` and `/mtc/event` answer with null ids, set no cookie and store no IP, and bots and excluded IPs are treated the same. The check is the request itself, so it no longer depends on the `Blocked-Tracking` cookie being present [PR #18013] (unreleased on 7.x, 7.3.0-rc). Part of the Mautic Privacy Project (2c).
-- Form submitters whose request is not trackable are flagged on the request (`markVisitorAsUntracked()`), so the Contact lookup is skipped and the IP stays out of the contact, company, points and campaign logs; the trackability check itself stops saving new IP rows, so bots and do-not-track IPs do not reach the database [PR #17868] (unreleased on 7.x, 7.3.0-rc).
-- "Record aggregate analytics" (`aggregate_analytics`) is on by default "so nothing changes on existing installs"; features that record totals not linked to a Contact are to check `AggregateAnalyticsHelper::isEnabled()`, and the setting never touches Contact tracking. Nothing used it at merge; the form submission count was to be first [PR #17965] (unreleased on 7.x, 7.3.0-rc). Privacy Project 2a.
+- A visitor who was tracked before and then turns on DNT or GPC is no longer recognised from the old cookie: `/mtc` and `/mtc/event` answer with null ids, set no cookie and store no IP, and bots and excluded IPs are treated the same. The check is the request itself, so it no longer depends on the `Blocked-Tracking` cookie being present [PR #18013] (v7.3.0). Part of the Mautic Privacy Project (2c).
+- Form submitters whose request is not trackable are flagged on the request (`markVisitorAsUntracked()`), so the Contact lookup is skipped and the IP stays out of the contact, company, points and campaign logs; the trackability check itself stops saving new IP rows, so bots and do-not-track IPs do not reach the database [PR #17868] (v7.3.0).
+- "Record aggregate analytics" (`aggregate_analytics`) is on by default "so nothing changes on existing installs"; features that record totals not linked to a Contact are to check `AggregateAnalyticsHelper::isEnabled()`, and the setting never touches Contact tracking. Nothing used it at merge; the form submission count was to be first [PR #17965] (v7.3.0). Privacy Project 2a. By the release three counts follow it: recorded form submissions [PR #17966], link clicks [PR #17991] and asset downloads [PR #17982].
+- A request can be countable without being trackable. `isRequestCountable()` lets a DNT or GPC visitor add to totals that are linked to nobody, while bots, excluded IPs, HEAD and prefetch requests stay out and no IP is stored. Forwarded headers count only from a trusted proxy, and a forwarded address that is on the exclusion list stays excluded, so a visitor cannot send a header to get past the list and a proxy missing from the trusted list cannot turn an excluded visitor into a counted one [PR #17982] (v7.3.0). Privacy Project 2b.
+- Focus Items do not get a consent mechanism of their own. They show at once and start tracking when the Mautic tracking script fires `mautic:tracking-enabled`. The first version of the PR had `window.MauticFocus.enableTracking()`, a `/focus/{id}/display.js` route, `{focus=id|display}` tokens and a "Use Mautic consent for Focus tracking" switch; all were removed after review (andersonjeccel) in favour of following the existing consent signal. Accepted costs, listed as a BC break: a Focus embed on a site without the tracking script stops counting views, `{contactfield=…}` in Focus content always shows its default, and Focus forms are not prefilled, because the item renders before the visitor is known [PR #18057] (v7.3.0). Frequency and dismissal cookies are written only after that signal, so an item set to show once shows on every page until consent; the alternatives are still open in issue #18049 [PR #18109] (v7.3.0). Privacy Project 2d.
+- Contacts can turn tracking off themselves in the preference centre. The label speaks only of email opens because that is all the choice covers so far; the stored setting is not tied to email, so link clicks and page visits can follow later. A landing-page preference centre shows it only where `{trackingpreference}` is placed, and the choice is saved only when the Contact changes it, so saving the page does not record a choice they never made [PR #18009] (v7.3.0). Privacy Project 2c.
 
 ### Hit pipeline, UTM, points and campaign matching
 - Hit counters use atomic SQL increments because concurrent hits lost updates [PR #1036] (v1.2.1). Unique checks avoid COUNT on hot paths [PR #1244] (v1.2.3).
@@ -118,7 +121,9 @@
 - UTM parameters go before any `#fragment` [PR #8467] (v3.0.1). "Disable trackable URLs" still appends UTM tags: shortening, tagging and redirecting are independent [PR #15748] (v7.0.1).
 - A missing `ct` still redirects without notices [PR #10418] (v4.2.0). A corrupt `ct` is treated as a bot: served, not tracked, no exception; maintainers left issue mautic/mautic#9400 open because this only treats the symptom [PR #10444] (v4.0.2). A malformed `ct` is stripped instead of causing a TypeError [PR #15567] (v7.0.0), and is logged at WARNING [PR #16893] (v7.2.0).
 - Links opt out with `data-mautic-disable-tracking="true"`; `mautic:disable-tracking` is deprecated because it is not valid HTML and gets stripped [PR #15713] (v7.1.0). Confirmed: the new attribute is absent from 7.0.0 and present from 7.1.0 [code: app/bundles/PageBundle/Model/TrackableModel.php:763-770 @7.x].
-- The HTML replacement pass checks each full `href` against the do-not-track list before rewriting it. Before, the lazy suffix match let a tracked `https://example.com/` rewrite a disabled `https://example.com/contact/` into a broken redirect, because the longest-first sort only protects when both URLs are tracked. Review added trimming, case, entity and token-expansion handling while keeping event-supplied regex patterns working [PR #16354] (unreleased on 7.x, 7.3.0-rc).
+- The HTML replacement pass checks each full `href` against the do-not-track list before rewriting it. Before, the lazy suffix match let a tracked `https://example.com/` rewrite a disabled `https://example.com/contact/` into a broken redirect, because the longest-first sort only protects when both URLs are tracked. Review added trimming, case, entity and token-expansion handling while keeping event-supplied regex patterns working [PR #16354] (v7.3.0).
+- A click on a tracked link always redirects, and a click from a visitor Mautic does not track still counts toward the link's total and the message's total, with nothing that links it to the visitor. For such visitors Mautic no longer looks up or stores the IP and no longer fills Contact fields into the destination URL, "since that would send their details to another site". The counts follow "Record aggregate analytics", for tracked clicks too. Review added that the redirect still works when counting fails or the forwarded headers conflict [PR #17991] (v7.3.0).
+- Link click tracking has its own global switch, "Track link clicks", next to "Track asset downloads", "because you may want one tracked and not the other". Both default to on so nothing changes on upgrade. When a link points to an Asset, the Asset's own setting decides about the download. Both options are meant to move to a Privacy Centre (issue #17682) [PR #17995] [PR #17983] (v7.3.0).
 - A click is unique per contact first, then per tracking cookie [PR #4293] (v2.9.0).
 - Redirect SQL uses bound parameters [PR #15040] (v5.2.6) and single-quoted literals for `ANSI_QUOTES` [PR #15324] (v6.0.4) [PR #15325] (v7.0.0).
 
@@ -129,7 +134,7 @@
 - DWC is requested before the page hit, with the same identifying parameters, which took about 600 ms instead of 2500 ms; a non-matching slot logs no campaign decision [PR #5360] (v2.12.1).
 - Slot content is wrapped in CDATA before DOM insertion so entities and `&` do not break it [PR #6726] (v2.15.0). Untracked requests to `/dwc/{slot}` do not throw [PR #7197] (v2.15.2).
 - DWC content can hold `{form=ID}` and `{focus=ID}` [PR #3044] (v2.5) but not nested `{dwc=}` tokens [PR #14744] (v7.0.0). Items have a Text or HTML type, only Text DWC can go in an email subject, and all items in one slot share a type [PR #14759] [PR #14901] (v7.0.0).
-- Filter evaluation dispatches `ContactFiltersEvaluateEvent` for plugin filters [PR #10886] (v4.3), including for inline `{dwc=slot}` tokens [PR #14599] (v5.2.7). Filters added: segment membership [PR #13526] (v5.1.0), primary-company fields [PR #13393] (v5.1.0), tags again [PR #15988] (unreleased on 7.x, 7.3.0-rc). Filters that do not work for DWC are not re-introduced [PR #15988].
+- Filter evaluation dispatches `ContactFiltersEvaluateEvent` for plugin filters [PR #10886] (v4.3), including for inline `{dwc=slot}` tokens [PR #14599] (v5.2.7). Filters added: segment membership [PR #13526] (v5.1.0), primary-company fields [PR #13393] (v5.1.0), tags again [PR #15988] (v7.3.0). Filters that do not work for DWC are not re-introduced [PR #15988].
 - DWC links become trackables with the item's UTM tags [PR #6347] (v2.14.1). `{dwc=slot}` inside an `href` resolves with HTML stripped [PR #17495] (v7.2.1). Newer libxml stopped URL-encoding `{`/`}` in attributes, so the `%7B…%7D` replacement missed the token and raw DWC HTML landed in the attribute; tokens in `href`, `src` and `action` are now replaced in both forms [PR #17913] (v7.2.2) [PR #17918] (7.x counterpart, so 7.x CI was not blocked on the merge-up).
 - Fallback content works with `mautic-essential.js` alone; personalised DWC needs `mautic-tracking.js` [PR #16660] (v7.2.0).
 - Deleting a DWC item cascades to `dynamic_content_lead_data`; `SET NULL` was rejected because stats mean nothing without the item [PR #3509] (v2.7.0). Create and delete need the matching permission [PR #11278] (v4.4.3) [PR #15458] (v7.0.0).
@@ -197,9 +202,12 @@
 | `<area>` and `mailto:` links untracked | Tracked | [PR #11391], [PR #11481] | 4.4.2 / 5.0 |
 | SMS click counts did not increase | Channel counts increase | [PR #6233] | 2.14.1 |
 | ANSI SQL mode broke redirect stats | Single-quoted literals | [PR #15324], [PR #15325] | 6.0.4 / 7.0.0 |
-| Disabled-tracking link rewritten when a tracked URL was its prefix | `href` kept as authored | [PR #16354] | unreleased on 7.x |
-| `/mtc/event` 500 `TypeError` when no Contact resolved (`Blocked-Tracking`) | `{"success":0}` | [PR #18028] | unreleased on 7.x |
-| DNT/GPC visitor still recognised by `/mtc` and `/mtc/event` from an old cookie | Null ids, no cookie, no IP | [PR #18013] | unreleased on 7.x |
+| Disabled-tracking link rewritten when a tracked URL was its prefix | `href` kept as authored | [PR #16354] | 7.3.0 |
+| `/mtc/event` 500 `TypeError` when no Contact resolved (`Blocked-Tracking`) | `{"success":0}` | [PR #18028] | 7.3.0 |
+| DNT/GPC visitor still recognised by `/mtc` and `/mtc/event` from an old cookie | Null ids, no cookie, no IP | [PR #18013] | 7.3.0 |
+| DNT/GPC click on a tracked link was not counted, and the Contact was still looked up from `ct` | Counted without a Contact; no lookup, no IP, tokens not filled | [PR #17991] | 7.3.0 |
+| Clickthrough with a string or nested `channel` value broke the redirect | Ignored; the redirect still happens | [PR #17991] | 7.3.0 |
+| Focus Item tracked views and set cookies before consent | Shown at once; tracking and cookies wait for `mautic:tracking-enabled` | [PR #18057], [PR #18109] | 7.3.0 |
 | **DWC** | | | |
 | Empty slot returned 404 | 204 | [PR #2161] | 2.1.0 |
 | Unpublished filter-based DWC served | Only published served | [PR #5338] | 2.12.1 |
@@ -237,7 +245,7 @@
 | 7.1 | `data-mautic-disable-tracking`; segment IDs on tracking URLs; optimistic locking | [PR #15713], [PR #15746], [PR #15774] |
 | 7.2 | Split embed scripts; `UrlMatcher` everywhere; page-hit validation; `UrlTokenReplaceEvent`; preference-slot labels; toggle-publish events | [PR #16660], [PR #15979], [PR #16130], [PR #16199], [PR #16041], [PR #16244] |
 | 7.2.2 | Manual A/B winner for any published variant; DWC tokens in attributes on newer libxml | [PR #17303], [PR #17913] |
-| Unreleased on 7.x (7.3.0-rc) | DWC tags filter; dead `track_by_fingerprint` key removed; untracked visitors not recognised by `/mtc` and `/mtc/event`; `aggregate_analytics` setting; disabled-tracking prefix fix | [PR #15988], [PR #17671], [PR #18013], [PR #17965], [PR #16354] |
+| 7.3.0 | DWC tags filter; dead `track_by_fingerprint` key removed; untracked visitors not recognised by `/mtc` and `/mtc/event`; `aggregate_analytics` setting; disabled-tracking prefix fix; untracked link clicks counted; `track_link_clicks` and `track_asset_downloads` settings; `mautic:tracking-enabled` and consent-aware Focus Items; `{trackingpreference}` token; code-block snippets in Tracking Settings; A/B weight slider | [PR #15988], [PR #17671], [PR #18013], [PR #17965], [PR #16354], [PR #17991], [PR #17995], [PR #17983], [PR #18057], [PR #18109], [PR #18009], [PR #18201], [PR #18417] |
 
 ## 5. Removed, deprecated, replaced
 
@@ -249,7 +257,7 @@
 | `{leadfield=}` | `{contactfield=}` (old token still works) | [PR #1893] | 2.0.0 |
 | Tracking of every video | Opt-in `data-mautic-video` (later removed with video tracking) | [PR #4480] | 2.9.1 |
 | Fingerprint identification and fingerprintjs2 | Cookie, device ID and clickthrough identification | [PR #8428] | 3.0.0 |
-| `track_by_fingerprint` dead key | — | [PR #17671] | unreleased on 7.x |
+| `track_by_fingerprint` dead key | — | [PR #17671] | 7.3.0 |
 | `AbTestHelper`, slideshow form types | `DetermineWinnerEvent` | [PR #8145], [PR #8099] | 3.0.0 |
 | Forced title transliteration | `transliterate_page_title` (default off) | [PR #9026] | 3.2.0 |
 | `index_dev.php` | `APP_ENV`/`APP_DEBUG` in `.env.local` | [PR #12206] | 5.0 |
@@ -263,6 +271,10 @@
 | `parse_str` in URL sanitising | Guzzle query parser | [PR #15725] | 7.1.0 |
 | `mtc.js` as the advertised snippet (endpoint kept) | `mautic-essential.js` + `mautic-tracking.js` | [PR #16660] | 7.2.0 |
 | DWC filter-based default | Reverted to campaign-based | [PR #14678], [PR #14790] | 6.0.0 |
+| Focus Item tracking independent of the tracking script | Tracking after `mautic:tracking-enabled` only | [PR #18057] | 7.3.0 |
+| Loading any `/focus/` script found in DWC slot content | Only same-origin `/focus/<id>.js` | [PR #18057] | 7.3.0 |
+| `PageEvents::PAGE_ON_TOGGLE_PUBLISH` | `EntityTogglePublishEvent` | [PR #18137] | 8.x (unreleased) |
+| `PAGE_PRE/POST_SAVE`, `PAGE_PRE/POST_DELETE`, DWC `PRE/POST_SAVE`, `PRE/POST_DELETE`, `PageEvent`, `DynamicContentEvent` | Generic `EntityPreSave`/`EntityPostSave`/`EntityPreDelete`/`EntityPostDelete` | [PR #18347] | 8.x (unreleased) |
 
 ## 6. Maintainer norms for this area
 - Privacy-sensitive tracking is configurable and defaults to safe: fingerprinting opt-in, IP tracking opt-in, and later removal of features that "are a trap" [PR #3279] [PR #3196] [PR #8428].
@@ -277,13 +289,16 @@
 - Wording: marketer-friendly labels, active voice, no links in tooltips, and wide terminology changes only after community consultation [PR #611] [PR #13436] [PR #14891] [PR #13502].
 - Parsing logic (trackables, URLs) needs unit tests with every change [PR #4028] [PR #11644].
 - Privacy decisions are made on the request (DNT, GPC, bot and IP checks), not on a short-lived cookie, and an untracked visitor gets nothing back that would let the script recognise them again [PR #18013] [PR #17868].
+- New privacy switches default to the old behaviour so upgrades do not change, each kind of tracking gets its own switch, and totals that identify nobody are kept apart from Contact tracking and gated by one aggregate switch [PR #17965] [PR #17983] [PR #17995].
+- A public endpoint must keep working when the privacy path fails: the redirect still happens if a count cannot be written or the clickthrough is malformed [PR #17991].
+- One consent signal for everything on the page: a feature follows the tracking script's signal instead of adding its own switch, route or token [PR #18057].
 - A fix that unblocks CI goes to the lowest affected branch, with a separate PR for `7.x` so its CI does not wait for the merge-up [PR #17913] [PR #17918].
 
 ## 7. Open questions and conflicts
-- Conflict, UTM uniqueness: [PR #9265] (and [PR #2642] earlier) say UTM tags are recorded only on a contact's first visit to a URL. 7.x writes a `lead_utmtags` row on every recorded hit whose query has a `utm_` key; behaviour.md wins [code: app/bundles/PageBundle/Model/PageModel.php:680,1055-1097 @7.x].
-- Conflict, bot ratio scope: [PR #14593] describes bot filtering for page hits in general. In 7.x `hitPage` applies it only when `ct` carries an email stat; other hits rely on the do-not-track lists [code: app/bundles/PageBundle/Model/PageModel.php:427-433 @7.x].
+- Conflict, UTM uniqueness: [PR #9265] (and [PR #2642] earlier) say UTM tags are recorded only on a contact's first visit to a URL. 7.x writes a `lead_utmtags` row on every recorded hit whose query has a `utm_` key; behaviour.md wins [code: app/bundles/PageBundle/Model/PageModel.php:678,1105-1147 @7.x].
+- Conflict, bot ratio scope: [PR #14593] describes bot filtering for page hits in general. In 7.x `hitPage` applies it only when `ct` carries an email stat; other hits rely on the do-not-track lists [code: app/bundles/PageBundle/Model/PageModel.php:433-439 @7.x].
 - Conflict, redirect codes: [PR #10152] hard-coded 301 and 302. 7.x offers 301/302/303/307/308; the PR that added the rest is not in the inputs [code: app/bundles/PageBundle/Form/Type/RedirectListType.php:19-25 @7.x].
-- Gated video was removed in 6.0.0, but no PR in this area's inputs removes it. `vimeo-froogaloop2` is still built and `hitVideoAction` and the `video_hits` report remain [PR #12051] [code: app/bundles/PageBundle/Controller/PublicController.php:564-578 @7.x].
+- Gated video was removed in 6.0.0, but no PR in this area's inputs removes it. `vimeo-froogaloop2` is still built and `hitVideoAction` and the `video_hits` report remain [PR #12051] [code: app/bundles/PageBundle/Controller/PublicController.php:604-618 @7.x].
 - After [PR #14974], a custom `ct` that carries only `lead` may no longer identify anyone; the reviewer could not find where it is handled.
 - Public preview defaults to true in 7.x; it is not stated what pre-7.0 pages got on migration [PR #14766].
 - Corrupt `ct` values from scanners: root cause unknown (issue mautic/mautic#9400) [PR #10444].
@@ -293,7 +308,13 @@
 - The null `page_hits` root cause is unknown, and validation is off in community installs [PR #16130].
 - `mtc.js` has no stated deprecation plan after the split [PR #16660].
 - The untrackable `/mtc/event` response has no `success` key; whether clients (the `mt()` `onload` callback, API library) rely on it is not stated [PR #18013].
+- Resolved: `aggregate_analytics` has consumers in 7.3.0 (behaviour.md B111) [PR #17966] [PR #17991] [PR #17982].
+- An untracked click is never unique, so with many DNT/GPC readers a link's total clicks rise while unique clicks do not; how reports should present that is not discussed [PR #17991].
+- How a Focus Item should behave before consent (page-only memory was implemented) is still being decided in issue #18049 [PR #18109].
+- The preference-centre tracking choice covers email opens only; when link clicks and page visits will follow it is not stated [PR #18009].
+- [PR #17991], [PR #17995], [PR #17987], [PR #18057], [PR #18109], [PR #18201] and [PR #18417] carry no milestone on GitHub but are in the 7.3.0 tag [code: app/bundles/PageBundle/Controller/PublicController.php:510-511 @7.x].
 
 ## 8. Coverage
 - Area total: 338 PRs across 4 chunks (120, 79, 79, 60); 302 substantive (113, 75, 64, 50), the rest noise, refactor-only, test-only or unclear. 869 noise PRs were excluded upstream before chunking. [PR #1582] [PR #17671]
 - Chunk header dates were wrong in places, so items are dated by merge date and release tag. [PR #3894] [PR #12751]
+- The 2026-12-10 delta added the PRs merged 2026-11-23 to 2026-12-09 that touch this area: #17982, #17983, #17987, #17991, #17995, #18009, #18057, #18109, #18201 and #18417 on 7.x (all in 7.3.0), and #18347 on 8.x; #18137 (8.x, merged 2026-11-12) was added because the earlier text contradicted it. UI-only or test-only PRs (#18191, #18231, #18484, #18315, #18319, #18322, #18334) are not recorded as decisions. [PR #17991] [PR #18347]

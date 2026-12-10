@@ -1,8 +1,8 @@
 # Points and stages - pull-request history
 
 ## How to read this file
-Source: merged pull requests on github.com/mautic/mautic for PointBundle and StageBundle, harvested 2026-10-15.
-Versions are inferred from each PR's base branch and merge date; `~` marks an inference, and "unreleased on 7.x (7.3.0-rc)" means merged into 7.x and in no release yet (7.2.2 shipped on 2026-10-26).
+Source: merged pull requests on github.com/mautic/mautic for PointBundle and StageBundle, harvested 2026-10-15, with deltas added on 2026-11-23 and, for PRs merged 2026-11-23 to 2026-12-09, on 2026-12-10.
+Versions are inferred from each PR's base branch and merge date; `~` marks an inference. 7.3.0 was tagged on 2026-12-09 and contains 7.2.3 (tagged 2026-11-25) and 7.2.4 (tagged 2026-12-09); "8.0 (unreleased)" means on the 8.x branch only.
 Current behaviour lives in behaviour.md (code-verified); this file explains why and when it came to be.
 
 ## Decisions that shaped current behaviour
@@ -23,8 +23,9 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - `PointActionEvent` is dispatched when a Point Action is processed, so listeners can react [PR #1684] (v2.0.0). Behaviour item 13 records the current dispatch point.
 - Core maintainers want point handling moved from static callbacks to events; this was deferred out of the `MauticFactory` removal [PR #14611] (v6.0).
 
-- The Point Actions list filters by point change: `type:gain` (positive delta) and `type:loss` (negative delta) form a "Point change" quick-filter group, and `is:repeatable` sits under Others. A reviewer asked for the new commands to be pinned in `PointSearchScopeProvider`, which the merged code does [PR #18078] (unreleased on 7.x, 7.3.0-rc).
-- A form submission by a visitor Mautic does not track records no IP on the points log, and point actions and the points form action are skipped when the submission has no Contact, instead of using the Contact from the device cookie [PR #17847] [PR #17868] (unreleased on 7.x, 7.3.0-rc).
+- The Point Actions list filters by point change: `type:gain` (positive delta) and `type:loss` (negative delta) form a "Point change" quick-filter group, and `is:repeatable` sits under Others. A reviewer asked for the new commands to be pinned in `PointSearchScopeProvider`, which the merged code does [PR #18078] (v7.3.0).
+- A form submission by a visitor Mautic does not track records no IP on the points log, and point actions and the points form action are skipped when the submission has no Contact, instead of using the Contact from the device cookie [PR #17847] [PR #17868] (v7.3.0).
+- Points, threshold and weight fields get minus and plus buttons (a "quantity stepper"): hold a button to change the value quickly, use the arrow keys, or type a number, negative values included [PR #18191] (v7.3.0).
 
 ### Point Triggers: firing and execution
 - 0-point triggers fire for newly created Contacts. Triggers originally ran only on a points change, so a 0-point trigger meant "every new Contact" never ran [PR #238] (v1.0.x). Behaviour items 27-28 give the current rule.
@@ -45,18 +46,20 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Trigger event rows show their edit and delete buttons on hover [PR #14617] (v5.2.3). Hover styling uses the theme variable `--layer-hover` so text stays readable in dark themes [PR #15254] (v7.0.0).
 - The "Add an event" button has a visible background and outline for accessibility [PR #15546] (v7.0.0).
 - The trigger list can be sorted by category [PR #11968] (v5.0.0), and the Point Action list sorts by category without an SQL error [PR #2006] (v2.0.1).
-- Deleting a trigger, single or batch, warns that its event configuration and trigger history are permanently deleted [PR #17442] (unreleased on 7.x, 7.3.0-rc).
+- Deleting a trigger, single or batch, warns that its event configuration and trigger history are permanently deleted [PR #17442] (v7.3.0).
 - Users with view-only permission see point, trigger and stage names as plain text, not as links to edit pages that would fail [PR #6928] (v2.15.1).
 
 ### Point Groups
 - Point Groups (proposed as "Point Leagues") give a Contact separate named scores. A Point Action or a trigger can target a group; Contact details show group points; campaigns get a group-points condition and action; segments get a group-points filter; there is a "Group points" report [PR #11891] (v5.0.0). Rejected: the name "League", because it implied a ranking; a forum vote chose "Groups" over Types, Families, Sections and Tiers.
 - Point Groups have a REST API: CRUD under `/api/points/groups`, reads under `/api/contacts/{id}/points/groups`, and `POST /api/contacts/{contactId}/points/groups/{groupId}/{operator}/{value}` to adjust a score [PR #13517] (v5.1.0).
 - A group score is keyed by `(contact_id, group_id)` in that order. Moving only `$group` to Doctrine attributes reversed the key and caused schema drift; mapping `$contact` first fixed it [PR #17454] (v8.0). An earlier mapping error on `GroupContactScore` was fixed in [PR #13231] (v5.0.2).
-- Deleting a Point Group, single or batch, warns that its Contact scores are permanently deleted [PR #17447] (unreleased on 7.x, 7.3.0-rc). Behaviour item 20 adds that the group's Point Actions and triggers are deleted too, which the dialog does not mention.
+- Deleting a Point Group, single or batch, warns that its Contact scores are permanently deleted [PR #17447] (v7.3.0). Behaviour item 20 adds that the group's Point Actions and triggers are deleted too, which the dialog does not mention.
+- A live search on the Point Groups list replaces only the list contents. The list template used to render its wrapper and toolbar in the AJAX response as well, so the search field and page actions appeared twice after a refresh; the toolbar and wrappers are now rendered on the full index only. It followed the same fix for the Tags list and went to the 7.2 branch. One reviewer asked for the regression test to be dropped and another called it optional; it was merged with the test. The PR was taken off the 7.2.4 milestone for a few hours because maintainers could not update the author's branch, then merged on release day [PR #18461] (v7.2.4).
 
 ### Point Insights
 - Point Insights compare chosen Point Groups and write the winner to a custom field as `ID (GroupName)`. Every published insight runs whenever a group score changes, through `GroupScoreChangeEvent` [PR #15359] (v7.2.0). Contested: two core maintainers asked for a plugin to keep core lean; others argued interest-based scoring belongs in core, and it was merged after product-team discussion.
 - The Point Insights list has empty-state text that explains the feature [PR #16465] (v7.2.0).
+- The Point Insights migration creates `category_id` with the signedness of `categories.id` and can finish a table that exists without its foreign key [PR #17907] (v7.2.3).
 
 ### Stages
 - A campaign "change stage" action cannot move a Contact to a lower-weight stage [PR #8063] (v3.0.0). Behaviour items 48-49 confirm the rule and list the paths that bypass it.
@@ -70,7 +73,8 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Stages can be merged from the list (edit and delete permission). Contacts and stage history move to the target stage and the source stage is permanently deleted [PR #15399] (v7.2.0).
 - Stage weights are unique. The form checks as the user types, lists existing weights, and the server rejects a conflict with `mautic.stage.weight.unique`. The first version validated only in the browser; a tester submitted a duplicate, so server-side validation was added [PR #15404] (v7.2.0).
 - The campaign detail page shows a translated label for the stage change action [PR #2172] (v2.1.0).
-- The Stages list shows each stage's Contact count, linked to the Contacts list filtered by the new `stage_id:` search command, plus a **View Contacts** action. The count is a subquery so the paginated list query stays safe for sorting; the column needs `lead:leads:viewother`, the action `viewown` or `viewother`. The same PR moves count labels on the Forms, Pages, Companies, Projects, Roles and Tags lists to the shared tag style without a link when the count is 0, and fixes Stages pagination, which counted only the current page [PR #15403] (unreleased on 7.x, 7.3.0-rc).
+- The Stages list shows each stage's Contact count, linked to the Contacts list filtered by the new `stage_id:` search command, plus a **View Contacts** action. The count is a subquery so the paginated list query stays safe for sorting; the column needs `lead:leads:viewother`, the action `viewown` or `viewother`. The same PR moves count labels on the Forms, Pages, Companies, Projects, Roles and Tags lists to the shared tag style without a link when the count is 0, and fixes Stages pagination, which counted only the current page [PR #15403] (v7.3.0).
+- A funnel chart above the Stages list shows current Contact counts per published stage, ordered by weight, with each stage's share of the one before it. The PR description says the chart uses the published stages "from the page loaded initially"; a reviewer (escopecz) asked for the incomplete chart data and readability to be fixed before merging, and the merged code reads every published stage with its own query, independent of the list's paging and filters (behaviour item 56b; the code wins). The chart is a snapshot: live search, sorting and paging leave it as it was, and a full page load refreshes it. It needs `lead:leads:viewother` because the counts cover all Contacts [PR #18190] (v7.3.0). The user docs PR for it (mautic/user-documentation#1191) was not on the 7.3 or 8.0 docs branch at the docs snapshot.
 
 ### Projects, plugins, API and refactors
 - Point Actions, Point Triggers and Stages can be assigned to Projects and searched by project in the UI and API [PR #15409] (v7.0.0).
@@ -109,14 +113,18 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | **Point Groups** | | | |
 | `GroupContactScore` mapping error | Valid mapping | #13231 | 5.0.2 |
 | Group score primary key reversed to `(group_id, contact_id)` | Key stays `(contact_id, group_id)` | #17454 | 8.0 |
+| Point Groups list showed two search fields and two sets of page actions after a live search | AJAX refresh returns only the table or the empty state; one toolbar | #18461 | 7.2.4 |
+| **Point Insights** | | | |
+| `point_insights` migration failed where `categories.id` is signed, or left a table without its foreign key | Column type follows `categories.id`; an existing table is repaired | #17907 | 7.2.3 |
 | **Stages** | | | |
-| Stages list paginated by the row count of the current page | Pagination uses the total number of stages | #15403 | unreleased 7.x |
+| Stages list paginated by the row count of the current page | Pagination uses the total number of stages | #15403 | 7.3.0 |
 | Import with a stage column errored | Stage matched by name or created; assigned to new and existing Contacts | #2076 | 2.1.1 |
 | Stage API add/remove returned success without saving | Change persisted | #3437 | 2.6.1 |
 | Stage change via campaign threw an undefined-method error | Change works | #8907 | 3.0.0 |
 | Change-stage failure unpublished the campaign | Failure on the Contact timeline; campaign stays published | #8969 | 3.3.3 |
 | `NonUniqueResultException` for stage names with numbers | Exact name match | #9066 | 3.1.0 |
 | Duplicate stage weight saved after client-side check | Server rejects with `mautic.stage.weight.unique` | #15404 | 7.2.0 |
+| Contact merge dropped the loser's stage when the winner had none | Winner inherits the stage, with a change-log row | #17573 | 7.2.3 |
 | **Cross-cutting** | | | |
 | View-only users got links to edit pages | Names shown as plain text | #6928 | 2.15.1 |
 | Global search JS error; stages not found | Global search includes stages | #2082 | 2.1.0 |
@@ -142,8 +150,10 @@ Rows from 1.x that describe removed mechanisms ([PR #119], [PR #700], [PR #754],
 | 6.0.3 | No error saving a Contact without a points log | #14714 |
 | 7.0.0 | Projects; trigger event Apply fixes; dark-theme hover; visible "Add an event" button | #15409, #15186, #15254, #15546 |
 | 7.2.0 | Point Insights and onboarding; stage merge; unique stage weights; trigger "change stage"; central stage path; split publish-date expressions; typed model injection | #15359, #16465, #15399, #15404, #17041, #16970, #16597, #16622, #16635, #16648 |
-| Unreleased on 7.x (7.3.0-rc) | Permanent-deletion warnings for triggers and groups; Stages list Contacts column and `stage_id:` search; Point Action gain/loss/repeatable quick filters; no IP for untracked form submitters | #17442, #17447, #15403, #18078, #17847, #17868 |
-| 8.0 | Group score key order preserved under attribute mapping | #17454 |
+| 7.2.3 | Point Insights migration fix for signed category ids; stage kept on contact merge | #17907, #17573 |
+| 7.2.4 | Point Groups list toolbar no longer duplicated on refresh | #18461 |
+| 7.3.0 | Permanent-deletion warnings for triggers and groups; Stages list Contacts column and `stage_id:` search; Stages funnel chart; Point Action gain/loss/repeatable quick filters; no IP for untracked form submitters; quantity steppers; search placeholders; list introductions as templates | #17442, #17447, #15403, #18190, #18078, #17847, #17868, #18191, #17916, #18484 |
+| 8.0 (unreleased) | Group score key order preserved under attribute mapping; point, trigger, group and stage save and delete events become the generic entity events; Points card on the contact page | #17454, #18347, #18412 |
 
 ## Removed, deprecated, replaced
 
@@ -158,6 +168,7 @@ Rows from 1.x that describe removed mechanisms ([PR #119], [PR #700], [PR #754],
 | `CommonRepository::getPublishedByDateExpression()` | ORM and DBAL variants | #16970 | 7.2.0 | Deprecated wrapper kept |
 | `getModel('point'…)` string lookups in controllers | Typed injection | #16597, #16622, #16635, #16648 | 7.2.0 | Internal |
 | `LeadModel::addToStages()`/`removeFromStages()` as primary API | Explicit add, change and remove methods | #17041 | 7.2.0 | Kept as BC wrappers |
+| `PointEvent`, `TriggerEvent`, `GroupEvent`, `StageEvent`, their `*_PRE/POST_SAVE` and `*_PRE/POST_DELETE` constants, and the `PointGroupEvents` class | Generic `EntityPreSave` / `EntityPostSave` / `EntityPreDelete` / `EntityPostDelete` with an `instanceof` guard; `GroupScoreChangeEvent::class` for score changes | #18347 | 8.0 (unreleased) | In UPGRADE-8.0.md; no entity setter on the generic events |
 
 ## Maintainer norms for this area
 - New non-null columns need a database default so the API does not break on strict SQL mode [PR #7326]; schema changes ship with a migration [PR #2635] [PR #6388].
@@ -187,3 +198,4 @@ Rows from 1.x that describe removed mechanisms ([PR #119], [PR #700], [PR #754],
 78 merged PRs fall in this area, in one chunk covering 2015-03-03 to 2026-09-18 (#119 to #17454).
 64 are substantive, 10 are refactor-only (#485, #9959, #12956, #12964, #12999, #13005, #16597, #16622, #16635, #16648) and 4 are noise (#10381, #10382, #13274, #16464).
 A further 869 noise PRs across all areas were excluded upstream before chunking.
+The 2026-12-10 delta read the three PRs in the points-stages bucket (#18190, #18461, #18484) and the cross-area PRs that touch these bundles: #18191 and #17916 on 7.x, #18347, #18416 and #18412 on 8.x, plus #17907 and #17573 from the 7.2.3 list.

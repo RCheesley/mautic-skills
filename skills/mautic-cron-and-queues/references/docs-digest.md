@@ -57,6 +57,16 @@ Other documented facts:
 - Troubleshooting: append `>>/path/to/file.log 2>&1`, use `--no-interaction --no-ansi`, test over SSH, use `php-cli`
   or `php -d register_argc_argv=On` [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#tips-troubleshooting].
 
+7.3 and 8.0 docs branches (snapshots of 2026-12-04):
+- The 7.3 branch cron and CLI pages did not change after the 2026-11-23 snapshot and do not list the 7.3.0 command
+  `mautic:forms:delete-submissions-of-deleted-contacts`
+  [docs: github.com/mautic/user-documentation/blob/7.3/docs/configuration/cron_jobs.rst]
+  [docs: github.com/mautic/user-documentation/blob/7.3/docs/configuration/command_line_interface.rst]. An open docs PR adds the command to the CLI page and the Forms page, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1209, open] (7.3) [docs PR: mautic/user-documentation#1210, open] (8.0); the draft PRs that also add it to the cron page [docs PR: mautic/user-documentation#1245, open, draft] (7.3) [docs PR: mautic/user-documentation#1246, open, draft] (8.0) say that `mautic:maintenance:cleanup` records the Contacts it deletes, which needs the unmerged core PR #18396 and is not true of the 7.3.0 code [code: app/bundles/FormBundle/Command/DeleteSubmissionsOfDeletedContactsCommand.php:24-157 @7.x].
+- The 8.0 cron page no longer has the "Social Monitoring cron job" section, and the 8.0 CLI page no longer lists
+  `social:monitor:twitter:hashtags` and `social:monitor:twitter:mentions`, matching the removal of the Social plugin on 8.x
+  [docs: https://docs.mautic.org/en/8.0/configuration/cron_jobs.html]
+  [docs: https://docs.mautic.org/en/8.0/configuration/command_line_interface.html] [code: UPGRADE-8.0.md:11-17 @8.x].
+
 ## 2. CLI page
 
 - Run from the Mautic root; default environment `prod`; global options `-n`, `-q`, `-v`, `-e`, `--no-debug`
@@ -104,19 +114,20 @@ Other documented facts:
 
 | Docs say | Code says | Source |
 |---|---|---|
-| `mautic:campaigns:trigger --max-events` caps events per run | No `--max-events` option; the cap is `--campaign-limit` | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs] [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:84,177 @7.x] |
+| `mautic:campaigns:trigger --max-events` caps events per run | No `--max-events` option; the cap is `--campaign-limit` | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs] [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:84,177 @7.x] An open 8.0 docs PR replaces `--max-events` with `--campaign-limit`, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0). |
 | `mautic:campaigns:update` is the command | Real name `mautic:campaigns:rebuild`; `update` is an alias (both work) | [code: app/bundles/CampaignBundle/Command/UpdateLeadCampaignsCommand.php:25 @7.x] |
-| Only Email sending uses the queue | The `hit` transport also queues email opens and page hits | [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#purpose-of-the-queuing] [code: app/config/config.php:111-125 @7.x] |
+| Only Email sending uses the queue | The `hit` transport also queues email opens and page hits | [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#purpose-of-the-queuing] [code: app/config/config.php:111-125 @7.x] An open 8.0 docs PR documents the `hit` queue and `messenger:consume hit`, though it keeps the sentence that only Email sending uses the queue, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0). |
 | Queued delivery stores Emails "in the configured spool directory" | No spool; Messenger transport | [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#queued-delivery] [code: UPGRADE-5.0.md:16 @7.x] |
 | `mautic:cache:clear` clears the "10-minute Mautic cache" | Clears the whole configured app cache pool (items with many TTLs) | [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html] [code: app/bundles/CacheBundle/Command/ClearCacheCommand.php:28-31 @7.x] |
-| Legacy queue page: `mautic:queue:process`, `mautic:email:send`, `queue_protocol`, RabbitMQ/Beanstalkd params | Removed in 5.0 | [docs: https://docs.mautic.org/en/7.2/queue/queue.html] [code: UPGRADE-5.0.md:104-109 @7.x] |
-| CLI page lists `mautic:citrix:sync`, `mautic:integration:pipedrive:*` | Not registered in 7.x | [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html#mautic-commands] [code: app/bundles/*/Command, plugins/*/Command (AsCommand grep) @7.x] |
+| Legacy queue page: `mautic:queue:process`, `mautic:email:send`, `queue_protocol`, RabbitMQ/Beanstalkd params | Removed in 5.0 | [docs: https://docs.mautic.org/en/7.2/queue/queue.html] [code: UPGRADE-5.0.md:104-109 @7.x] An open 8.0 docs PR rewrites the legacy queue page for Messenger and removes `mautic:queue:process` from the CLI page, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0). |
+| CLI page lists `mautic:citrix:sync`, `mautic:integration:pipedrive:*` | Not registered in 7.x | [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html#mautic-commands] [code: app/bundles/*/Command, plugins/*/Command (AsCommand grep) @7.x] An open 8.0 docs PR removes them from the CLI page, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0). |
+| 7.3 CLI and cron pages list no command for the Form submissions of deleted Contacts | 7.3.0 ships `mautic:forms:delete-submissions-of-deleted-contacts` (`--form-id`, `--exclude`, `--batch-limit`, `--dry-run`) | [docs: github.com/mautic/user-documentation/blob/7.3/docs/configuration/command_line_interface.rst] [code: app/bundles/FormBundle/Command/DeleteSubmissionsOfDeletedContactsCommand.php:24-95 @7.x] An open docs PR adds the command to the CLI page and the Forms page, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1209, open] (7.3) [docs PR: mautic/user-documentation#1210, open] (8.0); the draft PRs that also add it to the cron page [docs PR: mautic/user-documentation#1245, open, draft] (7.3) [docs PR: mautic/user-documentation#1246, open, draft] (8.0) say that `mautic:maintenance:cleanup` records the Contacts it deletes, which needs the unmerged core PR #18396 and is not true of the 7.3.0 code [code: app/bundles/FormBundle/Command/DeleteSubmissionsOfDeletedContactsCommand.php:24-157 @7.x]. |
 | k-doctrine: `local.php` key `'messenger' => ['transports' => ['doctrine' => ['dsn' => …]]]` | Mautic reads `messenger_dsn_email` / `messenger_dsn_hit` / `messenger_dsn_failed`; transports are fixed in `app/config/config.php` | [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html] [code: app/bundles/MessengerBundle/Config/config.php:6-14 @7.x] |
 
 ## 6. Gaps in the docs
 
 - No frequency for most jobs; no guidance on `messenger:consume hit`, the `failed` transport, `messenger:failed:*`, or
-  `messenger_dsn_*` keys [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html].
+  `messenger_dsn_*` keys [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html]. An open 8.0 docs PR adds guidance on `messenger:consume hit` only, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0).
 - No documentation of `ModeratedCommand` locking (`--lock_mode`, `--bypass-locking`, `var/run`) or of exit codes
   [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html].
 

@@ -11,8 +11,8 @@
 - [Coverage](#coverage)
 
 ## How to read this file
-Source: merged pull requests on github.com/mautic/mautic for QueueBundle, MessengerBundle, CacheBundle and the console runtime, harvested 2026-10-15, plus the delta merged 2026-10-15 to 2026-11-23.
-Versions are inferred from each PR's base branch and merge date; `~` marks an inference. Versions without `~` were checked against the release tags in the 7.x tree.
+Source: merged pull requests on github.com/mautic/mautic for QueueBundle, MessengerBundle, CacheBundle and the console runtime, harvested 2026-10-15, plus the deltas merged 2026-10-15 to 2026-11-23 and 2026-11-23 to 2026-12-09.
+Versions are inferred from each PR's base branch and merge date; `~` marks an inference. Versions without `~` were checked against the release tags in the 7.x tree; 7.3.0 was tagged on 2026-12-09.
 Current behaviour lives in behaviour.md (code-verified); this file explains why and when it came to be.
 
 ## Decisions that shaped current behaviour
@@ -58,6 +58,10 @@ Everything in this group is historical. QueueBundle and `mautic:queue:process` d
 - The console defaults to the `prod` environment and reports Mautic's name and version [PR #613] (~v1.1). It was made executable [PR #826] (~v1.2). The path is now `bin/console`.
 - The console calls `set_time_limit()` only when the function exists, because hosts that disable it filled their disks with cron warnings [PR #3165] (~v2.6).
 - Console commands use the php.ini `date.timezone` instead of forcing UTC, because relative options such as `--time-interval=20minutes` were computed in the wrong zone [PR #7617] (~v2.16.1). In 7.x UTC is used only when `date.timezone` is empty [code: app/console-application.php:4-6 @7.x].
+- Form submissions of a deleted Contact are removed by an explicit command, `mautic:forms:delete-submissions-of-deleted-contacts`, not at delete time. Why: the foreign key only sets `form_submissions.lead_id` to NULL, so the submission row and the `form_results_*` row (with the submitted personal data) stayed after the Contact was gone, which is a data-protection problem [PR #18232] (v7.3.0).
+- The command deletes only submissions whose Contact was recorded at delete time (`deleted_lead_id`, written on `LEAD_PRE_DELETE`). Submissions without that record are kept: those that never had a Contact, those of Contacts deleted before the column existed, and those of Contacts removed without the Contact model, for example by `mautic:maintenance:cleanup` [PR #18232] (v7.3.0) [code: app/bundles/FormBundle/Entity/SubmissionRepository.php:764-773 @7.x].
+- Each batch deletes the results rows and the submissions and lowers `forms.submission_count` in one transaction, because the SQL delete bypasses the Doctrine `postRemove` listener that normally keeps the count used by the submission limit [PR #18232] (v7.3.0) [code: app/bundles/FormBundle/Entity/SubmissionRepository.php:721-761 @7.x].
+- Command options are validated in `InputHelper` and reported with `InvalidOptionException`, not with ad-hoc checks in the command [PR #18232] (v7.3.0) [code: app/bundles/CoreBundle/Helper/InputHelper.php:595-635 @7.x].
 - `mautic:motd`, run from composer `post-install-cmd`, always exits 0, because a failed fetch blocked CI and installs [PR #16226] (~v7.2).
 
 ### Cache
@@ -84,7 +88,8 @@ Everything in this group is historical. QueueBundle and `mautic:queue:process` d
 | Messenger | Retry-strategy changes ignored until the cache was cleared | Retry settings are read from parameters | [PR #12509] | 5.0 |
 | Messenger | Failure transport could not be configured | `messenger_dsn_failed` is configurable and optional | [PR #12509] | 5.0 |
 | Messenger | Multiplier 0 or 0.5 saved; worker crashed hourly, message stuck, duplicate sends | Form rejects multiplier < 1 and negative retries, delay or max delay | [PR #16157] | 7.1.3 |
-| Messenger | First install of a Plugin with entities failed with "Table 'messenger_messages' already exists" under a Doctrine queue DSN; Plugin tables left without foreign keys | Existing tables are dropped from the generated Plugin schema before it runs | [PR #17977] | unreleased 7.x (7.3.0-rc) |
+| Messenger | First install of a Plugin with entities failed with "Table 'messenger_messages' already exists" under a Doctrine queue DSN; Plugin tables left without foreign keys | Existing tables are dropped from the generated Plugin schema before it runs | [PR #17977] | 7.3.0 |
+| Console | Deleting a Contact left its Form submissions and results rows (personal data) in the database with no supported way to remove them | `mautic:forms:delete-submissions-of-deleted-contacts` removes submissions recorded at delete time; older orphans stay | [PR #18232] | 7.3.0 |
 | Build | `mautic:assets:generate` kept a stale `libraries.css` | The file is deleted before regeneration | [PR #17597] | 7.2.2 |
 | Cache | CLI `cache:clear` with a table prefix dropped plugin routes, menus and services | CLI and web cache builds see the same plugins | [PR #590] | ~1.1.3 |
 | Cache | `rm -rf var/cache/*` then load gave "No middleware cache file found" | Middleware cache is rebuilt on demand | [PR #8568] | ~3.0 |
@@ -121,7 +126,9 @@ Historical regressions that no longer apply (QueueBundle, PHP 7 class cache): Ra
 | 7.1.3 | Retry-setting validation in Queue Settings | [PR #16157] |
 | 7.2.0 | CacheBundle autowired services; final Messenger classes; `mautic:motd` always exits 0 | [PR #16800] [PR #16897] [PR #16226] |
 | 7.2.2 | `mautic:assets:generate` regenerates `libraries.css` | [PR #17597] |
-| unreleased 7.x | Email-open pixel queues nothing for Contacts with tracking off; `/mtc/event` returns no ids for untracked visitors and `success:0` without a Contact; Plugin schema install skips existing tables | [PR #18006] [PR #18013] [PR #18028] [PR #17977] |
+| 7.2.3, 7.2.4 | No command, lock, Messenger or cache change | [PR #18345] [PR #18556] |
+| 7.3.0 | Email-open pixel queues nothing for Contacts with tracking off; `/mtc/event` returns no ids for untracked visitors and `success:0` without a Contact; Plugin schema install skips existing tables | [PR #18006] [PR #18013] [PR #18028] [PR #17977] |
+| 7.3.0 | `mautic:forms:delete-submissions-of-deleted-contacts`; `form_submissions.deleted_lead_id`; redirect click totals follow `aggregate_analytics` during page-hit processing | [PR #18232] [PR #17991] |
 
 ## Removed, deprecated, replaced
 
@@ -147,6 +154,7 @@ Historical regressions that no longer apply (QueueBundle, PHP 7 class cache): Ra
 - Bug fixes target the current patch branch; Rector and refactor PRs (final classes, autowiring) go to the next minor [PR #16157] [PR #16800] [PR #16897].
 - Fixes are forward-ported to the next major as separate PRs [PR #9929] [PR #11885].
 - Commands run from composer hooks must not fail the build for non-essential work [PR #16226].
+- A destructive cleanup command offers `--dry-run`, states in its help what it does not cover, and deletes in batches that can be re-run after a failure [PR #18232].
 - Scale email throughput with more Messenger workers rather than contact-id ranges [PR #10347].
 
 ## Open questions
@@ -157,6 +165,7 @@ Historical regressions that no longer apply (QueueBundle, PHP 7 class cache): Ra
 - [PR #14724]: Redis cache configuration was flagged as missing from the user docs (2025-07).
 - [PR #3873]: hits appeared in the UI even when the queue was not consumed; whether this was fixed before merge is unknown (historical only).
 - [PR #170]: no description; its exact change is unknown.
+- [PR #18232]: submissions of Contacts removed by `mautic:maintenance:cleanup` (also `--gdpr`) are kept, as the command's help says. Whether the cleanup command should record them is not decided. The PR names user-documentation PRs for 7.3 and 8.0, but neither docs branch lists the command at the snapshot [docs: https://github.com/mautic/user-documentation/blob/7.3/docs/configuration/command_line_interface.rst].
 
 ## Coverage
 - messenger-queue-cache chunk: 26 PRs, 22 substantive, 4 noise or pure refactor (#12972, #16305, #16800, #16897; the last two are still recorded above) [PR #12972] [PR #16305].
@@ -165,3 +174,4 @@ Historical regressions that no longer apply (QueueBundle, PHP 7 class cache): Ra
 
 869 noise PRs were excluded upstream, before chunking.
 - 2026-11-23 delta: the messenger-queue-cache bucket held only CodeRabbit configuration PRs (#18063, #18064, #18198, #18240), with no behaviour content [PR #18063] [PR #18064] [PR #18198] [PR #18240]. The behaviour items above came from re-checking cited code against the new snapshot.
+- 2026-12-09 delta (136 PRs merged 2026-11-23 to 2026-12-09): one PR in this area, [PR #18232]; [PR #17991] was added while re-checking the pinned `PageModel` citations. No PR touched `MessengerBundle`, `CacheBundle` or `ModeratedCommand` on 7.x in that period; on 8.x the command files changed only in coding style [PR #18457] [PR #18387] and tests gained per-worker cache prefixes [PR #18432].

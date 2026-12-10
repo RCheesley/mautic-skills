@@ -93,7 +93,7 @@ final class MySandboxTest extends MauticMysqlTestCase
     }
 }
 ```
-Pattern from [code: app/bundles/PageBundle/Tests/Functional/Controller/ThemeHelperSandboxTest.php:23-260 @7.x]. The page needs empty `customHtml` and non-empty `content`, otherwise the theme is not rendered [code: app/bundles/PageBundle/Controller/PublicController.php:330-379 @7.x]. On 8.x this Landing Page fallback is removed, so port such tests to an Email preview or message page [PR #17078].
+Pattern from [code: app/bundles/PageBundle/Tests/Functional/Controller/ThemeHelperSandboxTest.php:23-260 @7.x]. The page needs empty `customHtml` and non-empty `content`, otherwise the theme is not rendered [code: app/bundles/PageBundle/Controller/PublicController.php:332-381 @7.x]. On 8.x this Landing Page fallback is removed, so port such tests to an Email preview or message page [PR #17078].
 
 ### 4.4 Functional: GrapesJS email save persists MJML
 1. In `setUp`, create a `Plugin` (bundle `GrapesJsBuilderBundle`) and a published `Integration` named `GrapesJsBuilder` [code: plugins/GrapesJsBuilderBundle/Tests/Functional/Controller/AssertCustomMjmlTest.php:129-142 @7.x].
@@ -113,4 +113,8 @@ Rows from references/pr-history.md §3 with no matching test found by grep in th
 - Acceptance: Landing Page "Edit code" then save keeps element styling [PR #15971].
 - Acceptance: open, save, close and reopen shows no restore-backup prompt [PR #16383].
 - Acceptance: a theme with `<mj-preview>` loads in the email builder and the sent HTML keeps the preview text [PR #16106].
-- Acceptance: `<mj-style>` with `.wrapper > table` survives save and reopen (7.2 branch, after the merge-up) [PR #17474].
+- Acceptance: `<mj-style>` with `.wrapper > table` survives save and reopen (since 7.2.2) [PR #17474].
+- Acceptance: in an MJML email, a text with an entity-encoded quote in an inline `style` value (`font-family:&amp;quot;Segoe UI&amp;quot;`) makes Apply and Close show the template error alert, keep the builder open and leave the saved `customHtml` unchanged; a corrected template then saves once (7.2.3) [PR #17608].
+- Acceptance: an MJML theme such as Brienz saves without a 500, keeps inline spans and links unwrapped, keeps `lang`, `dir` and `xmlns:o` on `<html>`, and adds the `editor_fonts` link on Apply as well as on Close (7.2.3) [PR #17794].
+- Acceptance: text edited with CKEditor is saved without `draggable`, `data-gjs-*` attributes or generated ids (7.2.3) [PR #18016].
+- Functional: a preference centre Landing Page containing `{trackingpreference}` renders the tracking choice (7.3.0); the choice itself is covered by `PreferenceCentreTrackingChoiceFunctionalTest` [PR #18009] [code: app/bundles/EmailBundle/Tests/Controller/PreferenceCentreTrackingChoiceFunctionalTest.php @7.x].

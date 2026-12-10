@@ -11,7 +11,7 @@
 
 ## Rules that make or break a test
 1. Call `$this->logoutUser()` before driving a Point Action through HTTP. A logged-in test user gets no points, except for `email.send` [code: app/bundles/PointBundle/Model/PointModel.php:177-179 @7.x].
-2. Re-read the Contact after the action, with `$this->em->clear()` and then `LeadModel::getEntity()`. Main points are applied with SQL `UPDATE ... points = points + n`, so the in-memory entity can be stale [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1482-1540 @7.x].
+2. Re-read the Contact after the action, with `$this->em->clear()` and then `LeadModel::getEntity()`. Main points are applied with SQL `UPDATE ... points = points + n`, so the in-memory entity can be stale [code: app/bundles/LeadBundle/Entity/LeadRepository.php:1492-1550 @7.x].
 3. To fire triggers on a new Contact, save it with points through `LeadModel::setFieldValues()` and `saveEntity()`; the new-contact `LEAD_POST_SAVE` path runs them. To fire them on an existing Contact, change points without the imported flag [code: app/bundles/PointBundle/Tests/Functional/PointTriggerFunctionalTest.php:19-41 @7.x] [code: app/bundles/LeadBundle/Helper/LeadChangeEventDispatcher.php:42-62 @7.x].
 4. Point Actions are synchronous. Assert straight after the request; there is no command to run [code: app/bundles/PageBundle/EventListener/PointSubscriber.php:55-64 @7.x].
 5. Group score changes flush immediately and run triggers and insights inside `adjustPoints()` [code: app/bundles/PointBundle/Model/PointGroupModel.php:100-130 @7.x].
@@ -35,6 +35,9 @@
 | `app/bundles/StageBundle/Tests/Unit/EventListener/CampaignSubscriberTest.php` | Every branch of the weight rule (:24-415) |
 | `app/bundles/StageBundle/Tests/Functional/Controller/StageControllerFunctionalTest.php` | Stage merge moves Contacts and logs (:57-136) |
 | `app/bundles/StageBundle/Tests/Functional/Controller/Api/StageApiControllerTest.php` | Add and remove a Contact via the API (:22-46) |
+| `app/bundles/StageBundle/Tests/Controller/StageControllerTest.php` | Stages list: Contact counts (:18); funnel in weight order (:37); no funnel in the `tmpl=list` AJAX fragment (:79) or without `lead:leads:viewother` (:91) (7.3.0) [PR #15403] [PR #18190] |
+| `app/bundles/StageBundle/Tests/Entity/StageRepositoryTest.php` | Contact-count subquery (:20); funnel query leaves out stages outside their publish window (:45) (7.3.0) [PR #18190] |
+| `app/bundles/PointBundle/Tests/Functional/Controller/GroupControllerTest.php` | Point Groups list: a full page has one toolbar, and the `tmpl=list&search=` XHR response contains only the table or the no-results block (:14-43) (7.2.4) [PR #18461] |
 
 [code: app/bundles/PointBundle/Tests/Functional/PointActionFunctionalTest.php:18-83 @7.x] [code: app/bundles/PointBundle/Tests/Functional/PointTriggerFunctionalTest.php:19-107 @7.x]
 

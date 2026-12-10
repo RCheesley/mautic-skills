@@ -4,7 +4,7 @@ Numbered rules. Each ends with its source. "inferred" marks Symfony behaviour th
 analysed tree has no `vendor/`. Per-command details (options, exit codes) are in `commands.md`.
 
 ## Contents
-- A. Cron in general (A1–A12)
+- A. Cron in general (A1–A13)
 - B. ModeratedCommand locking and signals (B1–B15)
 - C. Messenger: transports, routing, configuration (C1–C14)
 - D. Messenger: email sending, sync vs async (D1–D7)
@@ -64,6 +64,19 @@ A11. In cron, pass `--no-interaction --no-ansi` and append output to a log file;
 A12. `mautic:maintenance:cleanup` asks for confirmation unless `--dry-run` or `--no-interaction` is given, and exits 0
 without deleting anything when the answer is "no". It writes an audit-log row as user `system` when it deleted data.
 [code: app/bundles/CoreBundle/Command/CleanupMaintenanceCommand.php:110-179 @7.x]
+
+A13. New in 7.3.0: when a Contact is deleted through the Contact model (UI, API or batch delete; in a merge the loser's
+submissions move to the winner first, so nothing is recorded), FormBundle's `LEAD_PRE_DELETE` listener writes the Contact id into
+`form_submissions.deleted_lead_id` before the foreign key sets `lead_id` to NULL. `mautic:forms:delete-submissions-of-deleted-contacts`
+then deletes, per Form and in batches of `--batch-limit` (1000), the submissions with `lead_id IS NULL` and a recorded
+`deleted_lead_id`, their `form_results_*` rows and their uploaded files, and lowers `forms.submission_count` in the same
+transaction. A submission whose uploaded file cannot be deleted is kept for the next run. Submissions that never had a
+Contact, Contacts deleted before the column existed, and Contacts removed without the Contact model (for example by
+`mautic:maintenance:cleanup`, also with `--gdpr`) are never touched. The command is a plain `Command`: it has no lock and
+nothing schedules it. [code: app/bundles/FormBundle/EventListener/LeadSubscriber.php:92-99 @7.x]
+[code: app/bundles/FormBundle/Entity/SubmissionRepository.php:604-612,721-773 @7.x]
+[code: app/bundles/FormBundle/Command/DeleteSubmissionsOfDeletedContactsCommand.php:24-254 @7.x]
+[code: app/migrations/Version20261119000000.php:11-45 @7.x] [PR #18232]
 
 ## B. ModeratedCommand locking
 
@@ -173,7 +186,7 @@ C9. The `messenger_messages` table is not created by any Mautic migration; Symfo
 (auto-setup, inferred). [code: app/migrations (no reference to messenger_messages) @7.x]
 Symfony's Messenger schema listener also adds `messenger_messages` to any schema Doctrine builds from metadata, so with a
 Doctrine queue DSN the first install of a Plugin with new entities failed with "Table 'messenger_messages' already exists"
-and left the Plugin's tables without foreign keys. On unreleased 7.x (7.3.0-rc) `PluginDatabase::installPluginSchema()`
+and left the Plugin's tables without foreign keys. Since 7.3.0 `PluginDatabase::installPluginSchema()`
 drops tables that already exist from the generated schema before running it. [code: app/bundles/PluginBundle/Bundle/PluginDatabase.php:35-53 @7.x] [PR #17977]
 
 C10. DSNs stored via the UI escape `%` as `%%`; the `urlencoded-dsn` env processor unescapes them and turns an
@@ -202,7 +215,7 @@ unserialise. [code: app/bundles/MessengerBundle/Message/Traits/MessageRequestTra
 ## D. Messenger: email sending, sync vs async
 
 D1. There is no spool in 7.x. `MailHelper::send()` hands the message to Symfony Mailer; Mailer wraps it in
-`SendEmailMessage` and Mautic routes it to `email` (wrapping inferred). [code: app/bundles/EmailBundle/Helper/MailHelper.php:409-421 @7.x]
+`SendEmailMessage` and Mautic routes it to `email` (wrapping inferred). [code: app/bundles/EmailBundle/Helper/MailHelper.php:410-422 @7.x]
 [code: app/config/config.php:120 @7.x]
 
 D2. `mailer_dsn` decides how an Email leaves (SMTP/API); `messenger_dsn_email` decides when and in which process.
@@ -210,11 +223,11 @@ D2. `mailer_dsn` decides how an Email leaves (SMTP/API); `messenger_dsn_email` d
 
 D3. With `sync://`, the SMTP/API call runs inside the web request or the cron command (`mautic:broadcasts:send`,
 `mautic:campaigns:trigger`); transport errors are caught there and recipients are marked failed.
-[code: app/bundles/EmailBundle/Helper/MailHelper.php:412-421 @7.x]
+[code: app/bundles/EmailBundle/Helper/MailHelper.php:413-422 @7.x]
 
 D4. With a queue DSN the request returns once the message is stored; `messenger:consume email` makes the real call.
 Transport failures then happen in the worker, are retried (F1) and then parked in `failed` or discarded.
-[code: app/bundles/EmailBundle/Helper/MailHelper.php:416-421 @7.x]
+[code: app/bundles/EmailBundle/Helper/MailHelper.php:417-422 @7.x]
 [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#queued-delivery]
 
 D5. Emails are counted as sent as soon as they are written to the queue; with a browser-initiated send the progress
@@ -233,7 +246,7 @@ lock-file-guarded script (540 s stale-lock timeout), and warns that `messenger_m
 ## E. Messenger: email-open and page-hit processing
 
 E1. The tracking pixel dispatches `EmailHitNotification($idHash, $request)` and always returns the pixel; `eventTime`
-is captured at dispatch. On unreleased 7.x (7.3.0-rc) it first checks `EmailModel::allowsOpenTracking($idHash)` and, when
+is captured at dispatch. Since 7.3.0 it first checks `EmailModel::allowsOpenTracking($idHash)` and, when
 the stat's Contact has turned activity tracking off, returns the pixel without dispatching anything, so no message is
 queued. [code: app/bundles/EmailBundle/Controller/PublicController.php:138-157 @7.x] [code: app/bundles/EmailBundle/Model/EmailModel.php:679-691 @7.x] [PR #18006]
 
@@ -256,15 +269,15 @@ E6. Email-open processing is not idempotent: each run appends to `open_details`,
 and dispatches `EMAIL_ON_OPEN` again. [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x]
 
 E7. `hitPage()` returns without dispatching for logged-in sessions, the `Blocked-Tracking` cookie, untrackable IPs,
-bot-classified click-throughs, or when no Contact can be identified. [code: app/bundles/PageBundle/Model/PageModel.php:409-466 @7.x]
+bot-classified click-throughs, or when no Contact can be identified. [code: app/bundles/PageBundle/Model/PageModel.php:415-472 @7.x]
 
 E8. A bare `Hit` row is persisted before dispatch so the message carries a real id; the `mautic_referer_id` cookie is
-set to it. [code: app/bundles/PageBundle/Model/PageModel.php:468-489 @7.x]
+set to it. [code: app/bundles/PageBundle/Model/PageModel.php:474-495 @7.x]
 
-E9. If the page-hit dispatch throws, `processPageHit` runs synchronously. [code: app/bundles/PageBundle/Model/PageModel.php:500-506 @7.x]
+E9. If the page-hit dispatch throws, `processPageHit` runs synchronously. [code: app/bundles/PageBundle/Model/PageModel.php:506-512 @7.x]
 
 E10. Until the message is consumed the hit row has no page/redirect, Contact, URL, title, referrer, UTM, geo or source
-data, and the previous hit's `date_left` is not set. [code: app/bundles/PageBundle/Model/PageModel.php:522-664 @7.x]
+data, and the previous hit's `date_left` is not set. [code: app/bundles/PageBundle/Model/PageModel.php:528-678 @7.x]
 
 E11. A missing page/redirect, missing Contact or vanished hit id raises `InvalidPayloadException`
 (unrecoverable): the message goes to `failed` without retries. [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:49-84 @7.x]
@@ -274,22 +287,23 @@ E12. The page-hit handler always passes `activeRequest=false`; listeners of `PAG
 system Contact. [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:92 @7.x]
 
 E13. Page-hit processing is not idempotent: hit counters increase and `PAGE_ON_HIT` (Campaign decisions) fires on every
-run. [code: app/bundles/PageBundle/Model/PageModel.php:622-654,708-711 @7.x]
+run. Since 7.3.0 the redirect and trackable click totals are increased only while `aggregate_analytics` is on; the
+Contact-linked hit row is stored either way. [code: app/bundles/PageBundle/Model/PageModel.php:622-659,707-710 @7.x] [PR #17991]
 
 E14. Final page-hit persistence errors are logged and swallowed in `prod` (the message is acked, data may be lost) and
-rethrown in `dev`; unlike opens, page-hit deadlocks are not retried. [code: app/bundles/PageBundle/Model/PageModel.php:690-706 @7.x]
+rethrown in `dev`; unlike opens, page-hit deadlocks are not retried. [code: app/bundles/PageBundle/Model/PageModel.php:688-704 @7.x]
 
 E15. `lead.last_active` only moves forward (message `eventTime` newer than stored), so out-of-order consumption cannot
-move it back. [code: app/bundles/EmailBundle/Model/EmailModel.php:555-557 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:713-732 @7.x]
+move it back. [code: app/bundles/EmailBundle/Model/EmailModel.php:555-557 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:711-730 @7.x]
 
 E16. `/mtc/event` returns `success:1` immediately after `hitPage()`; `ON_CONTACT_TRACKED` fires before the queued hit
-is processed. On unreleased 7.x (7.3.0-rc) an untrackable request gets `id`, `sid` and `device_id` null and no events, and
+is processed. Since 7.3.0 an untrackable request gets `id`, `sid` and `device_id` null and no events, and
 `ON_CONTACT_TRACKED` is not dispatched [PR #18013]; when no Contact is available the response is `success:0` instead of
-a 500 [PR #18028]. [code: app/bundles/PageBundle/Controller/PublicController.php:400-458 @7.x]
+a 500 [PR #18028]. [code: app/bundles/PageBundle/Controller/PublicController.php:402-460 @7.x]
 
 E17. Because the open and page-hit listeners (Campaign "opens email"/"visits page" decisions, Points) run inside the
 handler, with a queue DSN they run in the `messenger:consume hit` process. [code: app/bundles/EmailBundle/Model/EmailModel.php:505-508 @7.x]
-[code: app/bundles/PageBundle/Model/PageModel.php:708-711 @7.x]
+[code: app/bundles/PageBundle/Model/PageModel.php:706-709 @7.x]
 
 ## F. Messenger: retry, failure, ordering, no consumer
 
@@ -317,7 +331,7 @@ F7. Handlers take no application lock; several workers per transport may run in 
 F8. With a queue DSN and no running consumer: tracking endpoints keep answering, page hits exist as bare rows, email
 opens are not recorded, Emails are not sent, messages accumulate in the transport, and nothing in Mautic alerts about the
 backlog. Symfony Messenger worker events have no Mautic listeners. [code: app/bundles/EmailBundle/Controller/PublicController.php:138-157 @7.x]
-[code: app/bundles/PageBundle/Model/PageModel.php:468-506 @7.x]
+[code: app/bundles/PageBundle/Model/PageModel.php:474-512 @7.x]
 
 F9. If `messenger:consume` runs from cron it needs at least one of `--memory-limit`, `--limit`, `--time-limit`, or each
 run becomes a long-lived process; otherwise keep workers alive with Supervisor or systemd.

@@ -25,7 +25,7 @@
 
 ## How to read this file
 Source: merged pull requests on github.com/mautic/mautic for the test suite, static analysis and CI, harvested 2026-10-15.
-Versions are inferred from each PR's base branch and merge date; `~` marks an inference. "7.x, unreleased" means merged to 7.x after 7.2.1 and not in 7.2.2; entries added from the 2026-10-15 to 2026-11-23 delta say "unreleased on 7.x (7.3.0-rc)" or "7.2 branch after 7.2.2" (milestone 7.2.3, not yet merged into the 7.x head).
+Versions are inferred from each PR's base branch and merge date; `~` marks an inference. "7.3.0" means merged to 7.x after 7.2.2 and released in 7.3.0 (tagged 2026-12-09); "7.2.3" and "7.2.4" mean merged to the `7.2` branch and released in that patch, which is also merged into 7.3.0.
 Current behaviour lives in behaviour.md (code-verified); this file explains why and when it came to be.
 
 ## Decisions that shaped current behaviour
@@ -58,7 +58,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - `MauticMysqlTestCase` has an `afterRollback()` hook so schema changes are undone even when the test fails. The author chose a new hook over `setUp()`/`beforeTearDown()` [PR #14482] (v5.2.2).
 - The suite fails when a test needs a separate process and is not marked for it. Why: tests that only pass in isolation hide state leaks [PR #12137] (~v5.0). Today this is the `SeparateProcess` extension (behaviour 3.20).
 - Flaky functional tests are fixed in shared base classes where possible [PR #15058] (~v7.0).
-- `AbstractMauticTestCase::tearDown()` no longer needs `restore_exception_handler()`, because Symfony stopped leaking the kernel's exception handler; core-lib conflicts with `symfony/error-handler <7.4.19` instead (7.2 branch after 7.2.2) [PR #18053].
+- `AbstractMauticTestCase::tearDown()` no longer needs `restore_exception_handler()`, because Symfony stopped leaking the kernel's exception handler; core-lib conflicts with `symfony/error-handler <7.4.19` instead [PR #18053] (7.2.3) [code: app/composer.json:117-120 @7.x].
 - Fixture users `admin` and `sales` use the password `Maut1cR0cks!`, matching DDEV. Why: password complexity rules made `mautic` trigger an insecure-password warning; see issue mautic/mautic#13104 [PR #13105] (~v5.1).
 - Fixture classes that DI needs at runtime live outside `Tests/` (for example `DataFixtures/`), because `Tests/` folders are stripped from packages. Optional services whose class is missing are dropped [PR #8356] [PR #8377] (~v3.0).
 
@@ -87,6 +87,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - The test database is built once per suite run, and slow tests can be listed [PR #11585] (~v5.0). Slow-test reporting is enabled with `MAUTIC_TEST_LOG_SLOW_TESTS=1` and tuned with `MAUTIC_TEST_SLOW_TESTS_THRESHOLD` [PR #12844] (~v5.1). In 7.x it is the `SlowTest` extension (behaviour 1.10).
 - `bin/console mautic:phpunit:config <N>` writes a PHPUnit config split into N suites, each starting with `FunctionalWarmupTest` [PR #15628] (~v7.1). CI does not use it (behaviour 1.12).
 - An `ExecuteTestAfterExtension` once helped find the earlier test that broke a later one [PR #10212] (~v4.2). It is not in 7.x; the extensions are `DbPrefix`, `SeparateProcess` and `SlowTest` [code: app/phpunit.xml.dist @7.x].
+- 8.x runs the suite in parallel with paratest in CI: one database, cache and log directory and local config file per worker, keyed by `TEST_TOKEN`, with a serial pass for the `non-parallel` group; the PR title reports CI jobs about 50 % faster. It followed a series of PRs that replaced full database resets with transaction rollback, dropped needless process isolation and real sleeps, and added `#[ResetDatabase]` for the methods that still need a reset [PR #18432] [PR #18323] [PR #18333] [PR #18334] [PR #18338] [PR #18421] (8.x, unreleased) [code: app/paratest_bootstrap.php:26-46 @8.x] [code: .github/workflows/tests.yml:120-123 @8.x].
 
 ### Codeception end-to-end suite
 - Codeception was first added for acceptance tests in 2017 [PR #4868] (~v2.11) and upgraded to 4 to drop abandoned `facebook/webdriver` [PR #8342] (~v3.0); no such tests existed then [PR #8342].
@@ -105,10 +106,12 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - GrapesJS builder tests wait for `Mautic.launchBuilder`, click `#page_buttons_builder` (not `.btn-builder`), wait for the theme request and the enabled button, then for `.builder.builder-active` [PR #17118] (v7.2.0).
 - UI bug fixes are expected to ship with a Cest where practical [PR #14750] [PR #14794] [PR #14833] [PR #15914]. An E2E assertion checks the real contract (every action link has an `href`) rather than a proxy attribute [PR #14833] (~v6.0.1).
 - PHP-CS-Fixer also covers `tests/` [PR #16729]; `tests/_support` classes are `final` [PR #16733] (v7.2.0).
-- `AcceptanceTester::login()` checks a restored session through `window.LoginUserId` instead of looking for the login form, and can force a fresh login with `reuseSessionSnapshot: false` [PR #17830] (unreleased on 7.x, 7.3.0-rc).
-- CodeRabbit has path instructions for `tests/{acceptance,_support}/**`: condition-based waits with `AcceptanceTester::TIMEOUT`, no `executeJS()` clicks, self-contained data, page-object selectors [PR #18064] (unreleased on 7.x, 7.3.0-rc).
-- A reviewer asked for a JavaScript URL-building fix to be covered in the existing Codeception suite rather than a new standalone Node test; the Cest then clicks the rendered sort header and observes the AJAX request [PR #18095] (7.2 branch after 7.2.2). Its first version left a contact filter in the shared login session and failed later Cests in CI, so it now logs out in `finally` [PR #18095].
-- [PR #18119] adds `CampaignChosenTooltipCest`, a browser regression test that checks no asynchronous JavaScript error follows repeated tooltip teardown; all 10 E2E verification runs were green before approval (7.2 branch after 7.2.2).
+- `AcceptanceTester::login()` checks a restored session through `window.LoginUserId` instead of looking for the login form, and can force a fresh login with `reuseSessionSnapshot: false` [PR #17830] (7.3.0).
+- CodeRabbit has path instructions for `tests/{acceptance,_support}/**`: condition-based waits with `AcceptanceTester::TIMEOUT`, no `executeJS()` clicks, self-contained data, page-object selectors [PR #18063] (7.2.3) [PR #18064] (7.3.0).
+- A reviewer asked for a JavaScript URL-building fix to be covered in the existing Codeception suite rather than a new standalone Node test; the Cest then clicks the rendered sort header and observes the AJAX request [PR #18095] (7.2.3). Its first version left a contact filter in the shared login session and failed later Cests in CI, so it now logs out in `finally` [PR #18095].
+- [PR #18119] adds `CampaignChosenTooltipCest`, a browser regression test that checks no asynchronous JavaScript error follows repeated tooltip teardown; all 10 E2E verification runs were green before approval (7.2.3). The merge of 7.2.3 into 7.x ported the Cest to the Bootstrap 5 tooltip API [PR #18382] (7.3.0) [code: tests/acceptance/CampaignChosenTooltipCest.php:7-33 @7.x].
+- CodeRabbit is told to review the value of each test a PR adds and to suggest removing tests that duplicate coverage or only lock in static data or low-impact presentation details. Why: a test is not worth its CI and maintenance cost just because it fails without the implementation; tests protecting important workflows, accessibility, business rules, security, persistence or API behaviour are kept [PR #18463] (7.3.0) [code: .coderabbit.yaml:164-174,199-208 @7.x].
+- The Focus consent work added `FocusTrackingCest`, which loads a static page from `tests/_data/focus-tracking.html`, creates its own Focus rows by fixed ID and clears their stats in `_before` through the new `DbHelper::deleteFromDatabase()` [PR #18057] [PR #18109] (7.3.0) [code: tests/acceptance/FocusTrackingCest.php:25-37 @7.x] [code: tests/_support/Helper/DbHelper.php:39-47 @7.x].
 
 ### PHPStan and the baseline
 - PHPStan analyses migrations too. Why: a migration referencing a non-existent class shipped in 3.2.0 and broke upgrades; see issue mautic/mautic#9479 [PR #9480] (~v3.2.2).
@@ -124,8 +127,8 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - A git-ignored `phpstan.neon.dist` can include `phpstan.neon` and override parallel settings for faster local runs [PR #16550] (v7.2.0).
 - PHPStan is at level 6 at 5.0.0, 6.0.0 and 7.x [code: phpstan.neon:6 @5.0.0] [code: phpstan.neon:6 @6.0.0] [code: phpstan.neon:6 @7.x]. The "level 3 fixes" PRs worked from a no-baseline level-3 run [PR #16494] [PR #16545] (v7.2.0).
 - `symplify/phpstan-rules` [PR #16716] [PR #16742] and the `rector/type-perfect` ruleset [PR #16850] are enabled (v7.2.0). Under type-perfect, objects are checked with `instanceof`, not `empty()` or `isset()` [PR #16850].
-- `rector/type-perfect` was dropped from 7.x because type-coverage 2.3+ ships the same rules and installing both registered them twice; `phpstan.neon` opts back in to `no_param_type_removal`, `no_isset_on_object` and `no_empty_on_object`, drops the `declare` floor, and turns every `symplify` rule set off so `phpstan-rules` 14.19 does not enable new rules by default [PR #17846] (unreleased on 7.x, 7.3.0-rc; 8.x did the same in [PR #17498]) [code: phpstan.neon:21-44 @7.x].
-- Baseline entries for undefined properties are removed by fixing the code in the same PR (declare the property, call the right method), not by regenerating the baseline [PR #18085] [PR #18086] (7.2 branch after 7.2.2).
+- `rector/type-perfect` was dropped from 7.x because type-coverage 2.3+ ships the same rules and installing both registered them twice; `phpstan.neon` opts back in to `no_param_type_removal`, `no_isset_on_object` and `no_empty_on_object`, drops the `declare` floor, and turns every `symplify` rule set off so `phpstan-rules` 14.19 does not enable new rules by default [PR #17846] (7.3.0; 8.x did the same in [PR #17498]) [code: phpstan.neon:21-44 @7.x].
+- Baseline entries for undefined properties are removed by fixing the code in the same PR (declare the property, call the right method), not by regenerating the baseline [PR #18084] [PR #18085] [PR #18086] (7.2.3).
 
 ### Custom PHPStan rules
 - Custom rules live in `utils/phpstan/src/Rule/` with tests in `utils/phpstan/tests/`, run by PHPUnit [PR #16583] (v7.2.0).
@@ -176,7 +179,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Coverage was generated for one PHP version only, and `composer test` does not collect it by default [PR #8954] (~v3.0.1).
 - PRs are expected to keep or improve coverage; a drop is ignored when no PHP code changed [PR #9120] [PR #9523] [PR #10105].
 - Codecov and SonarCloud are advisory [PR #12199] [PR #13622]. JUnit and clover reports feed SonarCloud [PR #12454] (~v5.0).
-- SonarQube/SonarCloud references were removed from 7.x, including the `.agents` skill's duplication warning [PR #17923] (unreleased on 7.x, 7.3.0-rc).
+- SonarQube/SonarCloud references were removed from 7.x, including the `.agents` skill's duplication warning [PR #17923] (7.3.0).
 - Coverage is no longer collected on pull requests, only on push and schedule. Why: the coverage leg took about 19 minutes against about 11 [PR #16646] (v7.2.0).
 - A PR gets a one-off coverage run when labelled `check-coverage` (removed afterwards) or `ready-to-commit` (kept). Label removal runs through `workflow_run` because fork PRs have read-only tokens [PR #16697] (v7.2.0).
 
@@ -210,14 +213,14 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | Most E2E tests failed locally in dev mode | `EnvHelper` forces `APP_ENV=test` | [PR #16729] | 7.2.0 |
 | CI E2E failure showed only an exit code | Output streamed to the log | [PR #16730] | 7.2.0 |
 | GrapesJS Cest missed the builder button | Canonical selector plus AJAX and state waits | [PR #17118] | 7.2.0 |
-| A new Cest left a list filter in the shared session; later Cests failed in CI | The Cest logs out in `finally` | [PR #18095] | 7.2 branch after 7.2.2 |
+| A new Cest left a list filter in the shared session; later Cests failed in CI | The Cest logs out in `finally` | [PR #18095] | 7.2.3 |
 | **Static analysis** | | | |
 | Upgrade broke on a migration using a missing class | Migrations are analysed by PHPStan | [PR #9480] | ~3.2.2 |
 | `composer phpstan` failed on a clean checkout | It builds the test container first | [PR #12515] | ~5.0 |
 | PHPStan cache lost on every branch switch | Cache in `var/phpstan-cache` | [PR #13302] | ~5.1 |
 | Rector took 13 minutes in dry-run | Rector cache populated in CI | [PR #12475] | ~5.0 |
 | A tool upgrade merged red and broke all PRs | Tool-upgrade PRs must be green | [PR #12556] | ~5.0 |
-| PHPStan failed to boot with type-coverage 2.3+ and `rector/type-perfect` together | `rector/type-perfect` removed | [PR #17846] | unreleased on 7.x (7.3.0-rc) |
+| PHPStan failed to boot with type-coverage 2.3+ and `rector/type-perfect` together | `rector/type-perfect` removed | [PR #17846] | 7.3.0 |
 | **CI** | | | |
 | No CI on 4.x for two months | Triggers on every `[MAJOR].*` branch | [PR #10591] | ~4.x |
 | Forks got scheduled-workflow failure emails | Side-effect workflows run only in mautic/mautic | [PR #10594] [PR #10894] | ~4.2 |
@@ -241,9 +244,9 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | 7.1.0 | `mautic:phpunit:config`; deterministic E2E selectors | [PR #15628] [PR #15937] |
 | 7.2.0 | PHPUnit 11; custom PHPStan and Rector rules in `utils/`; baseline cut; baseline job removed; no coverage on PRs; label-triggered coverage; api-library CI; SHA-pinned actions; Chromium image; `EnvHelper` | [PR #16891] [PR #16583] [PR #16500] [PR #16581] [PR #16646] [PR #16697] [PR #16532] [PR #16227] [PR #16724] [PR #16729] |
 | 7.2.2 | Release workflow asserts DomCrawler in the package; GrapesJS package published with prebuilt assets | [PR #17616] [PR #17831] |
-| 7.2 branch after 7.2.2 | No `restore_exception_handler()` in `AbstractMauticTestCase`; sorting and campaign-tooltip Cests | [PR #18053] [PR #18095] [PR #18119] |
-| Unreleased on 7.x (7.3.0-rc) | Dev-dependency bump without `rector/type-perfect`; Sonar references removed; `AGENTS.md` test rules; CodeRabbit E2E rules; `login(reuseSessionSnapshot)` | [PR #17846] [PR #17923] [PR #17955] [PR #18064] [PR #17830] |
-| 8.x | PHP 8.4-only CI; table-shape check | [PR #16993] [PR #17407] |
+| 7.2.3 | No `restore_exception_handler()` in `AbstractMauticTestCase`; CodeRabbit E2E rules; sorting and campaign-tooltip Cests | [PR #18053] [PR #18063] [PR #18095] [PR #18119] |
+| 7.3.0 | Dev-dependency bump without `rector/type-perfect`; Sonar references removed; `AGENTS.md` test rules; CodeRabbit E2E rules and test-value review; `login(reuseSessionSnapshot)`; `FocusTrackingCest` and `DbHelper::deleteFromDatabase()` | [PR #17846] [PR #17923] [PR #17955] [PR #18064] [PR #18463] [PR #17830] [PR #18057] |
+| 8.x | PHP 8.4-only CI; table-shape check; paratest in CI; `#[ResetDatabase]`; Rector `^2.9.3` | [PR #16993] [PR #17407] [PR #18432] [PR #18338] [PR #18457] |
 
 ## Removed, deprecated, replaced
 | What | Replaced by | PR | Version |
@@ -264,8 +267,9 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 | Coverage on every PR | Push/schedule plus label opt-in | [PR #16646] [PR #16697] | 7.2.0 |
 | seleniarm image | `selenium/standalone-chromium` | [PR #16724] | 7.2.0 |
 | phpspec/prophecy (5.2, 6.0) | PHPUnit mocks | [PR #15816] [PR #15817] | 5.2.10 / 6.0.8 |
-| `rector/type-perfect` package, `type_coverage.declare` | `type_perfect` options of type-coverage 2.5 | [PR #17846] | unreleased on 7.x (7.3.0-rc) |
-| SonarCloud references | None | [PR #17923] | unreleased on 7.x (7.3.0-rc) |
+| `rector/type-perfect` package, `type_coverage.declare` | `type_perfect` options of type-coverage 2.5 | [PR #17846] | 7.3.0 |
+| SonarCloud references | None | [PR #17923] | 7.3.0 |
+| `restore_exception_handler()` in `AbstractMauticTestCase::tearDown()` | Nothing; Composer conflict with `symfony/error-handler <7.4.19` | [PR #18053] | 7.2.3 |
 
 ## Maintainer norms for this area
 - PRs that change only tests or CI can merge with one approval once CI is green; CI blockers may be self-merged [PR #11045] [PR #12137] [PR #12765] [PR #13797].
@@ -283,6 +287,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - Update paired GitHub Actions together, for example upload and download artifact [PR #13830].
 - Cover front-end fixes with the existing Codeception suite rather than starting a new kind of test [PR #18095].
 - Tests assert observable results through the public entry point, not stubbed call arguments or source-file contents [PR #17955].
+- A new test must earn its CI and maintenance cost; duplicates and tests of static data or minor presentation details are removed in review [PR #18463].
 
 ## Open questions
 - Resolved: behaviour.md 9.7 previously repeated the KB's `index_dev.php` advice; it now says dev mode is `APP_ENV=dev` in `.env.local` [PR #12206] [PR #13295].
@@ -302,3 +307,4 @@ About 440 are substantive across testing and dev-env; the rest are dependency bu
 This file uses the `[testing]` items; `[dev-env]` items are in mautic-dev-environment, and product-code PRs that landed in the bucket were skipped.
 A further 869 noise PRs across all areas were excluded upstream before chunking.
 The 2026-11-23 update read the delta bucket (10 PRs, #17831 to #18236, merged 2026-10-19 to 2026-11-17) and the 7.x commits that changed the cited tooling files; 8.x-only items went to the Phase 4 notes.
+The 2026-12-10 update read the delta bucket (8 PRs, #18394 to #18565, merged 2026-12-03 to 2026-12-09), the excluded-PR list (61 PRs, mostly 8.x `[tests]`, `[types]` and Rector sweeps) and the diff of `tests/`, `rector.php`, `phpstan*.neon`, `.coderabbit.yaml` and `app/bundles/CoreBundle/Test/` between the previous snapshots and tag 7.3.0 and the 8.x head.

@@ -5,7 +5,7 @@
 - No Codeception acceptance tests cover SMS, focus, push, marketing messages or monitoring (code analysis grep of `tests/acceptance`).
 - `Mautic\SmsBundle\Tests\SmsTestHelperTrait::configureTwilioWithArrayTransport()` runs `mautic:plugins:install`, publishes Twilio through `s/plugins/config/Twilio` (username, password, messaging_service_sid) and swaps `ArrayTransport` into the `TransportChain`. Sent messages land in `$transport->smses` / `$transport->mmses` [code: app/bundles/SmsBundle/Tests/SmsTestHelperTrait.php:15-49 @7.x] [code: app/bundles/SmsBundle/Tests/ArrayTransport.php:15-22 @7.x].
 - `Mautic\SmsBundle\Tests\Functional\CreateEntitiesTrait::createAnSms($name, $message, $isPublished, $locale)` [code: app/bundles/SmsBundle/Tests/Functional/CreateEntitiesTrait.php:11 @7.x].
-- `Mautic\NotificationBundle\Tests\NotificationTrait` publishes OneSignal with encrypted keys, creates a notification and campaign, and exposes the container's Guzzle `MockHandler` so tests can queue OneSignal responses and inspect requests [code: app/bundles/NotificationBundle/Tests/NotificationTrait.php:23-70 @7.x].
+- `Mautic\NotificationBundle\Tests\NotificationTrait` publishes OneSignal with encrypted keys, creates a notification and campaign, and exposes the container's Guzzle `MockHandler` so tests can queue OneSignal responses and inspect requests [code: app/bundles/NotificationBundle/Tests/NotificationTrait.php:23-69 @7.x].
 - The queue command test uses `CreateTestEntitiesTrait` [code: app/bundles/ChannelBundle/Tests/Command/ProcessMarketingMessagesQueueCommandFunctionalTest.php:25 @7.x].
 
 ## Representative tests to copy
@@ -23,8 +23,12 @@
 | MMS | `app/bundles/SmsBundle/Tests/Controller/SMSControllerFunctionalTest.php:72` | 5 MB limit |
 | Push campaign | `app/bundles/NotificationBundle/Tests/Functional/EventListener/CampaignSubscriberTest.php:48-470` | DNC, unpublished, no push ids, web vs mobile, tokens, buttons, batching |
 | Push payload | `app/bundles/NotificationBundle/Tests/Unit/Api/OneSignalApiTest.php:12` | OneSignal JSON |
-| Focus JS | `plugins/MauticFocusBundle/Tests/Controller/FocusPublicControllerFunctionalTest.php:18-60` | JS body, 404 when unpublished |
-| Focus stats | `plugins/MauticFocusBundle/Tests/Model/FocusModelFunctionalTest.php:28`, `plugins/MauticFocusBundle/Tests/Model/FocusModelTest.php:43` | chart, form only for `form` |
+| Focus JS | `plugins/MauticFocusBundle/Tests/Controller/FocusPublicControllerFunctionalTest.php:21-55,205-226` | JS body, 404 when unpublished |
+| Focus display vs tracking script (7.3.0) | `plugins/MauticFocusBundle/Tests/Controller/FocusPublicControllerFunctionalTest.php:57-123,162-203,228`, `plugins/MauticFocusBundle/Tests/Functional/Controller/PublicControllerTest.php:20-144`, `plugins/MauticFocusBundle/Tests/Fixtures/focus-tracking-runtime.js` | the two endpoints' contracts, activation at runtime (the fixture runs the generated JS under Node), content links tracked only after tracking is enabled, contact tokens shown as defaults, responses not shared between Contacts |
+| Focus tokens (7.3.0) | `plugins/MauticFocusBundle/Tests/Unit/Helper/TokenHelperTest.php:40-183`, `plugins/MauticFocusBundle/Tests/Unit/EventListener/PageSubscriberTest.php:28-117` | invalid and unclosed `{focus=…}` tokens, duplicate tokens, access check |
+| Focus form message (7.2.3) | `plugins/MauticFocusBundle/Tests/Functional/Model/FocusFormSuccessMessageTest.php:19` | message and error elements present |
+| Focus `style:` search (7.3.0) | `plugins/MauticFocusBundle/Tests/Functional/Entity/FocusRepositoryFunctionalTest.php:39-52` | each style command, negation |
+| Focus stats | `plugins/MauticFocusBundle/Tests/Model/FocusModelFunctionalTest.php:28`, `plugins/MauticFocusBundle/Tests/Model/FocusModelTest.php:56,94-186` | chart, form only for `form`, display generation without a Contact |
 | Social | `plugins/MauticSocialBundle/Tests/Functional/SocialCommandsTest.php:11-35`, `plugins/MauticSocialBundle/Tests/Functional/V2API/MonitoringV2ApiTest.php:60-240` | exit codes, API Platform CRUD |
 [code: app/bundles/ChannelBundle/Tests/EventListener/CampaignSubscriberTest.php:157 @7.x] [code: app/bundles/NotificationBundle/Tests/Functional/EventListener/CampaignSubscriberTest.php:422-470 @7.x]
 
@@ -34,7 +38,7 @@
 - Inbound: the HTTP status for `/sms/twilio/callback`, a `lead_donotcontact` row (`channel = sms`, `reason = 1`), and a `lead_event_log` reply row [code: app/bundles/SmsBundle/EventListener/ReplySubscriber.php:36-56 @7.x].
 - Marketing Message: which pseudo event ran per Contact, the MM log's passed/failed state and the per-channel metadata [code: app/bundles/ChannelBundle/EventListener/CampaignSubscriber.php:187-238 @7.x].
 - Push: the request body in the Guzzle `MockHandler` history, the log metadata `status: delivered`, and the `push_notification_stats` row [code: app/bundles/NotificationBundle/EventListener/CampaignSubscriber.php:260-282 @7.x].
-- Focus: the JS response code and content type, and `focus_stats` rows after hitting the view pixel with a tracked Contact [code: plugins/MauticFocusBundle/Controller/PublicController.php:46-65 @7.x].
+- Focus: the JS response code and content type, and `focus_stats` rows after hitting the view pixel with a tracked Contact [code: plugins/MauticFocusBundle/Controller/PublicController.php:41-60 @7.x]. Since 7.3.0 also assert that `/focus/{id}.js` contains no Contact data, no `mauticform[focusId]` and no view pixel, and that `/focus/{id}/tracking.js` carries the tracked redirect for the tracked Contact [PR #18057] [code: plugins/MauticFocusBundle/Tests/Functional/Controller/PublicControllerTest.php:20-102 @7.x] [code: plugins/MauticFocusBundle/Tests/Functional/Model/FocusFormAutoFillTest.php:114-127 @7.x].
 
 ## Skeletons
 

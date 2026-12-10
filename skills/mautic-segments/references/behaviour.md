@@ -59,7 +59,7 @@ All statements describe the 7.x snapshot pinned in SOURCES.md unless marked. Cod
 
 ## 3. Operators: key ↔ UI label ↔ SQL
 
-Keys and expressions come from `OperatorOptions` [code: app/bundles/LeadBundle/Segment/OperatorOptions.php:9-194 @7.x]. Labels come from en_US translations [code: app/bundles/LeadBundle/Translations/en_US/messages.ini:774-800 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:482-498 @7.x].
+Keys and expressions come from `OperatorOptions` [code: app/bundles/LeadBundle/Segment/OperatorOptions.php:9-194 @7.x]. Labels come from en_US translations [code: app/bundles/LeadBundle/Translations/en_US/messages.ini:777-803 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:489-505 @7.x].
 
 | Key | Segment UI label | Expression | Notes |
 |---|---|---|---|
@@ -247,7 +247,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 - A manual removal of a filter-added row keeps it with `manually_removed = 1`.
 - An automatic removal of a manually added row does nothing.
 
-9.4 All of these go through `LeadModel::addToLists/removeFromLists` with the manual flags set to true [code: app/bundles/LeadBundle/Model/LeadModel.php:960-973 @7.x] [code: app/bundles/LeadBundle/EventListener/CampaignSubscriber.php:330-335 @7.x] [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:222-226 @7.x] [code: app/bundles/LeadBundle/EventListener/PointSubscriber.php:153-157 @7.x]:
+9.4 All of these go through `LeadModel::addToLists/removeFromLists` with the manual flags set to true [code: app/bundles/LeadBundle/Model/LeadModel.php:960-973 @7.x] [code: app/bundles/LeadBundle/EventListener/CampaignSubscriber.php:330-335 @7.x] [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:224-228 @7.x] [code: app/bundles/LeadBundle/EventListener/PointSubscriber.php:153-157 @7.x]:
 - UI single toggle.
 - Contact-list batch action.
 - API add/remove.
@@ -332,13 +332,19 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 11.6 The detail page lists dependants: emails, campaigns, segments, reports, forms and point triggers [code: app/bundles/LeadBundle/Segment/Stat/SegmentDependencies.php:24-50 @7.x].
 
-11.7 On 7.x (unreleased, 7.3.0-rc) the detail page has no Contacts tab; the member list is the Total contacts card's Contact search. The Segment Dependencies tab is first and loads at once when the Segment has a `leadlist` filter; otherwise Campaign share is first [code: app/bundles/LeadBundle/Resources/views/List/details.html.twig:99 @7.x] [code: app/bundles/LeadBundle/Resources/views/List/details.html.twig:178-197 @7.x] [PR #18216].
+11.6a The Segment Dependencies tab draws a tree from `lead:getSegmentDependencyTree`. Since 7.2.3 (also in 7.3.0) the action returns 404 for an unknown Segment, 403 when the user lacks `lead:lists:viewown`/`viewother` for the root Segment (checked against its creator, the same rule as the Segment view page), and the tree leaves out every child Segment the user may not view, together with that child's descendants. Up to 7.2.2 the root was not checked and inaccessible children were returned with name, id and link [code: app/bundles/LeadBundle/Controller/AjaxController.php:860-880 @7.x] [code: app/bundles/LeadBundle/Services/SegmentDependencyTreeFactory.php:60-89 @7.x] [PR #17924]. A Segment already in the tree is shown again with the message "This segment already exists in the segment dependency tree" and not expanded [code: app/bundles/LeadBundle/Services/SegmentDependencyTreeFactory.php:45-51 @7.x].
+
+11.7 Since 7.3.0 the detail page has no Contacts tab; the member list is the Total contacts card's Contact search. The Segment Dependencies tab is first and loads at once when the Segment has a `leadlist` filter; otherwise Campaign share is first [code: app/bundles/LeadBundle/Resources/views/List/details.html.twig:99 @7.x] [code: app/bundles/LeadBundle/Resources/views/List/details.html.twig:178-197 @7.x] [PR #18216].
+
+11.8 Campaign share tab (7.3.0): each Campaign that uses the Segment shows its share as a gauge ring instead of a plain percentage. Shares that are not cached load when the tab is shown, or at once when it is the active tab, in requests of 10 Campaign ids to `lead:getCampaignShareStats`; afterwards rows are sorted by share, highest first, and rows with a share of 0 are removed. Before 7.3.0 the load started when the pointer hovered over the tab [code: app/bundles/LeadBundle/Assets/js/lead.js:1704-1708 @7.x] [code: app/bundles/LeadBundle/Assets/js/lead.js:1765-1837 @7.x] [code: app/bundles/LeadBundle/Resources/views/List/details.html.twig:207-223 @7.x] [PR #18231].
 
 ## 12. Counts and caches
 
-12.1 Member count = rows with `manually_removed = 0` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:286-328 @7.x].
+12.1 Member count = rows with `manually_removed = 0` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:299-341 @7.x].
 
-12.1a On 7.x (unreleased, 7.3.0-rc) the detail page gets total, manually added and (only for a Segment with filters) filter added counts from one aggregate query over rows with `manually_removed = 0`, loaded asynchronously by the `segmentStats` action, which needs `lead:leads:viewown` and Segment view access [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:333-361 @7.x] [code: app/bundles/LeadBundle/Controller/ListController.php:801-831 @7.x] [PR #16350]. Cards link to Contact searches: `segment:<alias>`, `segment:<alias> !dnc:email`, and `segment:<alias> segment_source:manually_added|filter_added` [code: app/bundles/LeadBundle/Resources/views/List/_segment_stats.html.twig:1-32 @7.x].
+12.1a Since 7.3.0 the detail page gets total, manually added and (only for a Segment with filters) filter added counts from one aggregate query over rows with `manually_removed = 0`, and the manually removed count from a second query over rows with `manually_removed = 1`. Both are loaded asynchronously by the `segmentStats` action, which needs `lead:leads:viewown` and Segment view access [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:346-388 @7.x] [code: app/bundles/LeadBundle/Controller/ListController.php:801-832 @7.x] [PR #16350] [PR #18214]. Cards link to Contact searches: `segment:<alias>`, `segment:<alias> !dnc:email`, and `segment:<alias> segment_source:manually_added|filter_added|manually_removed` [code: app/bundles/LeadBundle/Resources/views/List/_segment_stats.html.twig:1-39 @7.x].
+
+12.1b The Manually removed card is always shown, also for a Segment without filters. It counts rows kept with `manually_removed = 1`, that is Contacts a filter had added and that were then removed by a user, the API, a Campaign action, a Form action or a Point Trigger (§9); these Contacts stay out even when they match the filters and are not counted by the other cards. Removing a manually added Contact deletes the row, so it is not counted here [code: app/bundles/LeadBundle/Resources/views/List/_segment_stats.html.twig:32-38 @7.x] [code: app/bundles/LeadBundle/Translations/en_US/messages.ini:1180-1181 @7.x] [code: app/bundles/LeadBundle/Model/ListModel.php:868-876 @7.x] [PR #18214]. The contact search behind the card is specified in mautic-contacts behaviour.md B14.12a.
 
 12.2 The cached count lives in `segment.<id>.lead` with TTL `segment_api_count_cache_ttl` (43200). The list page returns 0 on a cache miss [code: app/bundles/LeadBundle/Model/ListModel.php:1430-1468 @7.x].
 
@@ -346,7 +352,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 12.4 The decrement floors at 0. Every removal decrements, even when the row is kept [code: app/bundles/LeadBundle/Helper/SegmentCountCacheHelper.php:95-106 @7.x] [code: app/bundles/LeadBundle/Model/ListModel.php:879-883 @7.x].
 
-12.5 "Active contacts" = members minus email-channel DNC rows of members with `manually_removed = 0`, floored at 0 [code: app/bundles/LeadBundle/Model/ListModel.php:1470-1476 @7.x] [code: app/bundles/LeadBundle/Entity/DoNotContactRepository.php:62-81 @7.x]. Until 7.2.2 any channel's DNC counted and DNC rows of manually removed members were subtracted too, so for example an SMS DNC made a Contact "inactive" although it still received email [PR #18059] [PR #16350] (unreleased on 7.x, 7.3.0-rc).
+12.5 "Active contacts" = members minus email-channel DNC rows of members with `manually_removed = 0`, floored at 0 [code: app/bundles/LeadBundle/Model/ListModel.php:1470-1476 @7.x] [code: app/bundles/LeadBundle/Entity/DoNotContactRepository.php:62-81 @7.x]. Up to 7.2.x any channel's DNC counted and DNC rows of manually removed members were subtracted too, so for example an SMS DNC made a Contact "inactive" although it still received email [PR #18059] [PR #16350] (both new in 7.3.0).
 
 ## 13. Lifecycle
 
@@ -354,21 +360,23 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 13.2 Saving writes an audit-log entry [code: app/bundles/LeadBundle/EventListener/SegmentSubscriber.php:54-68 @7.x].
 
-13.3 Delete runs in two steps [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:788-797 @7.x] [code: app/bundles/LeadBundle/Model/ListModel.php:194-215 @7.x]:
+13.3 Delete runs in two steps [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:815-824 @7.x] [code: app/bundles/LeadBundle/Model/ListModel.php:194-215 @7.x]:
 1. A soft delete sets `deleted = now` and `is_published = 0`.
 2. Unless `delete_segment_in_background` is set, memberships are removed in batches of 5 000 and the row is hard-deleted.
 
 13.4 A clone is unpublished, with no members, a blank alias and no `lastBuiltDate` [code: app/bundles/LeadBundle/Entity/LeadList.php:414-423 @7.x].
 
-13.5 Non-global Segments are visible only to their creator or to users with `viewother`. Preference-centre listing requires both published and `is_preference_center` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:92-126 @7.x] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:263-277 @7.x].
+13.5 Non-global Segments are visible only to their creator or to users with `viewother`. Preference-centre listing requires both published and `is_preference_center` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:105-139 @7.x] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:276-290 @7.x].
 
-13.6 Search commands on the Segment list: `is:global`, `is:published`, `is:unpublished`, `is:mine`, `name:`, `category:`, `filters_field:<alias>` and project, plus on 7.x (unreleased, 7.3.0-rc) `is:dynamic` and `is:static` (filters empty, serialised `[]` or serialised `null` = static) [PR #18073] and `is:preference` (`is_preference_center`) [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:462-597 @7.x]. The docs list only `ids:`, `is:global`, `name:` and `category:` [docs: https://docs.mautic.org/en/7.2/search/search_operators.html#companies-search-filters].
+13.6 Search commands on the Segment list: `is:global`, `is:published`, `is:unpublished`, `is:mine`, `name:`, `category:`, `filters_field:<alias>` and project, plus since 7.3.0 `is:dynamic` and `is:static` (filters empty, serialised `[]` or serialised `null` = static) [PR #18073] and `is:preference` (`is_preference_center`) [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:489-624 @7.x]. The 7.2 docs list only `ids:`, `is:global`, `name:` and `category:` [docs: https://docs.mautic.org/en/7.2/search/search_operators.html#companies-search-filters]; the 7.3 docs add `is:dynamic`, `is:static` and `is:preference` [docs: github.com/mautic/user-documentation/blob/7.3/docs/search/search_operators.rst].
 
 13.7 Permissions are `lead:lists:{viewown,viewother,editown,editother,create,deleteown,deleteother,full}` [code: app/bundles/LeadBundle/Security/Permissions/LeadPermissions.php:11-45 @7.x].
 
 13.8 List-row warnings [code: app/bundles/LeadBundle/Resources/views/List/_list_row.html.twig:5-35 @7.x]:
 - A red icon when hours since the last build ≥ `segment_rebuild_time_warning` (30).
 - A clock icon when `lastBuiltTime` ≥ `segment_build_time_warning` (30 s).
+
+13.9 Segment list columns (7.3.0): a Category column follows Name, shows the Segment's category or the uncategorised label, is hidden on small screens and sorts by category title (`cat.title`); the list query left-joins the category for that [code: app/bundles/LeadBundle/Resources/views/List/_list.html.twig:23-28 @7.x] [code: app/bundles/LeadBundle/Resources/views/List/_list_row.html.twig:73-75 @7.x] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:52-63 @7.x] [PR #18273]. The search box reads "Search segments" and has a clear control instead of a search button [code: app/bundles/LeadBundle/Resources/views/List/list.html.twig:24 @7.x] [PR #17916].
 
 ## 14. Events, timeline, webhooks
 
@@ -409,7 +417,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 16.3 The filter factory runs several times per rebuild, and each run dispatches `LIST_FILTERS_MERGE` [code: app/bundles/LeadBundle/Segment/ContactSegmentService.php:30 @7.x].
 
-16.4 The count query for a single id uses `USE INDEX (manually_removed)` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:286-328 @7.x]. The detail-page statistics query does not force an index [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:333-361 @7.x].
+16.4 The count query for a single id uses `USE INDEX (manually_removed)` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:299-341 @7.x]. The two detail-page statistics queries do not force an index [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:346-388 @7.x].
 
 16.5 SQL is logged at debug level, and query exceptions at error level [code: app/bundles/LeadBundle/Segment/ContactSegmentService.php:320-375 @7.x].
 
@@ -425,10 +433,10 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 17.5 The REST docs say `isGlobal` defaults to restricted. The entity default is `true` [code: app/bundles/LeadBundle/Entity/LeadList.php:105 @7.x]. Unresolved.
 
-17.6 The 7.2 docs describe primary-company filters only, but the 7.x branch has `company_all` (unreleased, 7.3.0-rc; [PR #15800]) [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#configuring-segment-filters].
+17.6 The 7.2 docs describe primary-company filters only. `company_all` is new in 7.3.0 ([PR #15800]) and the 7.3 and 8.0 docs describe it [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#configuring-segment-filters] [docs: github.com/mautic/user-documentation/blob/7.3/docs/segments/manage_segments.rst].
 
 17.7 Named ranges on `datetime` fields in non-UTC installs, and the week ranges' use of local midnight, are untested [code: app/bundles/LeadBundle/Segment/Decorator/Date/Week/DateWeekThis.php:13 @7.x].
 
-17.8 `getLists($user)` composes `(published AND global) OR createdBy = user`. It may return unpublished own lists. This is inferred from the query composition [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:99-108 @7.x].
+17.8 `getLists($user)` composes `(published AND global) OR createdBy = user`. It may return unpublished own lists. This is inferred from the query composition [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:112-121 @7.x].
 
 17.9 Docs date examples: "equal to last week" in the docs reads like "this week". With today = 2022-03-05, "anniversary -1 month" → 02-04 looks off by one [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#date-options]. Code: weeks run Monday to Sunday (§6.4).

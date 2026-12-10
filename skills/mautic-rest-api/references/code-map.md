@@ -30,11 +30,11 @@ Paths are relative to the repository root. The full endpoint list is in `endpoin
 
 ## 2. OAuth2 entities and tables
 
-All extend FOS OAuthServerBundle model classes. [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:67-102 @7.x]
+All extend FOS OAuthServerBundle model classes. [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:69-104 @7.x]
 
 | Entity | Table | Key facts |
 |---|---|---|
-| `Entity/oAuth2/Client.php` | `oauth2_clients` | `name`, `random_id` (index `client_id_search`), `secret`, `redirect_uris` (array), `allowed_grant_types` (array), `role_id` (nullable FK to Role). M2M `users` via `oauth2_user_client_xref` (cascade delete). Default grants L58-61. Repository `ClientRepository`. [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:58-102 @7.x] |
+| `Entity/oAuth2/Client.php` | `oauth2_clients` | `name`, `random_id` (index `client_id_search`), `secret`, `redirect_uris` (array), `allowed_grant_types` (array), `role_id` (nullable FK to Role). M2M `users` via `oauth2_user_client_xref` (cascade delete). Default grants L58-61. Repository `ClientRepository`. [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:60-104 @7.x] |
 | `Entity/oAuth2/AccessToken.php` | `oauth2_accesstokens` | `client_id` NOT NULL cascade, `user_id` nullable (client credentials), `token` unique, `expires_at`, `scope`. [code: app/bundles/ApiBundle/Entity/oAuth2/AccessToken.php:14-47 @7.x] |
 | `Entity/oAuth2/RefreshToken.php` | `oauth2_refreshtokens` | `user_id` NOT NULL. [code: app/bundles/ApiBundle/Entity/oAuth2/RefreshToken.php:14-46 @7.x] |
 | `Entity/oAuth2/AuthCode.php` | `oauth2_authcodes` | `redirect_uri` TEXT. [code: app/bundles/ApiBundle/Entity/oAuth2/AuthCode.php:14-49 @7.x] |
@@ -61,7 +61,7 @@ All extend FOS OAuthServerBundle model classes. [code: app/bundles/ApiBundle/Ent
 | `BatchIdToEntityHelper` | `app/bundles/ApiBundle/Helper/BatchIdToEntityHelper.php` | Batch id payload parsing. [code: app/bundles/ApiBundle/Helper/BatchIdToEntityHelper.php:54-154 @7.x] |
 | `ApiMetadataDriver` | `app/bundles/ApiBundle/Serializer/Driver/ApiMetadataDriver.php` | Calls each entity's static `loadApiMetadata()`; wired by `SerializerPass`. [code: app/bundles/ApiBundle/Serializer/Driver/ApiMetadataDriver.php:27-242 @7.x] [code: app/bundles/ApiBundle/DependencyInjection/Compiler/SerializerPass.php:20-26 @7.x] |
 | Exclusion strategies | `app/bundles/ApiBundle/Serializer/Exclusion/` | `FieldExclusionStrategy`, `FieldInclusionStrategy`, `ParentChildrenExclusionStrategy`, `PublishDetailsExclusionStrategy`. [code: app/bundles/ApiBundle/Serializer/Exclusion/FieldExclusionStrategy.php:36-52 @7.x] |
-| `ApiLockAwareInterface`, `ApiEntityLockTrait` | `app/bundles/ApiBundle/Model/` | 409 opt-in; only `EmailModel` implements it. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:491-520 @7.x] |
+| `ApiLockAwareInterface`, `ApiEntityLockTrait` | `app/bundles/ApiBundle/Model/` | 409 opt-in; only `EmailModel` implements it. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:495-524 @7.x] |
 | `ApiPermissions` | `app/bundles/ApiBundle/Security/Permissions/ApiPermissions.php` | `api:access:full`, `api:clients:*`. [code: app/bundles/ApiBundle/Security/Permissions/ApiPermissions.php:18-72 @7.x] |
 
 ## 4. API Platform (v2) glue
@@ -106,7 +106,7 @@ and `RESPONSE`, `ConfigEvents::CONFIG_ON_GENERATE`/`CONFIG_PRE_SAVE`, `CoreEvent
 | `v2api` firewall (stateful, shared `mautic` context) | `app/config/security.php:51-59` [code: app/config/security.php:62-70 @7.x] |
 | `api` firewall (stateless) | `app/config/security.php:71-79` [code: app/config/security.php:71-79 @7.x] |
 | `main` UI firewall also enables `fos_oauth` | `app/config/security.php:103` [code: app/config/security.php:116 @7.x] |
-| access control `^/api` → `IS_AUTHENTICATED_FULLY` (`^/api(?:/|$)` on the 7.2 branch after 7.2.2, [PR #18058]) | `app/config/security.php:171` [code: app/config/security.php:171 @7.x] |
+| access control `^/api(?:/|$)` → `IS_AUTHENTICATED_FULLY` (anchored since 7.2.3, [PR #18058]; unanchored `^/api` up to 7.2.2; the anchored rule is not on the 8.x snapshot yet, forward merge pending) | `app/config/security.php:171` [code: app/config/security.php:171 @7.x] |
 | Views | `app/bundles/ApiBundle/Resources/views/Client/{list,form,authorized}.html.twig`, `Authorize/oAuth2/authorize.html.twig`, `Security/login.html.twig` [code: app/bundles/ApiBundle/Controller/oAuth2/AuthorizeController.php:36-44 @7.x] |
 
 ## 7. Configuration parameters
@@ -133,7 +133,7 @@ and `RESPONSE`, `ConfigEvents::CONFIG_ON_GENERATE`/`CONFIG_PRE_SAVE`, `CoreEvent
 
 | Test | What it covers |
 |---|---|
-| `app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php` | Authorize redirect, error envelopes, full client-credentials flow, bearer on v1 and v2. [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-183 @7.x] |
+| `app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php` | Authorize redirect, error envelopes, the `/api` access-rule boundary (`/api-keys` 404 vs `/api/users` 401, since 7.2.3), full client-credentials flow, bearer on v1 and v2. [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:33-198 @7.x] |
 | `app/bundles/ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php` | 409 lock for Emails, no lock for Contacts, batch lock errors. [code: app/bundles/ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php:20-116 @7.x] |
 | `app/bundles/ApiBundle/Tests/Functional/Serializer/PutOperationTest.php` | v2 PUT replace semantics and 404. [code: app/bundles/ApiBundle/Tests/Functional/Serializer/PutOperationTest.php:50-250 @7.x] |
 | `app/bundles/ApiBundle/Tests/Functional/OwnershipScopedSecurityMetadataTest.php` | Meta-test: ownership-scoped item operations pass `object`. [code: app/bundles/ApiBundle/Tests/Functional/OwnershipScopedSecurityMetadataTest.php @7.x] |

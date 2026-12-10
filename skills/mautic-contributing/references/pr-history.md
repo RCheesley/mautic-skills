@@ -28,8 +28,8 @@
 ## 2. Branch and release policy
 
 ### Which branch
-- Current rule: bug fixes go to the patch branch `a.b` (now `7.2`), features and enhancements to `a.x` (now `7.x`), BC
-  breaks to the next major `c.x` (now `8.x`). [code: .github/PULL_REQUEST_TEMPLATE.md:1-11,21-24 @7.x]
+- Current rule: bug fixes go to the patch branch `a.b` (`7.2` until 7.3.0 was tagged on 2026-12-09, `7.3` since),
+  features and enhancements to `a.x` (now `7.x`), BC breaks to the next major `c.x` (now `8.x`). [code: .github/PULL_REQUEST_TEMPLATE.md:1-11,21-24 @7.x]
   The template rule dates from late 2021. [PR #10589] [PR #10722] [PR #10802] [PR #12242] [PR #13989]
   It is applied in every area. [PR #12835] [PR #13921] [PR #16104] [PR #17300] [PR #17680] [PR #12922] [PR #13478]
   [PR #16476] [PR #7432] [PR #14909] [PR #17129] [PR #9096] [PR #14361]
@@ -38,7 +38,9 @@
 - A fix to a feature that landed in a minor targets that same minor's branch. [PR #13105]
 - Rector and refactor PRs (final classes, autowiring) go to the next minor, not the patch branch. [PR #16157] [PR #16800] [PR #16897]
 - After `x.y.0` ships, `x.y` takes patches and `x.x` takes the next minor; when a patch line ends (7.1 after 7.1.3),
-  retarget open PRs to `7.x`. [PR #16487] [PR #16877]
+  retarget open PRs to `7.x`. [PR #16487] [PR #16877] For 7.2 a maintainer said on 2026-11-26 that no further patch
+  would be released because 7.3 was due, but 7.2.4 still shipped on 2026-12-09 with a dependency lock update and CI
+  fixes; whether the `7.2` line is now closed is not stated. [PR #18394] [PR #18556] [unverified]
 - Once a major enters beta or RC it is closed to features; they move to the next line (6.0 → 7.x). [PR #14657] [PR #14668] [PR #14745]
 - While a minor is being finalised, enhancements are redirected to the next one (5.x → 5.1). [PR #12824] (v5.1)
 - A feature merged into a bug-fix branch is flagged for revert. [PR #10668] [PR #8922] [PR #14982] [PR #16245]
@@ -61,6 +63,9 @@
 - 2026-10/11 (after the 2026-10-15 harvest): merge-up PRs are now titled "Merge 7.2.2 into 7.x", "Merge 7.2.2 into
   8.x" and "Merge 7.x into 8.x <date>"; the 7.x → 8.x merge was squash-merged and adapted every 7.x change to 8.x
   structure. [PR #17953] [PR #18036] [PR #18236]
+- 2026-11/12: each 7.2 patch tag is merged into `7.x` straight after release ("Merge 7.2.3 into 7.x", "Merge 7.2.4
+  into 7.x") [PR #18382] [PR #18559]; the 7.2.4 merge PR lists each conflict and how it was resolved, and takes the
+  newer dependency versions so `7.x` is never older than the patch. [PR #18559]
 - A `7.2` fix that 7.x needs before the merge-up (to unblock 7.x CI, or a regression users hit) gets a `[7.x]`
   counterpart; a 7.x change that 8.x needs before the forward merge gets an `[8.x]` "Backport of #N" PR, adapted to
   8.x rules. [PR #17913] [PR #17918] [PR #18061] [PR #18065] [PR #18063] [PR #18064] [PR #16848] [PR #18135] [PR #18136]
@@ -83,6 +88,14 @@
   files), and older lines get matching releases the same day (5.2.12, 6.0.10). [PR #17934] [PR #17932] [PR #17933]
 - Composer releases must ship prebuilt GrapesJS assets; CI builds them into release tags of the plugin's split
   repository, and development branches stay source-only. [PR #17831] (v7.2.2)
+- A release tag may be moved before the draft release is published to pick up a release-blocking CI fix: 7.2.4 was
+  re-pointed to include the GrapesJS publish fix, which therefore has no milestone. [PR #18559] [PR #18562]
+- 7.2.4 and 7.3.0 were tagged on the same day (2026-12-09), the patch first, then merged up, then the minor.
+  [PR #18556] [PR #18559] [PR #18557] [code: git tag @7.x]
+- The m.mautic.org release asset is created when the draft release is published, not when the tag is pushed, because
+  a draft's download URL is not public. [PR #18563] (7.3.0)
+- Cross-repository pushes from CI (subtree split, GrapesJS package) use short-lived GitHub App tokens scoped to one
+  repository, not a personal access token. [PR #18551] [PR #18562] (7.2.4)
 
 ### End of life and supported versions
 - After a major ships, the previous major gets no further fixes. [PR #9743] [PR #9749]
@@ -223,9 +236,10 @@
 - Commands run from composer hooks must not fail the build for non-essential work. [PR #16226] (v7.2)
 - Builder `dist` files were committed until 7.2.0; since then they must not appear in PRs. [PR #10728] [PR #13610] [PR #16435] [PR #16480]
 - Scaffolded root files change together with their copy in `app/assets/scaffold/files/`. [PR #10857] [PR #13309] [PR #14226]
-- 7.x (unreleased, 7.3): SonarCloud was removed as "simple checks which sometimes force developers to write worse
+- 7.3.0: SonarCloud was removed as "simple checks which sometimes force developers to write worse
   code"; CodeRabbit replaces it. [PR #17923] CodeRabbit now auto-labels PRs (one type label) and warns when the PR
   template is not filled in; Codeception tests get their own review instructions. [PR #18198] [PR #18240] [PR #18063]
+  It is also told to weigh the value of each added test and to suggest removing low-value ones. [PR #18463]
 - Keep an untyped return that plugins override; a Rector skip records why. [PR #18117] [code: rector.php:58-61 @7.x]
 
 ## 7. Schema and migration rules
@@ -245,7 +259,8 @@
 - New migrations go to minors; see section 13 for patch-release migrations. [PR #9542]
 - Permission changes need a data migration of the stored bitwise. [PR #6963] [PR #6966]
 - Fixes to existing migrations that break upgrades go to the patch branch: role rows hydrated as `[Role, user_count]`
-  and signed `categories.id` foreign keys (both on `7.2` after 7.2.2). [PR #17274] [PR #17907]
+  and signed `categories.id` foreign keys (both in 7.2.3). [PR #17274] [PR #17907] A migration new in an unreleased
+  minor is fixed in place on `7.x` before the release. [PR #18443]
 - A migration that writes with `executeStatement()` instead of `addSql()` must skip its writes under `--dry-run`,
   because Doctrine still calls `up()`. [PR #18164]
 
@@ -319,7 +334,7 @@
   [code: .github/PULL_REQUEST_TEMPLATE.md:59 @7.x]
 - 2026-10/11: PRs ending "Generated with Claude Code" are reviewed and merged like any other, including maintainers'
   own tooling PRs; no written AI policy exists in the repository. [PR #18063] [PR #18064] [PR #16848] [code: .github/CONTRIBUTING.md @7.x]
-- UI work reads `DESIGN.md` first (7.x, unreleased 7.3). [PR #17879] [code: AGENTS.md:100-102 @7.x]
+- UI work reads `DESIGN.md` first (new in 7.3.0). [PR #17879] [code: AGENTS.md:100-102 @7.x]
 
 ## 12. PR template and repository-file evolution
 | Version | Change | PR |
@@ -338,9 +353,12 @@
 | ~6.0 | README rewritten | [PR #13989] |
 | ~7.0 | `AGENTS.md` added | [PR #15697] |
 | ~7.2 | Codespaces test link; Promptless docs PRs; review labels | [PR #16381] [PR #16337] |
-| 7.3 (unreleased) | `.agents/skills/mautic-dev` skill | [PR #17459] |
-| 7.3 (unreleased) | `DESIGN.md`; `AGENTS.md` test rules | [PR #17879] [PR #17955] |
-| 7.3 (unreleased) | SonarCloud removed; CodeRabbit labels and "PR template" check | [PR #17923] [PR #18198] [PR #18240] |
+| 7.3.0 | `.agents/skills/mautic-dev` skill | [PR #17459] |
+| 7.3.0 | `DESIGN.md`; `AGENTS.md` test rules | [PR #17879] [PR #17955] |
+| 7.3.0 | SonarCloud removed; CodeRabbit labels and "PR template" check | [PR #17923] [PR #18198] [PR #18240] |
+| 7.2.3 | README "Contributing Code" and troubleshooting links fixed; CodeRabbit Codeception instructions | [PR #18246] [PR #18063] |
+| 7.3.0 | CodeRabbit reviews the value of added tests; `upload-release-asset.yml` | [PR #18463] [PR #18563] |
+| 8.x (unreleased) | Bug form lists the 7.3.x series and marks 7.2.x not supported; README analytics image for 8.x | [PR #18565] [PR #18567] |
 - The template's hidden comment still says features go to "4.x"; the table above it is current. [code: .github/PULL_REQUEST_TEMPLATE.md:30-36 @7.x]
 
 ## 13. Conflicts: norms that changed over time
@@ -367,7 +385,7 @@
 - **Coverage.** The template says every PR must maintain or improve coverage [code: .github/PULL_REQUEST_TEMPLATE.md:25 @7.x],
   and reviewers have blocked drops [PR #8605] [PR #11864]; yet Codecov and Sonar are treated as advisory and drops
   from removed code are overridden [PR #15532] [PR #16137] [PR #9339] [PR #11997].
-  Since [PR #17923] (7.x, unreleased 7.3) SonarCloud is gone; only Codecov remains advisory.
+  Since [PR #17923] (7.3.0) SonarCloud is gone; only Codecov remains advisory.
 - **Migrations in patch releases.** [PR #9542] (2021-07) was moved off the 3.2 patch branch "since this contains a
   migration"; [PR #9510] (2021-03) allowed one in a patch as a bug fix. Practice since 5.2: new migrations in minors, fixes to existing
   migrations in patches [PR #14824]. No written rule. [code: .github/PULL_REQUEST_TEMPLATE.md @7.x]
@@ -394,9 +412,14 @@
 - The security, PII and data-handling section RCheesley requested for `AGENTS.md` was deferred at merge. [PR #15697]
 - Should README usage content move to user docs? Raised, not resolved. [PR #3519]
 - When DDEV moves to a new PHP version is not a stated policy. [PR #12467]
+- After 7.3.0, is the `7.2` line closed, and when does the bug form on `7.x` gain the 7.3.x series that the 8.x form
+  already has? The 2026-11-26 "no more 7.2 patches" comment was followed by 7.2.4. [PR #18394] [PR #18565]
 
 ## 15. Coverage
 - Inputs: the maintainer-norms and open-question sections of 21 skill `pr-history.md` files (mautic-contacts,
   mautic-overview and mautic-troubleshooting had none at harvest time), architecture digests A and B section 4, and the misc chunk (49 docs/community PRs, 45
   uncategorised, 1 translations). [PR #476] [PR #17459]
 - Of the misc chunk, 65 PRs were substantive, 28 noise and 7 routed to the queue notes; 869 noise PRs were excluded upstream. [PR #105] [PR #13111]
+- The 2026-12-10 update read the dev-tooling-testing and docs-and-community delta buckets (10 PRs, #18246 to #18567,
+  merged 2026-11-24 to 2026-12-09), the PR table for 2026-11-23 to 2026-12-09 and the git refs (tags 7.2.3, 7.2.4,
+  7.3.0; branches `7.2`, `7.3`, `7.x`, `8.x`). [PR #18246] [PR #18567]

@@ -40,7 +40,7 @@ Every item ends with its source. Where docs and code disagree, the code wins and
 
 2.5 Only published Webhooks receive events: event lookup filters `isPublished = 1`. Unpublish a Webhook to pause it. Events raised while it is unpublished are not queued for it. [code: app/bundles/WebhookBundle/Entity/EventRepository.php:15-30 @7.x]
 
-2.6 Global settings (Configuration → Webhook Settings) expose only `queue_mode`, `events_orderby_dir`, `webhook_email_details` and `webhook_allowed_private_addresses`. All limits and timeouts must be set in `config/local.php`. [code: app/bundles/WebhookBundle/Form/Type/ConfigType.php:19-81 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/getting_started.html#configuring-webhooks]
+2.6 Global settings (Configuration → Webhook Settings) expose only `queue_mode`, `events_orderby_dir`, `webhook_email_details` and `webhook_allowed_private_addresses`. All limits and timeouts must be set in `config/local.php`. Since 7.3.0 `events_orderby_dir` is rendered as a segmented control (`SegmentedControlType`) instead of a select; the two choices and stored values (`ASC`, `DESC`) are unchanged. [code: app/bundles/WebhookBundle/Form/Type/ConfigType.php:20-81 @7.x] [PR #18293] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/getting_started.html#configuring-webhooks]
 
 2.7 Docs recommend one Webhook per consuming app, to limit where each secret is exposed. [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/getting_started.html#creating-a-webhook]
 
@@ -50,9 +50,21 @@ Every item ends with its source. Where docs and code disagree, the code wins and
 
 2.10 **Send Test Payload** (AJAX `webhook:sendHookTest`) posts the sample JSON of each selected event type to the URL in the form, signed with the secret in the form, and reports the status. A missing URL, no selected events, or a private target address produces an error message. [code: app/bundles/WebhookBundle/Controller/AjaxController.php:16-52 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/getting_started.html#testing-a-webhook]
 
-2.11 Sample payloads are read from `<Bundle>/Assets/WebhookPayload/<bundle>_<event>.json`. Missing files are skipped silently, so company, segment-change, email-send and SMS events send nothing in the test. Samples exist for the five `lead_*` contact events, `form_on_submit`, `email_on_open` and `page_on_hit`. [code: app/bundles/WebhookBundle/Controller/AjaxController.php:103-162 @7.x]
+2.11 Sample payloads are read from `<Bundle>/Assets/WebhookPayload/<bundle>_<event>.json`. Missing files are skipped silently, so company, segment-change, email-send and SMS events send nothing in the test. Samples exist for the five `lead_*` contact events, `form_on_submit`, `email_on_open` and `page_on_hit`. [code: app/bundles/WebhookBundle/Controller/AjaxController.php:103-161 @7.x]
 
 2.12 Target URLs that resolve to private, loopback or link-local addresses are refused (`PrivateAddressException`, recorded as a failed attempt) unless the address is listed in `webhook_allowed_private_addresses`. [code: app/bundles/WebhookBundle/Http/Client.php:34-39 @7.x]
+
+2.13 Webhooks list search (new in 7.3.0, [PR #18074]). The list at `/s/webhooks` accepts the search commands `name:`, `event:` and the standard commands (`is:published`, `is:unpublished`, `is:mine`, `is:uncategorized`, `category:`); plain text matches the Webhook name. [code: app/bundles/WebhookBundle/Entity/WebhookRepository.php:28-70 @7.x]
+
+2.14 `event:<alias>` keeps the Webhooks that are subscribed to at least one event type of the alias's category (an `EXISTS` sub-query on `webhook_events`). The categories are: `company` = `mautic.lead_company_change`, `mautic.company_post_save`, `mautic.company_post_delete`; `lead` = `mautic.lead_post_save_new`, `mautic.lead_post_save_update`, `mautic.lead_points_change`, `mautic.lead_post_delete`, `mautic.lead_channel_subscription_changed`, `mautic.lead_list_change`; `email` = `mautic.email_on_send`, `mautic.email_on_open`; `form` = `mautic.form_on_submit`; `page` = `mautic.page_on_hit`; `sms` = `mautic.sms_on_send`. Note that `lead_company_change` counts as a Company event here, not a Contact event. [code: app/bundles/WebhookBundle/Entity/WebhookRepository.php:87-129,182-209 @7.x]
+
+2.15 Accepted aliases: `lead`, `leads`, `contact`, `contacts`; `company`, `companies`; `email`, `emails`, `emailing`; `form`, `forms`; `page`, `pages`; `sms`, `smses`, `text`, `texts`, `text-message`, `text_message`, `textmessages`, `text_messages`. Aliases are lower-cased, trimmed, and inner whitespace becomes `-`. A value that contains a dot is used as a literal event type, so `event:mautic.email_on_send` matches that one type (and Plugin types). [code: app/bundles/WebhookBundle/Entity/WebhookRepository.php:140-169,211-225 @7.x]
+
+2.16 Combining: a comma list inside one command is OR (`event:lead,form` lists Webhooks with a Contact event or a Form event); two commands are AND (`event:email event:page` lists only Webhooks subscribed to both categories); `!event:email` lists Webhooks with no Email event. An alias that resolves to nothing yields an empty list (`1 = 0`), or no restriction when negated. The command name is matched in the User's language and in `en_US`. [code: app/bundles/WebhookBundle/Entity/WebhookRepository.php:87-135 @7.x] [code: app/bundles/WebhookBundle/Tests/Functional/Entity/WebhookRepositoryFunctionalTest.php:33-69 @7.x]
+
+2.17 The list's quick filters are grouped: Status (Active / Inactive, mutually exclusive), **Event type** (Company, Contact, Email, Form, Page, Text message; each inserts `event:company`, `event:lead`, `event:email`, `event:form`, `event:page`, `event:text-message`), Ownership (`is:mine`) and Others (`is:uncategorized`). The Event type group is not a conflict group, so several can be selected, which ANDs them. The search box placeholder is "Search webhooks". [code: app/bundles/WebhookBundle/Resources/views/Webhook/list.html.twig:23-115 @7.x] [code: app/bundles/WebhookBundle/Translations/en_US/messages.ini:66-87 @7.x] [docs: github.com/mautic/user-documentation/blob/7.3/docs/search/search_operators.rst]
+
+2.18 The event filters are part of 8.x but not on the 8.x snapshot yet (forward merge pending): `WebhookRepository` at that snapshot does not carry the `event` command yet. The 8.0 user docs already document the filter, and the code arrives with the pending forward merge. [PR #18074] [code: app/bundles/WebhookBundle/Entity/WebhookRepository.php:43-49 @8.x] [docs: https://docs.mautic.org/en/8.0/search/search_operators.html#filter-webhooks-by-event-type]
 
 ## 3. Subscribable event types
 
@@ -169,7 +181,7 @@ Serializer groups decide which nested properties appear. "none" means no groups 
 | `action` | string | `added` or `removed` |
 | `timestamp` | ISO-8601 string | |
 
-Not documented on devdocs (see §10). [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html]
+Not documented on devdocs (see §10). [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html] An open 8.0 docs PR documents it, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#781, open] (8.0).
 
 **10. `mautic.email_on_send`** — source `EMAIL_ON_SEND`. Internal/test sends and sends without a Contact are skipped. [code: app/bundles/EmailBundle/EventListener/WebhookSubscriber.php:52-75 @7.x]
 
@@ -312,7 +324,7 @@ Docs say the payload equals `email_on_send`; the code sends only `stat` (§10). 
 
 7.10 A `WebhookNotificationEvent` listener can call `setCanSend(false)` to suppress both the in-app notification and the email. [code: app/bundles/WebhookBundle/Notificator/WebhookNotificationSender.php:37-40 @7.x]
 
-7.11 Kill and failure emails render `@MauticWebhook/Notifications/webhook-killed.html.twig` and `webhook-failing.html.twig`. [code: app/bundles/WebhookBundle/Notificator/WebhookKillNotificator.php:22-36 @7.x]
+7.11 Kill and failure emails render `@MauticWebhook/Notifications/webhook-killed.html.twig` and `webhook-failing.html.twig`. [code: app/bundles/WebhookBundle/Notificator/WebhookKillNotificator.php:22-35 @7.x]
 
 7.12 In immediate mode the same failure path (log, sick check, kill) runs inside the originating request. [code: app/bundles/WebhookBundle/Model/WebhookModel.php:295-384 @7.x]
 
@@ -356,7 +368,7 @@ Docs say the payload equals `email_on_send`; the code sends only `stat` (§10). 
 
 10.3 `company_soft_delete` is listed in the events index but is not a selectable webhook event type. [code: app/bundles/LeadBundle/LeadEvents.php:627-633 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html]
 
-10.4 `mautic.lead_list_change` is selectable in code but undocumented. [code: app/bundles/LeadBundle/EventListener/WebhookSubscriber.php:122-128 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html]
+10.4 `mautic.lead_list_change` is selectable in code but undocumented. [code: app/bundles/LeadBundle/EventListener/WebhookSubscriber.php:122-128 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/webhooks/events/index.html] An open 8.0 docs PR adds an event page whose label and `contact`, `segment` and `action` keys match the code, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#781, open] (8.0) [code: app/bundles/LeadBundle/EventListener/WebhookSubscriber.php:286-293 @7.x].
 
 10.5 REST docs list `triggers` as required on create; the entity accepts zero events. [code: app/bundles/WebhookBundle/Entity/Webhook.php:191-227 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/webhooks.html#create-webhook]
 
@@ -392,4 +404,4 @@ Full Campaign semantics belong to the `mautic-campaigns` skill.
 
 12.4 Other hooks: `WEBHOOK_QUEUE_ON_ADD` (rewrite queued payload), `WEBHOOK_KILL` (react to auto-disable), `WebhookNotificationEvent` (veto notifications), `WEBHOOK_POST_SAVE`/`POST_DELETE` (CRUD). `WEBHOOK_PRE_EXECUTE`/`WEBHOOK_POST_EXECUTE` are never dispatched. [code: app/bundles/WebhookBundle/WebhookEvents.php:19-110 @7.x]
 
-12.5 The devdocs plugin page for webhooks is a stub with no technical content. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/webhooks.html]
+12.5 The devdocs plugin page for webhooks is a stub with no technical content. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/webhooks.html] An open docs PR ports the legacy page to the 7.2 branch, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#591, open] (7.2).

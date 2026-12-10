@@ -80,10 +80,11 @@ Deprecated string aliases (since 7.2): `mautic.helper.encryption`, `mautic.core.
 | `AbstractCommonModel` | `app/bundles/CoreBundle/Model/AbstractCommonModel.php` | `getRepository()`, `getPermissionBase()`, `getEntities()`, `getEntity()`, `getEntityBySlugs()`, `canViewOwnEntity()` [code: app/bundles/CoreBundle/Model/AbstractCommonModel.php:27-297 @7.x] |
 | `FormModel` | `app/bundles/CoreBundle/Model/FormModel.php` | lock/unlock, `saveEntity(ies)`, `deleteEntity(ies)`, `togglePublishStatus()`, `setTimestamps()`, `createForm()`, `dispatchEvent()` (no-op), `cleanAlias()`, `flushAndCatch()` [code: app/bundles/CoreBundle/Model/FormModel.php:29-503 @7.x] |
 | `AuditLogModel` | `app/bundles/CoreBundle/Model/AuditLogModel.php` | `writeToLog()`, `getLogForObject()` [code: app/bundles/CoreBundle/Model/AuditLogModel.php:34-80 @7.x] |
-| `CommonController` | `app/bundles/CoreBundle/Controller/CommonController.php` | `delegateView()`, `postActionRedirect()`, `delegateRedirect()`, `executeAction()`, `notFound()`, `getModel()` [code: app/bundles/CoreBundle/Controller/CommonController.php:120-729 @7.x] |
+| `CommonController` | `app/bundles/CoreBundle/Controller/CommonController.php` | `delegateView()`, `postActionRedirect()`, `delegateRedirect()`, `executeAction()`, `notFound()`, `getModel()` [code: app/bundles/CoreBundle/Controller/CommonController.php:171-597 @7.x]; `setListFilters()` keeps list order, limit and filters in the session [code: app/bundles/CoreBundle/Controller/CommonController.php:616-664 @7.x] |
 | `AbstractFormController` | `app/bundles/CoreBundle/Controller/AbstractFormController.php` | `unlockAction()`, `isLocked()`, `isFormCancelled()`, `isFormApplied()`, `canEdit()` [code: app/bundles/CoreBundle/Controller/AbstractFormController.php:22-204 @7.x] |
 | `AbstractStandardFormController` | `app/bundles/CoreBundle/Controller/AbstractStandardFormController.php` | `indexStandard`, `newStandard`, `editStandard`, `viewStandard`, `cloneStandard`, `deleteStandard`, `batchDeleteStandard`; hooks `beforeEntitySave`, `afterEntitySave`, `afterEntityClone`, `getViewArguments`, `getEntityFormOptions` [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:64-1215 @7.x] |
 | `AjaxController` | `app/bundles/CoreBundle/Controller/AjaxController.php` | `delegateAjaxAction()`, `executeAjaxAction()`, `sendJsonResponse()` [code: app/bundles/CoreBundle/Controller/AjaxController.php:45-137 @7.x] |
+| `SegmentedControlType` (new in 7.3.0) | `app/bundles/CoreBundle/Form/Type/SegmentedControlType.php` | child of `ButtonGroupType`, block prefix `segmented_control`, option `draggable` [code: app/bundles/CoreBundle/Form/Type/SegmentedControlType.php:15-44 @7.x] [PR #18293] |
 | `AbstractFormStandardType` | `app/bundles/CoreBundle/Form/Type/AbstractFormStandardType.php` | name/description/category/isPublished/publish dates/buttons, `clean_masks` [code: app/bundles/CoreBundle/Form/Type/AbstractFormStandardType.php:40-133 @7.x] |
 | Controller traits | `Controller/{AjaxLookupControllerTrait,FormErrorMessagesTrait,FormThemeTrait,QuickFilterSearchTrait,CategoryListFiltersTrait,VariantAjaxControllerTrait}.php` | [code: app/bundles/CoreBundle/Controller/FormErrorMessagesTrait.php:79-94 @7.x] |
 
@@ -164,7 +165,7 @@ Route groups in `config.php`: `main` (`/s`, user login), `public` (no auth), `ap
 | `cookie_path/_domain/_secure/_httponly` | `/`, `''`, `true`, `false` | `CookieHelper` defaults [code: app/bundles/CoreBundle/Config/config.php:297-300 @7.x] |
 | `404_page`, `webroot` | `''` | Landing page for 404 / for `/` [code: app/bundles/CoreBundle/Controller/CommonController.php:568-597 @7.x] |
 | `db_table_prefix` | `''` | Prefix for every Mautic table [code: app/bundles/CoreBundle/EventListener/DoctrineEventsSubscriber.php:30-109 @7.x] |
-| `track_private_ip_ranges`, `do_not_track_ips`, `do_not_track_internal_ips` | `false`, `[]`, `[]` | Client IP handling [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:55-58 @7.x] |
+| `track_private_ip_ranges`, `do_not_track_ips`, `do_not_track_internal_ips` | `false`, `[]`, `[]` | Client IP handling [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:68-71 @7.x] |
 
 Configuration UI and `local.php` writing: mautic-configuration.
 
@@ -174,7 +175,7 @@ Configuration UI and `local.php` writing: mautic-configuration.
 |---|---|
 | `CorePermissions` (`mautic.security`) | `app/bundles/CoreBundle/Security/Permissions/CorePermissions.php` |
 | `AbstractPermissions` | `app/bundles/CoreBundle/Security/Permissions/AbstractPermissions.php` |
-| `SystemPermissions` (`core:themes`, `core:file_manager` on 7.x, unreleased) | `app/bundles/CoreBundle/Security/Permissions/SystemPermissions.php`; enforced for elFinder by `EventListener/ElFinderSubscriber.php` [code: app/bundles/CoreBundle/EventListener/ElFinderSubscriber.php:30-50 @7.x] [PR #17870] |
+| `SystemPermissions` (`core:themes`, and `core:file_manager` since 7.3.0) | `app/bundles/CoreBundle/Security/Permissions/SystemPermissions.php`; enforced for elFinder by `EventListener/ElFinderSubscriber.php` [code: app/bundles/CoreBundle/EventListener/ElFinderSubscriber.php:30-50 @7.x] [PR #17870] |
 | `VirtualPermissions` interface | `app/bundles/CoreBundle/Security/Permissions/VirtualPermissions.php` |
 | Exceptions (code 403) | `app/bundles/CoreBundle/Security/Exception/` |
 | Stored rows | `UserBundle\Entity\Permission` → `permissions` (`bundle`, `name`, `role_id`, `bitwise`) [code: app/bundles/UserBundle/Entity/Permission.php:79-99 @7.x] |
@@ -203,7 +204,10 @@ Twig: `securityIsGranted('bundle:name:level')`, `securityHasEntityAccess(...)`. 
 | `Resources/views/Standard/list.html.twig` | Generic list |
 | `Resources/views/Helper/*.html.twig` | Partials (publish status, pagination, toolbar, search, modal, `no-information`) |
 | `Assets/js/1.core.js`, `1a.content.js`, `6.forms.js`, `10.entity.js`, ... | `Mautic.*` runtime, numbered load order |
-| `Assets/app.js`, `Assets/css/app.scss` | AssetMapper/Sass entry |
+| `Resources/views/Components/*.html.twig` | Twig components included with `only` (34 files in 7.3.0, for example `checkbox`, `progress-bar`, `search-input`, `gauge`, `toggle`, `segmented-control`, `code-block`) [code: app/bundles/CoreBundle/Resources/views/Components/ @7.x] |
+| `Assets/js/3.components.js` (new in 7.3.0) | Behaviour of the components: code blocks, `Mautic.updateProgressBar`, `Mautic.initQuantitySteppers`, hold-to-confirm, `Mautic.updateGauge`, `Mautic.initFieldSliders`, `Mautic.initSegmentedControl` [code: app/bundles/CoreBundle/Assets/js/3.components.js @7.x] [PR #18201] |
+| `Assets/app.js`, `Assets/css/app.scss`, `Assets/password-strength.js` (new in 7.3.0) | AssetMapper/Sass entry and the ES module it imports [code: app/bundles/CoreBundle/Assets/app.js:1-2 @7.x] [PR #18470] |
+| `Twig/Extension/ColorsExtension.php` (new in 7.3.0) | Twig function `contrast_color()` [code: app/bundles/CoreBundle/Twig/Extension/ColorsExtension.php:10-46 @7.x] [PR #15094] |
 | `Helper/AssetGenerationHelper.php` | Combines bundle assets into `media/` |
 
 [code: app/bundles/CoreBundle/Resources/views/ @7.x] [code: app/bundles/CoreBundle/Assets/ @7.x]
@@ -243,4 +247,7 @@ and registered with `#[AsCommand]`. Scheduling and locking: mautic-cron-and-queu
 | Optimistic locking / cache purge / uuid | `OptimisticLockInterface`, `CacheInvalidateInterface`, `UuidInterface` |
 | Custom permissions | `AbstractPermissions` subclass tagged `mautic.permissions` (see mautic-users-and-permissions) |
 | Override a template | `themes/system/<BundleDir>/Resources/views/...` [code: app/bundles/CoreBundle/DependencyInjection/Compiler/SystemThemeTemplatePathPass.php:30-66 @7.x] |
+| Decide whether a request may be tracked or only counted | `IpLookupHelper::isRequestTrackable()` (per-visitor data) and `isRequestCountable()` (anonymous totals, new in 7.3.0) [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:270-346 @7.x] [PR #17982] |
+| Validate numeric console options | `InputHelper::positiveIntegerOption()` / `positiveIntegerArrayOption()` (new in 7.3.0) [code: app/bundles/CoreBundle/Helper/InputHelper.php:600-634 @7.x] [PR #18232] |
+| Resolve a filesystem path | `PathsHelper::getSystemPath($name, $fullPath)`; roots from `app/config/paths_helper.php`, with overrides such as `images_root` and `local_root` in `config/paths_local.php` [code: app/bundles/CoreBundle/Helper/PathsHelper.php:179-266 @7.x] [code: app/config/paths.php:28-29 @7.x] [PR #17954] |
 | URL shortener | service tagged `mautic.shortener.service` implementing `ShortenerServiceInterface` [code: app/bundles/CoreBundle/Shortener/Shortener.php:22-71 @7.x] |

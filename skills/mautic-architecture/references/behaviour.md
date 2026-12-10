@@ -7,7 +7,7 @@ named only where it is the contract (base classes other bundles extend).
 ## Contents
 - A. Stack and package layout (A1-A6)
 - B. Bundles, configuration and dependency injection (B1-B17)
-- C. Events (C1-C13)
+- C. Events (C1-C14)
 - D. Models, save pipeline and audit log (D1-D17)
 - E. Entities, change tracking, publish state and dates (E1-E16)
 - F. Repositories, list search and getEntities() (F1-F18)
@@ -18,22 +18,22 @@ named only where it is the contract (base classes other bundles extend).
 - K. Translations (K1-K7)
 - L. Logging and console errors (L1-L5)
 - M. Error handling and offline page (M1-M6)
-- N. Input sanitisation (N1-N6)
-- O. Admin UI JavaScript and assets (O1-O11)
-- P. Routing, menus, notifications, misc platform (P1-P12)
+- N. Input sanitisation (N1-N7)
+- O. Admin UI JavaScript and assets (O1-O13)
+- P. Routing, menus, notifications, misc platform (P1-P13)
 - Q. Contradictions and open questions
 
 ## A. Stack and package layout
 
-A1. 7.2.2 and the 7.x branch require PHP ~8.2 and Symfony components ~7.4 (framework-bundle v7.4.16 locked on 7.x; v7.4.14 in the 7.2.2 tag), Doctrine ORM ^2.14 (2.20.9 locked), DBAL ^3.6.2 <3.8 (3.7.3), API Platform ^4.1, FOSRestBundle ^3.8, JMS serializer bundle ^5.4, Twig 3, Guzzle ~7.15, Predis ^3. The 7.x branch adds `dicebear/core`, `dicebear/styles`, `jumbojett/openid-connect-php` and `league/commonmark`, which 7.2.2 does not require. [code: app/composer.json:18-116 @7.x] [code: app/composer.json:32-33 @7.x] [code: app/composer.json:56 @7.x] [code: app/composer.json:61 @7.x]
+A1. 7.3.0 (tagged 2026-12-09; the 7.x snapshot) requires PHP ~8.2 and Symfony components ~7.4 (framework-bundle v7.4.24 locked in 7.3.0 and 7.2.4; v7.4.14 in 7.2.2 and 7.2.3), Doctrine ORM ^2.14 (2.20.9 locked), DBAL ^3.6.2 <3.8 (3.7.3), API Platform ^4.1, FOSRestBundle ^3.8, JMS serializer bundle ^5.4, Twig 3, Guzzle ~7.15, Predis ^3. 7.3.0 adds `dicebear/core`, `dicebear/styles`, `jumbojett/openid-connect-php` and `league/commonmark`, which the 7.2.x releases do not require. [code: app/composer.json:18-116 @7.x] [code: app/composer.json:32-33 @7.x] [code: app/composer.json:56 @7.x] [code: app/composer.json:61 @7.x] [code: app/composer.json @7.2.4] The Symfony 7.4.24 lock update is a security-advisory update with no constraint change. [PR #18394] (v7.2.4) [PR #18397] (v7.3.0) Since 7.2.3 core-lib also declares a conflict with `symfony/error-handler` below 7.4.19. [code: app/composer.json:117-120 @7.x] [PR #18053] (v7.2.3)
 
 A2. The root package `mautic/mautic` requires `mautic/core-lib ^7.0`, which is the `app/` directory served as a path repository. [code: composer.json:23-27 @7.x] [code: composer.json:126-142 @7.x]
 
 A3. `Mautic\` autoloads from `app/bundles/`, `Mautic\Middleware\` from `app/middlewares/`, `Mautic\Migrations\` from `app/migrations/`; `MauticPlugin\` autoloads from `plugins/`. [code: app/composer.json:7-16 @7.x] [code: composer.json:106-117 @7.x]
 
-A4. Composer installer paths: `type:mautic-plugin` → `plugins/{$name}`, `type:mautic-theme` → `themes/{$name}`, `type:mautic-core` → `app`. [code: composer.json:229-241 @7.x]
+A4. Composer installer paths: `type:mautic-plugin` → `plugins/{$name}`, `type:mautic-theme` → `themes/{$name}`, `type:mautic-core` → `app`. [code: composer.json:211-221 @7.x]
 
-A5. Root files such as `index.php`, `bin/console`, `.htaccess` and `importmap.php` are scaffolded from `app/assets/scaffold/files/`; CI diffs every mapped pair, so changing a root scaffolded file requires the same change in the scaffold copy. [code: app/composer.json:116-137 @7.x] [code: .github/workflows/tests.yml:265-277 @7.x]
+A5. Root files such as `index.php`, `bin/console`, `.htaccess` and `importmap.php` are scaffolded from `app/assets/scaffold/files/`; CI diffs every mapped pair, so changing a root scaffolded file requires the same change in the scaffold copy. [code: app/composer.json:134-160 @7.x] [code: .github/workflows/tests.yml:265-277 @7.x]
 
 A6. Middlewares in `app/middlewares` run before Symfony boots (for example `Dev/IpRestrictMiddleware`, which limits the dev environment to `dev_hosts` IPs or DDEV). [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mautic_vs_symfony.html#middlewares] [code: app/middlewares/Dev/IpRestrictMiddleware.php:33-51 @7.x] Devdocs still describe this as restricting `index_dev.php`, which was removed in 5.0 [PR #12206].
 
@@ -71,7 +71,7 @@ B15. The container refuses to build (`MessageOnlyErrorHandlerException`) when `p
 
 B16. A directory `themes/system/<BundleDir>/Resources/views` overrides that bundle's templates; the original stays reachable as `@!<Namespace>`. In the `test` env, Guzzle and Symfony HttpClient are replaced by mocks. [code: app/bundles/CoreBundle/DependencyInjection/Compiler/SystemThemeTemplatePathPass.php:30-96 @7.x] [code: app/bundles/CoreBundle/DependencyInjection/Compiler/TestPass.php:18-31 @7.x]
 
-B17. An unreadable `plugins/` root or plugin directory used to make `AppKernel::registerBundles()` throw `AccessDeniedException` (HTTP 500 at boot); on the 7.2 branch, after 7.2.2, the scan skips it, keeps registering readable plugins and writes the skipped path to the PHP error log with `error_log()` (not `trigger_error()`, which the debug handler would turn into an exception). The fix is not yet on 7.x at the snapshot. [PR #18025]
+B17. An unreadable `plugins/` root or plugin directory used to make `AppKernel::registerBundles()` throw `AccessDeniedException` (HTTP 500 at boot); since 7.2.3 (and in 7.3.0) the scan skips it, keeps registering readable plugins and writes the skipped path to the PHP error log with `error_log()` (not `trigger_error()`, which the debug handler would turn into an exception). [code: app/AppKernel.php:158-177 @7.x] [PR #18025] (fixed in 7.2.3)
 
 ## C. Events
 
@@ -99,7 +99,9 @@ C11. `CommonEvent::setFailed()` is the generic veto used by events derived from 
 
 C12. In 8.x events are dispatched with a single argument so the class name is the event name; constant classes `CoreEvents`, `ApiEvents`, `ConfigEvents`, `DashboardEvents`, `IntegrationEvents`, `StatEvents`, `UserEvents` are deleted, and constants that remain but are no longer dispatched (e.g. `ChannelEvents::ADD_CHANNEL`, `FormEvents::FORM_ON_SUBMIT`) leave old listeners silently unused. [PR #17157] [PR #17183] [PR #17625] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html#mautic-8-class-name-event-dispatch]
 
-C13. `SearchHelpEvent` is deprecated (to be removed in 8.0) and nothing dispatches it on 7.x: list toolbars no longer show search help, so listeners for it are never called; plugins pass quick filters (legacy arrays or grouped filters) through the toolbar `quickFilters` option. Unreleased on 7.x (7.3.0-rc). [code: UPGRADE-7.0.md:69 @7.x] [code: app/bundles/CoreBundle/Event/SearchHelpEvent.php:10 @7.x] [PR #18069]
+C13. `SearchHelpEvent` is deprecated (to be removed in 8.0) and nothing dispatches it on 7.x: list toolbars no longer show search help, so listeners for it are never called; plugins pass quick filters (legacy arrays or grouped filters) through the toolbar `quickFilters` option. New in 7.3.0. [code: UPGRADE-7.0.md:71 @7.x] [code: app/bundles/CoreBundle/Event/SearchHelpEvent.php:10 @7.x] [PR #18069]
+
+C14. On 8.x (unreleased) the base `FormModel::dispatchEvent()` is no longer a no-op: for `pre_save`, `post_save`, `pre_delete` and `post_delete` it dispatches the generic `EntityPreSave`, `EntityPostSave`, `EntityPreDelete` and `EntityPostDelete` events (namespace `Mautic\CoreBundle\Event`, all extending `AbstractEntityEvent`) by class name, only when a listener exists, and returns null for every other action. The post event copies `changes` and the failed flag from the pre event; `getEntity()` is the only accessor and there is no setter, so a listener must check the entity class with `instanceof` and change the entity in place. Models that still override `dispatchEvent()` with their own events (`CompanyModel`, `ListModel`, `ClientModel`, `MessageQueueModel`) do not dispatch the generic ones; `ImportModel` overrides it only for its `batch_processed` action and passes the four lifecycle actions to the parent. None of this is on 7.x. [code: app/bundles/CoreBundle/Model/FormModel.php:393-420 @8.x] [code: app/bundles/CoreBundle/Event/AbstractEntityEvent.php:7-21 @8.x] [code: app/bundles/CoreBundle/Event/CommonEvent.php:43-47 @8.x] [code: app/bundles/LeadBundle/Model/ImportModel.php:586-590 @8.x] [code: UPGRADE-8.0.md:524 @8.x] [PR #17824] [PR #18346] [PR #18347] [PR #18416]
 
 ## D. Models, save pipeline and audit log
 
@@ -161,7 +163,7 @@ E10. Table, index, unique-constraint, join-table and sequence names of `Mautic*`
 
 E11. `datetime` and `datetime_immutable` are stored in UTC and read back converted to PHP's default timezone. [code: app/bundles/CoreBundle/Doctrine/Type/UTCDateTimeType.php:17-71 @7.x] [code: app/config/config.php:203-205 @7.x]
 
-E12. `ArrayType` stores `null` as `N;` and scalars as `a:0:{}`; it refuses to write serialized objects with non-public members and drops them on read. [code: app/bundles/CoreBundle/Doctrine/Type/ArrayType.php:15-66 @7.x]
+E12. `ArrayType` stores `null` as `N;` and scalars as `a:0:{}`; it refuses to write serialized objects with non-public members and drops them on read. [code: app/bundles/CoreBundle/Doctrine/Type/ArrayType.php:15-65 @7.x]
 
 E13. `OptimisticLockInterface` entities carry `version` (default 1); the standard edit form posts the version and a mismatch rejects the save with `mautic.core.optimistic_lock.changed_by_someone_else_error`; the bump happens on Doctrine `postUpdate`. [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:1157-1198 @7.x] [code: app/bundles/CoreBundle/EventListener/OptimisticLockSubscriber.php:24-33 @7.x]
 
@@ -221,7 +223,7 @@ G4. Only `list.html.twig` has a core fallback; `form.html.twig` and `details.htm
 
 G5. Action-to-permission mapping: `new` → `create`; `view`/`index` → own/other via `hasEntityAccess` (else `view`); `clone` → `create` and view; `delete`/`batchDelete` → `deleteown`/`deleteother`; other actions → `{action}own`/`{action}other`; the owner is `getPermissionUser()` or `getCreatedBy()`. [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:193-236 @7.x]
 
-G6. `indexStandard()` persists `orderby`, `orderbydir`, `limit`, `filterby` and `search` in the session; clicking the same `orderby` twice toggles direction; page size defaults to `default_pagelimit` (30); an out-of-range page redirects to the last page. [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:800-915 @7.x] [code: app/bundles/CoreBundle/Controller/CommonController.php:616-664 @7.x]
+G6. `indexStandard()` persists `orderby`, `orderbydir`, `limit`, `filterby` and `search` in the session; clicking the same `orderby` twice toggles direction; page size defaults to `default_pagelimit` (30); an out-of-range page redirects to the last page. [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:800-915 @7.x] [code: app/bundles/CoreBundle/Controller/CommonController.php:616-664 @7.x] Since 7.3.0 the `filterby` `value` is read from the raw query array, so an array value (a multiselect filter sent as `value[]`) is cleaned recursively and stored; before, it failed with `Input value "value" contains a non-scalar value.` [code: app/bundles/CoreBundle/Controller/CommonController.php:644-662 @7.x] [PR #18252]
 
 G7. `newStandard()`: cancel returns to the index; a valid save redirects to view (or index); "Apply" re-enters edit for the new id; a form with an `updateSelect` field (modal "create new") returns JSON with `closeModal`, `updateSelect`, `id`, `name`. [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:922-1040 @7.x]
 
@@ -237,7 +239,7 @@ G12. The locked flash names the holder, links to contact them, shows the lock ti
 
 G13. `unlockEntity()` refreshes the entity from the DB (dropping unflushed changes) before clearing the lock. [code: app/bundles/CoreBundle/Model/FormModel.php:82-95 @7.x]
 
-G14. Navigating away from an edit form fires the `unlockEntity` AJAX action, which only unlocks entities checked out by the current user; links with `data-ignore-formexit="true"` skip it. [code: app/bundles/CoreBundle/Controller/AjaxController.php:305-326 @7.x] [code: app/bundles/CoreBundle/Form/EventListener/FormExitSubscriber.php:27-69 @7.x] [code: app/bundles/CoreBundle/Assets/js/10.entity.js:307-320 @7.x]
+G14. Navigating away from an edit form fires the `unlockEntity` AJAX action, which only unlocks entities checked out by the current user; links with `data-ignore-formexit="true"` skip it. [code: app/bundles/CoreBundle/Controller/AjaxController.php:305-326 @7.x] [code: app/bundles/CoreBundle/Form/EventListener/FormExitSubscriber.php:27-69 @7.x] [code: app/bundles/CoreBundle/Assets/js/10.entity.js:309-322 @7.x]
 
 G15. Delete and batch delete run only on POST; batch ids come from the JSON `ids` query parameter; entities locked by others are skipped with a flash. [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:107-171 @7.x] [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:274-329 @7.x]
 
@@ -255,7 +257,7 @@ H2. Unauthenticated callers (`IS_AUTHENTICATED_REMEMBERED` missing) get `{"succe
 
 H3. `bundle:name` routes to `Mautic\{Bundle}Bundle\Controller\AjaxController::{name}Action`, retrying with `Mautic{Bundle}`; `plugin:bundle:name` uses `MauticPlugin`; a missing method returns `{"success":0}`. [code: app/bundles/CoreBundle/Controller/AjaxController.php:78-137 @7.x]
 
-H4. Core actions without prefix: `globalSearch`, `commandList`, `globalCommandList`, `togglePublishStatus`, `unlockEntity`, `clearNotification`, `setThemeFavorite` (unreleased on 7.x (7.3.0-rc)), `getBuilderTokens`, `downloadIpLookupDataStore`, `getIpLookupForm`. [code: app/bundles/CoreBundle/Controller/AjaxController.php:139-479 @7.x] [PR #18138]
+H4. Core actions without prefix: `globalSearch`, `commandList`, `globalCommandList`, `togglePublishStatus`, `unlockEntity`, `clearNotification`, `setThemeFavorite` (new in 7.3.0), `getBuilderTokens`, `downloadIpLookupDataStore`, `getIpLookupForm`. [code: app/bundles/CoreBundle/Controller/AjaxController.php:139-479 @7.x] [PR #18138]
 
 H5. `togglePublishStatus` checks `publishown/publishother` → `publish` → `manage` → `full` → `editown/editother` → `edit`; returns `{success:1, statusHtml}`, HTTP 422 on `RecordCanNotUnpublishException`, HTTP 403 without permission. A `customToggle` property is flipped with a plain repository save and no model hooks. [code: app/bundles/CoreBundle/Controller/AjaxController.php:220-300 @7.x]
 
@@ -263,7 +265,7 @@ H6. XHR POSTs to paths starting `/s/` require header `X-CSRF-Token` for intentio
 
 H7. The admin page exposes the token as JS global `mauticAjaxCsrf` and `mQuery.ajaxSetup` adds the header to every request; regular forms use Symfony's `_token`. [code: app/bundles/CoreBundle/Resources/views/Default/script.html.twig:10 @7.x] [code: app/bundles/CoreBundle/Assets/js/1.core.js:37-40 @7.x]
 
-H8. `setThemeFavorite` returns HTTP 400 `{success:0}` for anything but an XHR POST (so the CSRF check of H6 always applies) and for an unknown theme type; otherwise it stores the per-user favourite under `theme_favorites` in the user's `preferences` (types `email` and `page`, kept separately) and returns `{success:1, favorite}`. Unreleased on 7.x (7.3.0-rc). [code: app/bundles/CoreBundle/Controller/AjaxController.php:339-359 @7.x] [code: app/bundles/CoreBundle/Helper/ThemeFavoritesHelper.php:18-23 @7.x] [PR #18138]
+H8. `setThemeFavorite` returns HTTP 400 `{success:0}` for anything but an XHR POST (so the CSRF check of H6 always applies) and for an unknown theme type; otherwise it stores the per-user favourite under `theme_favorites` in the user's `preferences` (types `email` and `page`, kept separately) and returns `{success:1, favorite}`. New in 7.3.0. [code: app/bundles/CoreBundle/Controller/AjaxController.php:339-359 @7.x] [code: app/bundles/CoreBundle/Helper/ThemeFavoritesHelper.php:18-23 @7.x] [PR #18138]
 
 ## I. Request lifecycle listeners
 
@@ -301,7 +303,7 @@ J6. Modes: `MATCH_ALL` (default), `MATCH_ONE`, `RETURN_ARRAY`. [code: app/bundle
 
 J7. `hasEntityAccess($own, $other, $ownerId)`: guests get false; owner 0 → other; owner = current user → own; else other. [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:335-379 @7.x]
 
-J9. `core:file_manager` has a single `full` bit (1024); `ElFinderSubscriber` throws `AccessDeniedHttpException` (403) for any `ElFinderController` request without `core:file_manager:full`. Migration `Version20261015121426` grants it to non-admin roles that can create or edit Emails, Landing Pages, Assets or Dynamic Content, and does its backfill in `up()` so a dry run writes nothing. Unreleased on 7.x (7.3.0-rc). [code: app/bundles/CoreBundle/Security/Permissions/SystemPermissions.php:14-29 @7.x] [code: app/bundles/CoreBundle/EventListener/ElFinderSubscriber.php:30-50 @7.x] [PR #17870]
+J9. `core:file_manager` has a single `full` bit (1024); `ElFinderSubscriber` throws `AccessDeniedHttpException` (403) for any `ElFinderController` request without `core:file_manager:full`. Migration `Version20261015121426` grants it to non-admin roles that can create or edit Emails, Landing Pages, Assets or Dynamic Content, and does its backfill in `up()` so a dry run writes nothing. New in 7.3.0. [code: app/bundles/CoreBundle/Security/Permissions/SystemPermissions.php:14-29 @7.x] [code: app/bundles/CoreBundle/EventListener/ElFinderSubscriber.php:30-50 @7.x] [PR #17870]
 
 J8. Mautic's permission system is bitwise and does not use Symfony voters. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mautic_vs_symfony.html#firewalls-and-user-access-management]
 
@@ -349,11 +351,11 @@ M6. Exceptions implementing `ErrorHandlerException` may show their message on th
 
 ## N. Input sanitisation
 
-N1. `InputHelper::clean()` = `FILTER_SANITIZE_SPECIAL_CHARS` (HTML-escapes `'"<>&`), recursive for arrays. [code: app/bundles/CoreBundle/Helper/InputHelper.php:162-176 @7.x]
+N1. `InputHelper::clean()` = `FILTER_SANITIZE_SPECIAL_CHARS` (HTML-escapes `'"<>&`), recursive for arrays. [code: app/bundles/CoreBundle/Helper/InputHelper.php:164-178 @7.x]
 
-N2. `InputHelper::_($value, $mask)` applies a per-key mask; keys missing from a mask array fall back to Joomla's `InputFilter`; unknown static calls (`int()`, `float()`) delegate to it. [code: app/bundles/CoreBundle/Helper/InputHelper.php:99-153 @7.x]
+N2. `InputHelper::_($value, $mask)` applies a per-key mask; keys missing from a mask array fall back to Joomla's `InputFilter`; unknown static calls (`int()`, `float()`) delegate to it. [code: app/bundles/CoreBundle/Helper/InputHelper.php:101-155 @7.x]
 
-N3. `html()` blocks `applet bgsound base basefont embed frame frameset ilayer layer object` while preserving doctype, comments, Outlook tags and `<script>`; `strict_html()` allows only `b i u em strong a span`. [code: app/bundles/CoreBundle/Helper/InputHelper.php:40-90 @7.x] [code: app/bundles/CoreBundle/Helper/InputHelper.php:365-468 @7.x]
+N3. `html()` blocks `applet bgsound base basefont embed frame frameset ilayer layer object` while preserving doctype, comments, Outlook tags and `<script>`; `strict_html()` allows only `b i u em strong a span`. [code: app/bundles/CoreBundle/Helper/InputHelper.php:42-92 @7.x] [code: app/bundles/CoreBundle/Helper/InputHelper.php:367-470 @7.x]
 
 N4. Forms built on `AbstractFormStandardType` run `CleanFormSubscriber` on `PRE_SUBMIT` with `description => strict_html` plus the type's `clean_masks`; everything else is `clean`ed. [code: app/bundles/CoreBundle/Form/Type/AbstractFormStandardType.php:40-44 @7.x] [code: app/bundles/CoreBundle/Form/EventListener/CleanFormSubscriber.php:32-40 @7.x]
 
@@ -361,29 +363,35 @@ N5. The `?ct=` clickthrough payload accepts only base64 of a serialized array; s
 
 N6. CSV export prefixes cells starting with `+ - = @` with a space and writes a UTF-8 BOM. [code: app/bundles/CoreBundle/Helper/DataExporterHelper.php:60-69 @7.x] [code: app/bundles/CoreBundle/Helper/ExportHelper.php:59-78 @7.x]
 
+N7. `InputHelper::positiveIntegerOption($input, $name)` returns a console option as an int, or null when the option has no value; `positiveIntegerArrayOption()` does the same for a `VALUE_IS_ARRAY` option. Anything that is not a string of digits greater than zero throws `InvalidOptionException` with `The "--<name>" option must be a positive integer, "<value>" given.` New in 7.3.0; the first caller is FormBundle's `DeleteSubmissionsOfDeletedContactsCommand`. [code: app/bundles/CoreBundle/Helper/InputHelper.php:600-634 @7.x] [code: app/bundles/CoreBundle/Tests/Unit/Helper/InputHelperTest.php:396-440 @7.x] [PR #18232]
+
 ## O. Admin UI JavaScript and assets
 
 O1. jQuery runs in no-conflict mode as `mQuery`; app code lives on global `Mautic` and `MauticVars`. [code: app/bundles/CoreBundle/Assets/js/1.core.js:1-3 @7.x]
 
 O2. Globals from `script.html.twig`: `mauticBasePath`, `mauticBaseUrl`, `mauticAjaxUrl`, `mauticAjaxCsrf`, `mauticSessionLifetime`, `mauticContent`, `mauticEnv`, `mauticLang`, `mauticLocale`, `mauticEditorFonts`, `LoginUserId`, and others. [code: app/bundles/CoreBundle/Resources/views/Default/script.html.twig:6-23 @7.x]
 
-O3. After content loads, `Mautic[<mauticContent> + 'OnLoad'](container, response)` runs if defined, and `...OnUnload` before content is replaced; jQuery events `mautic:onPageLoad:before/after` fire on the container. [code: app/bundles/CoreBundle/Assets/js/1a.content.js:320-321 @7.x] [code: app/bundles/CoreBundle/Assets/js/1a.content.js:667-670 @7.x]
+O3. After content loads, `Mautic[<mauticContent> + 'OnLoad'](container, response)` runs if defined, and `...OnUnload` before content is replaced; jQuery events `mautic:onPageLoad:before/after` fire on the container. [code: app/bundles/CoreBundle/Assets/js/1a.content.js:320-321 @7.x] [code: app/bundles/CoreBundle/Assets/js/1a.content.js:669-672 @7.x]
 
-O4. `data-toggle="ajax"` links load via `Mautic.loadContent` (GET default, `data-method`, `data-target`); Ctrl/Cmd-click opens a new tab; the same route is not requested twice concurrently; `processPageContent` injects content, pushes history, sets the title and active menu, and shows flashes/notifications. [code: app/bundles/CoreBundle/Assets/js/1a.content.js:223-317 @7.x] [code: app/bundles/CoreBundle/Assets/js/1a.content.js:894-942 @7.x]
+O4. `data-toggle="ajax"` links load via `Mautic.loadContent` (GET default, `data-method`, `data-target`); Ctrl/Cmd-click opens a new tab; the same route is not requested twice concurrently; `processPageContent` injects content, pushes history, sets the title and active menu, and shows flashes/notifications. [code: app/bundles/CoreBundle/Assets/js/1a.content.js:223-317 @7.x] [code: app/bundles/CoreBundle/Assets/js/1a.content.js:896-944 @7.x]
 
 O5. Forms in loaded content are ajaxified and posted by `Mautic.postForm`. [code: app/bundles/CoreBundle/Assets/js/1a.content.js:330 @7.x] [code: app/bundles/CoreBundle/Assets/js/6.forms.js:46 @7.x]
 
 O6. Every AJAX request appends `mauticUserLastActive` and `mauticLastNotificationId`; `/s/keep-alive` is pinged every `session.gc_maxlifetime/2` seconds. [code: app/bundles/CoreBundle/Assets/js/1.core.js:16-46 @7.x] [code: app/bundles/CoreBundle/Assets/js/1.core.js:74-105 @7.x]
 
-O7. List sorting, paging and filtering (`Mautic.reorderTableData`, `limitTableData`, `filterTableData`) re-request the index with `tmpl=list`; bulk actions send checked ids as JSON `ids`, collected from `input.list-checkbox:checked` (matched by class token, so the checkbox component's extra classes do not break selection). [code: app/bundles/CoreBundle/Assets/js/10.entity.js:36-116 @7.x] [code: app/bundles/CoreBundle/Assets/js/10.entity.js:372-433 @7.x] [PR #17843] On the 7.2 branch, after 7.2.2, sorting a list whose URL already has a query string keeps it (it used to append `?tmpl=list` to the search value) and waits for a pending search first. [PR #18095]
+O7. List sorting, paging and filtering (`Mautic.reorderTableData`, `limitTableData`, `filterTableData`) re-request the index with `tmpl=list`; bulk actions send checked ids as JSON `ids`, collected from `input.list-checkbox:checked` (matched by class token, so the checkbox component's extra classes do not break selection). [code: app/bundles/CoreBundle/Assets/js/10.entity.js:36-127 @7.x] [code: app/bundles/CoreBundle/Assets/js/10.entity.js:374-435 @7.x] [PR #17843] Since 7.2.3 (and in 7.3.0) sorting a list whose URL already has a query string keeps it (it used to append `?tmpl=list` to the search value) and waits for a pending search on the same target first. [code: app/bundles/CoreBundle/Assets/js/10.entity.js:36-75 @7.x] [PR #18095] (fixed in 7.2.3)
 
 O8. Bundle assets in `Assets/css` and `Assets/js` are discovered automatically and, in prod, combined into `media/css/{libraries,app}.css` and `media/js/{libraries,app}.js` (regenerated when missing or older than a source); URLs carry `?v<sha1(secret_key+version)>`; themes override with `libraries_custom`/`app_custom`. [code: app/bundles/CoreBundle/Helper/AssetGenerationHelper.php:68-237 @7.x]
 
-O9. The admin `<head>` loads `importmap('app')` (Symfony AssetMapper entry `app/bundles/CoreBundle/Assets/app.js`, which only imports `app.scss`); webpack builds only the CKEditor 5 bundle. [code: app/bundles/CoreBundle/Resources/views/Default/head.html.twig:14-19 @7.x] [code: importmap.php:3-12 @7.x] [code: webpack.config.js:28-37 @7.x]
+O9. The admin `<head>` loads `importmap('app')` (Symfony AssetMapper entry `app/bundles/CoreBundle/Assets/app.js`, which imports `app.scss` and, since 7.3.0, the `password-strength.js` module); webpack builds only the CKEditor 5 bundle. [code: app/bundles/CoreBundle/Resources/views/Default/head.html.twig:14-19 @7.x] [code: importmap.php:3-12 @7.x] [code: webpack.config.js:28-37 @7.x] [code: app/bundles/CoreBundle/Assets/app.js:1-2 @7.x] [PR #18470]
 
-O11. On 7.x (unreleased, 7.3.0-rc) core markup uses Bootstrap 5 names (`data-bs-toggle`, `form-label`, `form-text`, `float-end`, `visually-hidden`, …) and core JS calls the native `bootstrap.Modal`/`Tooltip`/`Tab`/`Collapse` APIs instead of jQuery plugin calls; Mautic markers such as `data-toggle="ajax"` keep their names. `1.bootstrap-compatibility.js` still routes legacy jQuery plugin calls to Bootstrap 5 and mirrors legacy `data-*` attributes through a `MutationObserver`, so BS3-style plugin markup keeps working until Mautic 8. Charts use Chart.js ^4.6.1. [code: app/bundles/CoreBundle/Assets/js/1.bootstrap-compatibility.js:1150-1185 @7.x] [code: app/bundles/CoreBundle/Assets/js/9.modals.js:19-34 @7.x] [code: package.json:53 @7.x] [PR #17826] [PR #17827] [PR #17829] [PR #17830] [PR #17917]
+O11. Since 7.3.0 core markup uses Bootstrap 5 names (`data-bs-toggle`, `form-label`, `form-text`, `float-end`, `visually-hidden`, …) and core JS calls the native `bootstrap.Modal`/`Tooltip`/`Tab`/`Collapse` APIs instead of jQuery plugin calls; Mautic markers such as `data-toggle="ajax"` keep their names. `1.bootstrap-compatibility.js` still routes legacy jQuery plugin calls to Bootstrap 5 and mirrors legacy `data-*` attributes through a `MutationObserver`, so BS3-style plugin markup keeps working until Mautic 8. Charts use Chart.js ^4.6.1. [code: app/bundles/CoreBundle/Assets/js/1.bootstrap-compatibility.js:1150-1185 @7.x] [code: app/bundles/CoreBundle/Assets/js/9.modals.js:19-34 @7.x] [code: package.json:53 @7.x] [PR #17826] [PR #17827] [PR #17829] [PR #17830] [PR #17917]
 
 O10. Flash messages: PHP `addFlashMessage($key, $params, $type)` with keys in `flashes.ini`; JS `Mautic.addInfoFlashMessage`/`addErrorFlashMessage` + `Mautic.setFlashes`. [devdocs: https://devdocs.mautic.org/en/7.2/design/flash_messages.html]
+
+O12. Since 7.3.0 the list search box (`@MauticCore/Helper/search.html.twig`) renders the `search-input` component: no visible search button, a clear control inside the field, and a placeholder taken from the optional `searchPlaceholder` variable that `list_toolbar.html.twig` passes through (default `mautic.core.forms.field.search`). Typing still filters live. The old `#btn-filter` button is still in the markup but `hidden`, and clicking it from custom code still runs the search; `Mautic.updateLiveSearchButton()` is kept as a no-op. Both are deprecated for removal in Mautic 8.0. [code: app/bundles/CoreBundle/Resources/views/Helper/search.html.twig:22-41 @7.x] [code: app/bundles/CoreBundle/Resources/views/Helper/list_toolbar.html.twig:34 @7.x] [code: app/bundles/CoreBundle/Assets/js/1a.content.js:1992-1996 @7.x] [code: app/bundles/CoreBundle/Assets/js/1a.content.js:2838-2841 @7.x] [code: UPGRADE-7.0.md:66-67 @7.x] [PR #17916]
+
+O13. 7.3.0 adds these Twig components under `@MauticCore/Components/`: `code-block`, `field-slider`, `gauge`, `hold-to-confirm`, `lead-space`, `partition-bar`, `password-strength`, `quantity-stepper`, `search-input`, `segmented-control` and `toggle` (the checkbox component gains a chip variant). Their behaviour is in `Assets/js/3.components.js` (`Mautic.updateProgressBar`, `Mautic.initQuantitySteppers`, `Mautic.updateGauge(container, value, total)`, `Mautic.initFieldSliders`, `Mautic.initSegmentedControl`), `6.forms.js` (`Mautic.initTactileToggles`) and `7.charts.js` (`Mautic.renderFunnelChart` for a `canvas.funnel-chart`). `SegmentedControlType` is a form type whose parent is `ButtonGroupType` (block prefix `segmented_control`, bool option `draggable`, default true), and the Twig function `contrast_color(hex)` returns `black` or `white`, whichever contrasts better with the given 3- or 6-digit hex colour (`black` for invalid input). Headings use the self-hosted Titillium Web font through `$headings-font-family`. [code: app/bundles/CoreBundle/Resources/views/Components/ @7.x] [code: app/bundles/CoreBundle/Assets/js/3.components.js:291-900 @7.x] [code: app/bundles/CoreBundle/Assets/js/6.forms.js:658 @7.x] [code: app/bundles/CoreBundle/Assets/js/7.charts.js:74 @7.x] [code: app/bundles/CoreBundle/Assets/js/7.charts.js:324 @7.x] [code: app/bundles/CoreBundle/Form/Type/SegmentedControlType.php:15-44 @7.x] [code: app/bundles/CoreBundle/Twig/Extension/ColorsExtension.php:10-46 @7.x] [code: app/bundles/CoreBundle/Assets/css/libraries/bootstrap/_bootstrap-mautic-custom-variables.scss:72 @7.x] [PR #18201] [PR #18417] [PR #18231] [PR #18202] [PR #15094] [PR #18483] [PR #18234] [PR #18470] [PR #18191] [PR #17916] [PR #18293] [PR #18372] [PR #18402] [PR #18190] [PR #18482] They are part of 8.x but not on the 8.x snapshot yet (forward merge pending): at the snapshot only `partition-bar` of these is present, and `3.components.js` is not there. [code: app/bundles/CoreBundle/Resources/views/Components/ @8.x]
 
 ## P. Routing, menus, notifications, misc platform
 
@@ -403,18 +411,20 @@ P7. `NotificationModel::addNotification()` is a no-op for guests, sanitises head
 
 P8. For admins the bell runs an update check at most once per hour per session unless `mautic.security.disableUpdates`. [code: app/bundles/CoreBundle/Model/NotificationModel.php:147-205 @7.x]
 
-P9. `PathsHelper::getSystemPath()` resolves named paths (cache, logs, tmp, images, themes, plugins, …) from `app/config/paths_helper.php`. [code: app/bundles/CoreBundle/Helper/PathsHelper.php:63-259 @7.x]
+P9. `PathsHelper::getSystemPath()` resolves named paths (cache, logs, tmp, images, themes, plugins, …) from `app/config/paths_helper.php`. [code: app/bundles/CoreBundle/Helper/PathsHelper.php:63-66 @7.x] [code: app/bundles/CoreBundle/Helper/PathsHelper.php:179-266 @7.x] With `$fullPath = true` the root is chosen in this order: an explicit `<name>_root` path (for example `images_root`), then `local_root` for the webroot-relative names `themes`, `media`, `plugins`, `assets`, `images`, `translations`, then the project root. The root is prefixed unless the path equals it or starts with it followed by `/`, so a path that merely contains the root string, or a sibling directory whose name begins with it, is still prefixed. Fixed in 7.2.4 (and in 7.3.0): from 7.2.0 an explicit `<name>_root` was ignored for the webroot-relative names. [code: app/bundles/CoreBundle/Helper/PathsHelper.php:244-263 @7.x] [code: app/bundles/CoreBundle/Tests/Unit/Helper/PathsHelperTest.php:76-148 @7.x] [PR #17954] [PR #17023]
 
 P10. `EncryptionHelper` encrypts the serialized value with `secret_key` (AES-256-CBC + HMAC-SHA256 via `OpenSSLCipher`). [code: app/bundles/CoreBundle/Helper/EncryptionHelper.php:39-91 @7.x] [code: app/bundles/CoreBundle/Security/Cryptography/Cipher/Symmetric/OpenSSLCipher.php:9-83 @7.x]
 
 P11. `ModeratedCommand` adds `--bypass-locking`, `--timeout`, `--lock_mode` (pid default, flock, redis) to cron commands; details in mautic-cron-and-queues. [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:56-135 @7.x]
 
-P12. The client IP is taken from the first valid forwarded header or `REMOTE_ADDR`, removing `do_not_track_internal_ips`; private ranges become `127.0.0.1` unless `track_private_ip_ranges`. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:67-123 @7.x] [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:194-239 @7.x] `markVisitorAsUntracked()` flags the current request so listeners leave the IP out of the audit, point-trigger and campaign logs (used for kiosk-mode and untrackable form submitters), and `isRequestTrackable()` is false for HEAD, prefetch/prerender, `Sec-GPC: 1`, `DNT: 1` and bot requests. Unreleased on 7.x (7.3.0-rc). [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:163-174 @7.x] [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:257-290 @7.x] [PR #17868] [PR #17899]
+P12. The client IP is taken from the first valid forwarded header or `REMOTE_ADDR`, removing `do_not_track_internal_ips`; private ranges become `127.0.0.1` unless `track_private_ip_ranges`. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:80-175 @7.x] [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:207-252 @7.x] `markVisitorAsUntracked()` flags the current request so listeners leave the IP out of the audit, point-trigger and campaign logs (used for kiosk-mode and untrackable form submitters), and `isRequestTrackable()` is false for HEAD, prefetch/prerender, `Sec-GPC: 1`, `DNT: 1` and bot requests. `markVisitorAsUntracked()` is new in 7.3.0. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:176-187 @7.x] [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:270-302 @7.x] [PR #17868] [PR #17899] Since 7.3.0 a prefetch is recognised from either the `Purpose` or the `Sec-Purpose` header, including combined values such as `prefetch;prerender`. [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:348-358 @7.x] [PR #17982]
+
+P13. `IpLookupHelper::isRequestCountable()` (new in 7.3.0) says whether a request may count toward aggregate analytics that are not linked to anyone. Unlike `isRequestTrackable()` it ignores `DNT` and `Sec-GPC`, but it is false when there is no request, for HEAD and prefetch requests, when a trusted proxy sends conflicting forwarded headers, when no client address is known, and when the client address or a forwarded address is on the do-not-track lists or the user agent is a bot. It uses `Request::getClientIp()`, so a forwarded header only counts from a trusted proxy and a private address is kept so it can be excluded; the check runs on an unsaved `IpAddress`, so nothing is stored. First caller: asset download counting. Part of 8.x too, but not on the 8.x snapshot yet (forward merge pending). [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:304-346 @7.x] [code: app/bundles/CoreBundle/Helper/IpLookupHelper.php:399-422 @7.x] [code: app/bundles/CoreBundle/Tests/Unit/Helper/IpLookupHelperTest.php:223-328 @7.x] [PR #17982]
 
 ## Q. Contradictions and open questions
 
 Resolved in favour of code (docs are wrong or stale):
-- Autowiring docs say `config.php` service definitions stop working in Mautic 6; 7.2.2 and 7.x still process them via `ServicePass`; removal happens in 8.x. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/autowiring.html] [code: app/bundles/CoreBundle/DependencyInjection/Compiler/ServicePass.php:33-75 @7.x] [PR #17470]
+- Autowiring docs say `config.php` service definitions stop working in Mautic 6; 7.3.0 still processes them via `ServicePass`; removal happens in 8.x. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/autowiring.html] [code: app/bundles/CoreBundle/DependencyInjection/Compiler/ServicePass.php:33-75 @7.x] [PR #17470]
 - "Mautic doesn't auto-wire native services other than commands and controllers" contradicts the autowiring page; code autowires every non-excluded class in `Config/services.php`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mautic_vs_symfony.html#autowired-services] [code: app/bundles/CoreBundle/Config/services.php:23-53 @7.x]
 - Config file location: docs say `app/config/local.php`; the loader reads `config/local.php`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mautic_vs_symfony.html#custom-configuration] [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:195-216 @7.x]
 - `trans()` docs say a missing key returns an empty string; the decorator delegates to Symfony, which returns the key. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_services/translator.html#using-the-translator-service] [code: app/bundles/CoreBundle/Translation/Translator.php:42-49 @7.x]

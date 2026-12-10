@@ -28,7 +28,7 @@
 ## 7.x
 - 7.0: `SegmentReferenceFilterQueryBuilder` was removed. The `leadlist` filter now uses `ForeignValueFilterQueryBuilder` against `lead_lists_leads` with `manually_removed = 0` [code: UPGRADE-7.0.md:62 @7.x] [code: app/bundles/LeadBundle/Services/ContactSegmentFilterDictionary.php:142-147 @7.x].
 - Added in 7.x:
-  - "Any associated company" filters (`company_all`), alongside primary-company `company` filters; unreleased on 7.x (7.3.0-rc), not in 7.2.2 [PR #15800] [code: app/bundles/LeadBundle/EventListener/FilterOperatorSubscriber.php:122-126 @7.x];
+  - "Any associated company" filters (`company_all`), alongside primary-company `company` filters; new in 7.3.0, not in 7.2.x [PR #15800] [code: app/bundles/LeadBundle/EventListener/FilterOperatorSubscriber.php:122-126 @7.x];
   - (already in 7.2.0) `--max-contacts` partial-rebuild completion tracking, where an incomplete run keeps the Segment "Building" [code: app/bundles/LeadBundle/Model/ListModel.php:591-633 @7.x].
 - From PR history:
   - 7.0.0: "including any of", "including all of", "excluding any of" and "excluding all of" replace "including"/"excluding". Stored `in`/`!in` now mean "any of" [PR #15344] [PR #15473].
@@ -40,9 +40,12 @@
   - 7.1.1: "all of" operators only on multiselect fields [PR #16012].
   - 7.1.3: "Read any email (date)" uses the latest read date [PR #16224].
   - 7.2.0: `inLast`/`inNext`, hour-level relative dates on datetime fields, and preference-centre order by public name [PR #16574] [PR #16135] [PR #15850].
-  - 7.3.0-rc (unreleased on 7.x): a Campaign add sets `manually_added = 1` even after an automatic add [PR #16474].
-  - 7.3.0-rc (unreleased on 7.x), merged 2026-11: detail stat cards loaded by `segmentStats` (Total, Active, Manually added, Filter added) [PR #16350]; Active excludes only email DNC [PR #18059]; Contacts tab and `mautic_segment_contacts` route removed [PR #18216]; `is:dynamic`, `is:static`, `is:preference` Segment-list search [PR #18073] [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:580-597 @7.x].
-- The 7.2 user docs still describe primary company only. The 8.0 docs describe both groups [docs: https://docs.mautic.org/en/8.0/segments/manage_segments.html#configuring-segment-filters].
+  - 7.2.3 (2026-11-25; also in 7.3.0): the Segment dependency tree returns 403 for a root Segment the user may not view and omits child Segments, with their descendants, that the user may not view; `SegmentDependencyTreeFactory` gains a required `CorePermissions` constructor argument [PR #17924] [code: app/bundles/LeadBundle/Services/SegmentDependencyTreeFactory.php:22-27 @7.x] [code: app/bundles/LeadBundle/Controller/AjaxController.php:869-875 @7.x].
+  - 7.2.4 (2026-12-09): no Segment change; `git diff 7.2.3 7.2.4 -- app/bundles/LeadBundle` is empty [PR #18556].
+  - 7.3.0 (tagged 2026-12-09): a Campaign add sets `manually_added = 1` even after an automatic add [PR #16474].
+  - 7.3.0, merged 2026-11: detail stat cards loaded by `segmentStats` (Total, Active, Manually added, Filter added) [PR #16350]; Active excludes only email DNC [PR #18059]; Contacts tab and `mautic_segment_contacts` route removed [PR #18216]; `is:dynamic`, `is:static`, `is:preference` Segment-list search [PR #18073] [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:607-624 @7.x].
+  - 7.3.0, merged 2026-11-25 to 2026-12-06: a fifth stat card, Manually removed contacts, with the contact search `segment_source:manually_removed` [PR #18214] and a fix for that search combined with email terms or an OR group [PR #18215] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:369-380 @7.x]; a sortable Category column on the Segment list [PR #18273] [code: app/bundles/LeadBundle/Resources/views/List/_list.html.twig:23-28 @7.x]; Campaign share shown as gauges, loaded when the tab opens, sorted by share, zero shares hidden [PR #18231] [code: app/bundles/LeadBundle/Assets/js/lead.js:1765-1837 @7.x]; "Search segments" search box with a clear control [PR #17916].
+- The 7.2 user docs still describe primary company only. The 7.3 and 8.0 docs describe both groups [docs: https://docs.mautic.org/en/8.0/segments/manage_segments.html#configuring-segment-filters] [docs: github.com/mautic/user-documentation/blob/7.3/docs/segments/manage_segments.rst].
 - Deprecated in 7.x [code: app/bundles/LeadBundle/Segment/OperatorOptions.php:33-41 @7.x] [code: app/bundles/LeadBundle/Entity/OperatorListTrait.php:128-140 @7.x] [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:24-27 @7.x]:
   - `OperatorOptions::IN`/`NOT_IN`;
   - `OperatorListTrait::getFilterExpressionFunctions()`;
@@ -51,6 +54,7 @@
 
 ## 8.x delta: 8.x (snapshot pinned in SOURCES.md)
 - **Branch topology**: 7.2.2 and the 7.x work up to 2026-11-16 are in 8.x through the squash merge [PR #18236], so `git rev-list 8.x..7.x` still lists 7.x commits; compare trees, not ancestry. "Any associated company" (`company_all`) filters are on 8.x [PR #15800] [code: app/bundles/LeadBundle/Segment/ContactSegmentFilterCrate.php:11 @8.x]. No 8.x-based Segment PRs were merged between 2026-10-15 and 2026-11-23.
+- **Since the 2026-11-22 snapshot (8.x head of 2026-12-09).** Not on the 8.x snapshot yet (forward merge pending since [PR #18236]; all of it will be ported, so treat it as part of 8.x): the Contacts-tab removal, `is:dynamic`/`is:static`/`is:preference`, the Manually removed card, the Category column, the Campaign share gauges and the 7.2.3 dependency-tree permission fix [code: app/bundles/LeadBundle/Controller/ListController.php:955 @8.x] [code: app/bundles/LeadBundle/Services/SegmentDependencyTreeFactory.php @8.x]. The 8.x-based PRs that touched Segment code in this period are test speed-ups (bulk inserts in `SegmentStressTest`, no real sleeps in the segment count tests) and type or style sweeps, with no behaviour change [PR #18309] [PR #18318] [PR #18304] [PR #18306]. Segment lifecycle events were not moved to the generic `EntityPreSave`/`EntityPostSave` events introduced for other entities; `ListModel` keeps its own `dispatchEvent()` and the `List*Event` classes in the table below [PR #17824] [code: app/bundles/LeadBundle/Model/ListModel.php:260 @8.x].
 - **Event dispatch by class.** Segment events are dispatched by class name. The string constants below were removed, so subscribe to the class [PR #17077] [PR #17218] [PR #17545] [PR #17625]:
 
   | Removed constant | Event class |
@@ -93,4 +97,4 @@
 ## Writing code for both 7.x and 8.x
 Register both keys in `getSubscribedEvents()`. Guard the string constant with `defined()`, and subscribe to the event class where it exists on 7.x. Most Segment event classes already exist on 7.x [PR #17625].
 
-Unreleased 7.x changes (merged after 7.2.1, not in any release yet): see [unreleased-7.x-prs.md](../../mautic-upgrades-and-versions/references/unreleased-7.x-prs.md).
+The list of pull requests in 7.3.0: see [7.3.0-prs.md](../../mautic-upgrades-and-versions/references/7.3.0-prs.md).

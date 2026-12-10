@@ -11,7 +11,7 @@
 | `Log` | `WB/Entity/Log.php` | `webhook_logs` | `status_code` string(50), `note` ≤190 chars, `runtime` 2 dp; index `webhook_id_date_added` (L38-59, L125-148). [code: app/bundles/WebhookBundle/Entity/Log.php:38-148 @7.x] |
 | `WebhookQueue` | `WB/Entity/WebhookQueue.php` | `webhook_queue` | BIGINT `id`, `payload_compressed` MEDIUMBLOB (gzcompress 9), `event_id` CASCADE, `retries` SMALLINT, `date_modified` (L33-117). [code: app/bundles/WebhookBundle/Entity/WebhookQueue.php:33-117 @7.x] |
 
-Repositories: `WebhookQueueRepository` (delete processed rows in chunks, L21-56), `LogRepository` (trim L18-59, success ratio L75-119). [code: app/bundles/WebhookBundle/Entity/WebhookQueueRepository.php:21-56 @7.x] [code: app/bundles/WebhookBundle/Entity/LogRepository.php:18-119 @7.x]
+Repositories: `WebhookQueueRepository` (delete processed rows in chunks, L21-56), `LogRepository` (trim L18-59, success ratio L75-119), `WebhookRepository` (list search: catch-all on name L28-31, search commands L39-70, the 7.3.0 `event:` command L87-129 and its alias map L174-228, [PR #18074]). [code: app/bundles/WebhookBundle/Entity/WebhookRepository.php:28-228 @7.x] [code: app/bundles/WebhookBundle/Entity/WebhookQueueRepository.php:21-56 @7.x] [code: app/bundles/WebhookBundle/Entity/LogRepository.php:18-119 @7.x]
 
 Migrations touching these tables: `Version20221014061125` (log index), `Version20221014081742` (`payload_compressed`), `Version20240228132306` (drop `payload`, add `retries`, `date_modified`), `Version20240607092418` (queue `id` BIGINT), `Version20241004132307` (health columns). [code: app/migrations/Version20221014061125.php:22 @7.x] [code: app/migrations/Version20221014081742.php:24 @7.x] [code: app/migrations/Version20240228132306.php:24-39 @7.x] [code: app/migrations/Version20240607092418.php:25 @7.x] [code: app/migrations/Version20241004132307.php:26-32 @7.x]
 
@@ -23,7 +23,7 @@ Migrations touching these tables: `Version20221014061125` (log index), `Version2
 | `Http\Client` | `WB/Http/Client.php` | Builds JSON body, headers and HMAC signature; private-address check; `sendRequest` (L23-42). [code: app/bundles/WebhookBundle/Http/Client.php:23-42 @7.x] |
 | `Service\WebhookService` | `WB/Service/WebhookService.php` | Health window L19-31; notification throttling L33-69. [code: app/bundles/WebhookBundle/Service/WebhookService.php:19-69 @7.x] |
 | `Notificator\WebhookNotificationSender` | `WB/Notificator/WebhookNotificationSender.php` | Veto event, in-app notification, email, recipient rules (L35-120). [code: app/bundles/WebhookBundle/Notificator/WebhookNotificationSender.php:35-120 @7.x] |
-| `Notificator\WebhookKillNotificator`, `WebhookFailureNotificator` | `WB/Notificator/` | Subject/body using `webhook-killed` / `webhook-failing` Twig templates (L22-36). [code: app/bundles/WebhookBundle/Notificator/WebhookKillNotificator.php:22-36 @7.x] |
+| `Notificator\WebhookKillNotificator`, `WebhookFailureNotificator` | `WB/Notificator/` | Subject/body using `webhook-killed` / `webhook-failing` Twig templates (L22-36). [code: app/bundles/WebhookBundle/Notificator/WebhookKillNotificator.php:22-35 @7.x] |
 | `Helper\CampaignHelper` | `WB/Helper/CampaignHelper.php` | Campaign "Send a webhook" action (L24-148). [code: app/bundles/WebhookBundle/Helper/CampaignHelper.php:24-148 @7.x] |
 | `mautic.http.client` | `app/bundles/CoreBundle/Config/services.php:314` | Plain `GuzzleHttp\Client`, autowired, no options. [code: app/bundles/CoreBundle/Config/services.php:314 @7.x] |
 
@@ -45,7 +45,7 @@ Migrations touching these tables: `Version20221014061125` (log index), `Version2
 
 Webhook event-type registrations (producers): `app/bundles/LeadBundle/EventListener/WebhookSubscriber.php:50-300`, `app/bundles/EmailBundle/EventListener/WebhookSubscriber.php:48-120`, `app/bundles/FormBundle/EventListener/WebhookSubscriber.php:41-59`, `app/bundles/PageBundle/EventListener/WebhookSubscriber.php:41-58`, `app/bundles/SmsBundle/EventListener/WebhookSubscriber.php:34-53`. Payload tables: `behaviour.md` §3. [code: app/bundles/LeadBundle/EventListener/WebhookSubscriber.php:50-300 @7.x]
 
-Sample payloads: `app/bundles/{LeadBundle,FormBundle,EmailBundle,PageBundle}/Assets/WebhookPayload/*.json`. [code: app/bundles/WebhookBundle/Controller/AjaxController.php:103-162 @7.x]
+Sample payloads: `app/bundles/{LeadBundle,FormBundle,EmailBundle,PageBundle}/Assets/WebhookPayload/*.json`. [code: app/bundles/WebhookBundle/Controller/AjaxController.php:103-161 @7.x]
 
 ## Controllers, routes and UI
 
@@ -56,9 +56,9 @@ Sample payloads: `app/bundles/{LeadBundle,FormBundle,EmailBundle,PageBundle}/Ass
 | v1 API `/api/hooks`, `/api/hooks/triggers` | `WB/Controller/Api/WebhookApiController.php:46-99`; routes `WB/Config/config.php:17-28` |
 | v2 API `/api/v2/webhooks` | `WB/Entity/Webhook.php:28-121` (attributes) |
 | Webhook form | `WB/Form/Type/WebhookType.php` (secret L68-80, events L82-103, order L126-142) |
-| Config form (`webhookconfig`) | `WB/Form/Type/ConfigType.php:19-81` |
+| Config form (`webhookconfig`) | `WB/Form/Type/ConfigType.php:20-81` (`events_orderby_dir` is a `SegmentedControlType` since 7.3.0, [PR #18293]) |
 | Campaign action form | `WB/Form/Type/CampaignEventSendWebhookType.php:26-101` |
-| Templates | `WB/Resources/views/Webhook/{list,form,details}.html.twig`, `Notifications/webhook-{failing,killed}.html.twig` |
+| Templates | `WB/Resources/views/Webhook/{list,form,details}.html.twig` (list toolbar and quick filters `list.html.twig:23-115`; empty-list introduction `Webhook/List/introduction.html.twig`, 7.3.0, [PR #18484]), `Notifications/webhook-{failing,killed}.html.twig` |
 | Admin menu "Webhooks" | `WB/Config/config.php:31-43` |
 
 [code: app/bundles/WebhookBundle/Config/config.php:7-43 @7.x] [code: app/bundles/WebhookBundle/Controller/Api/WebhookApiController.php:46-99 @7.x]
@@ -94,7 +94,7 @@ Sample payloads: `app/bundles/{LeadBundle,FormBundle,EmailBundle,PageBundle}/Ass
 | `webhook_send_notification_to_author` (NotificationBundle) | `true` | — | Email the users vs a fixed list |
 | `webhook_notification_email_addresses` (NotificationBundle) | `null` | — | CSV list when the above is false |
 
-[code: app/bundles/WebhookBundle/Config/config.php:45-61 @7.x] [code: app/bundles/WebhookBundle/Form/Type/ConfigType.php:19-81 @7.x] [code: app/bundles/NotificationBundle/Config/config.php:123-124 @7.x]
+[code: app/bundles/WebhookBundle/Config/config.php:45-61 @7.x] [code: app/bundles/WebhookBundle/Form/Type/ConfigType.php:20-81 @7.x] [code: app/bundles/NotificationBundle/Config/config.php:123-124 @7.x]
 
 ## Permissions
 
@@ -102,4 +102,4 @@ Sample payloads: `app/bundles/{LeadBundle,FormBundle,EmailBundle,PageBundle}/Ass
 
 ## Tests directory
 
-`WB/Tests/` — `Functional/` (`WebhookFunctionalTest`, `CampaignSendWebhookFunctionalTest`, `Command/`, `Controller/`, `Entity/`, `Model/`), `Unit/` (`Controller`, `Entity`, `EventListener`, `Helper`, `Http`, `Model`, `Notificator`), `Form/Type/ConfigTypeFunctionalTest.php`, `Entity/WebhookRepositoryTest.php`. See `test-patterns.md`. [code: app/bundles/WebhookBundle/Tests/Functional/WebhookFunctionalTest.php:24 @7.x]
+`WB/Tests/` — `Functional/` (`WebhookFunctionalTest`, `CampaignSendWebhookFunctionalTest`, `Command/`, `Controller/`, `Entity/`, `Model/`), `Unit/` (`Controller`, `Entity`, `EventListener`, `Helper`, `Http`, `Model`, `Notificator`), `Form/Type/ConfigTypeFunctionalTest.php`, `Entity/WebhookRepositoryTest.php`. `Functional/Entity/WebhookRepositoryFunctionalTest.php` (7.3.0) covers the `event:` search command. See `test-patterns.md`. [code: app/bundles/WebhookBundle/Tests/Functional/WebhookFunctionalTest.php:24 @7.x]

@@ -31,6 +31,9 @@ Cron and commands
 - `mautic:emails:send` and `mautic:queue:process` do not exist in 5.x–7.x. Use `messenger:consume email|hit` [code: UPGRADE-5.0.md:16,104-109 @7.x].
 - `mautic:maintenance:cleanup` asks for confirmation unless `--no-interaction` or `--dry-run` is passed. It exits 1 when
   neither `--days-old` nor `--gdpr` is given [code: app/bundles/CoreBundle/Command/CleanupMaintenanceCommand.php:100-122 @7.x].
+- New in 7.3.0: `mautic:forms:delete-submissions-of-deleted-contacts` deletes the Form submissions, results rows and
+  uploaded files of Contacts deleted through the Contact model since the upgrade. Nothing runs it automatically, it
+  takes no lock, and it does not cover Contacts removed by `mautic:maintenance:cleanup` [PR #18232] [code: app/bundles/FormBundle/Command/DeleteSubmissionsOfDeletedContactsCommand.php:24-157 @7.x].
 
 Locking (`ModeratedCommand`)
 - Only these commands lock: segments:update, campaigns:rebuild, campaigns:trigger, campaigns:summarize,
@@ -47,7 +50,7 @@ Locking (`ModeratedCommand`)
   [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:137-212 @7.x].
 - `--timeout` is only a lock TTL in `flock`/`redis` mode (redis default 3600 s). It does nothing in `pid` mode, whatever
   the help text says [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:64,85-88,209 @7.x].
-- `--bypass-locking` skips locking entirely. `--force` is its deprecated alias. `file_lock` maps to `flock` in 7.x and is an error in 8.x [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:79-99 @7.x] [code: UPGRADE-8.0.md:358 @8.x].
+- `--bypass-locking` skips locking entirely. `--force` is its deprecated alias. `file_lock` maps to `flock` in 7.x and is an error in 8.x [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:79-99 @7.x] [code: UPGRADE-8.0.md:364 @8.x].
 
 Messenger
 - There are three transports: `email` (outbound `SendEmailMessage`), `hit` (email opens and page hits) and `failed`. Their DSNs are
@@ -55,17 +58,17 @@ Messenger
 - Both business DSNs default to `sync://`, which means immediate, in-process handling with no worker needed. Any other DSN (`doctrine://default`,
   `redis://…`) queues messages until `messenger:consume <transport>` runs [code: app/bundles/MessengerBundle/Config/config.php:7-8 @7.x].
 - With `sync://` the SMTP/API call runs inside the web request or cron command, which marks failures there. With a queue
-  the request only stores the message; delivery errors appear in the worker [code: app/bundles/EmailBundle/Helper/MailHelper.php:409-421 @7.x].
+  the request only stores the message; delivery errors appear in the worker [code: app/bundles/EmailBundle/Helper/MailHelper.php:410-422 @7.x].
 - Retries: 3 retries at about 1 s, 2 s and 4 s (delay 1000 ms, multiplier 2, no max delay). After that the message goes to `failed`
   [code: app/bundles/MessengerBundle/Retry/RetryStrategy.php:31-43 @7.x].
 - An empty failure DSN resolves to `null://`, so exhausted messages are discarded and `messenger:failed:*` shows nothing
   [code: app/bundles/MessengerBundle/DependencyInjection/EnvProcessor/MessengerNullableEnvVarProcessor.php:11-21 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#queue-for-failures].
 - If a queue DSN is set and no worker runs, Emails are not sent and opens are not recorded. Page hits stay as bare rows
-  without page, Contact or UTM data, and Campaign "opens email"/"visits page" decisions never fire. Nothing alerts [code: app/bundles/PageBundle/Model/PageModel.php:468-529 @7.x].
+  without page, Contact or UTM data, and Campaign "opens email"/"visits page" decisions never fire. Nothing alerts [code: app/bundles/PageBundle/Model/PageModel.php:474-535 @7.x].
 - Open and page-hit processing is not idempotent. A redelivered or manually retried message double-counts and re-fires
-  Campaign listeners [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-711 @7.x].
+  Campaign listeners [code: app/bundles/EmailBundle/Model/EmailModel.php:472-553 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:622-710 @7.x].
 - A missing page, redirect or Contact in a page-hit message is unrecoverable and goes straight to `failed`. Email-open deadlocks
-  are retried. Page-hit persistence errors are swallowed in `prod` [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:49-84 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:690-706 @7.x].
+  are retried. Page-hit persistence errors are swallowed in `prod` [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:49-84 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:688-704 @7.x].
 - A cron-run `messenger:consume` needs `--limit`, `--time-limit` or `--memory-limit`. Otherwise run it under
   Supervisor or systemd [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#process-email-queue-cron-job].
 - A running worker keeps the DSNs and retry settings it booted with. Restart it after changing Queue Settings (inferred
@@ -141,14 +144,14 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
 - Hook into sending: add an `#[AsMessageHandler]` for `SendEmailMessage` with a priority (pattern
   `RemoveReportAttachmentHandler`, -1000) [code: app/bundles/MessengerBundle/MessageHandler/RemoveReportAttachmentHandler.php:13-22 @7.x].
 - Cache: inject `CacheProviderInterface` or `CacheProviderTagAwareInterface`, never `CacheStorageHelper` (removed in 8.x).
-  Treat both `null` and `false` as a miss to support 7.x and 8.x [code: app/bundles/CacheBundle/Config/services.php:38-40 @7.x] [code: UPGRADE-8.0.md:295-316 @8.x].
+  Treat both `null` and `false` as a miss to support 7.x and 8.x [code: app/bundles/CacheBundle/Config/services.php:38-40 @7.x] [code: UPGRADE-8.0.md:301-322 @8.x].
 - Keep BC: command names, aliases and option names are used in customers' crontabs. Add aliases rather than renaming
   (as with `mautic:campaigns:update`, `mautic:segments:rebuild`) [code: app/bundles/LeadBundle/Command/UpdateLeadListsCommand.php:22 @7.x].
 
 ## How to test it
 - Functional command tests: extend `MauticMysqlTestCase`, call `$this->testSymfonyCommand('name', [...])` and assert
   `getStatusCode()` and `getDisplay()`. `--bypass-locking` is added automatically, so test locking in a unit test
-  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:212-216 @7.x].
+  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:202-206 @7.x].
 - Locking: copy `app/bundles/CoreBundle/Tests/Unit/Command/ModeratedCommandTest.php` (pid, flock, redis, bypass)
   [code: app/bundles/CoreBundle/Tests/Unit/Command/ModeratedCommandTest.php:65-359 @7.x].
 - Messenger: the tests use `messenger_dsn_email=in-memory://default` (`assertQueuedEmailCount`) and `messenger_dsn_hit=sync://`.
@@ -172,8 +175,11 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
 - 6.x: no queue or cache changes found in the PRs for this area; `mautic:segments:stat` is new in 6.0 [PR #14575].
 - 7.0: separate non-tag-aware and tag-aware Redis cache providers; Segment counts move to the cache provider with `lead:list:count-cache-update` [PR #14724] [PR #15554] [PR #14911].
 - 7.1.3: Queue Settings rejects a retry multiplier < 1 [PR #16157]. 7.2: Messenger message and handler classes are `final` [PR #16897].
+- 7.2.3 and 7.2.4: no command, Messenger or cache change. 7.3.0 (tagged 2026-12-09): new command
+  `mautic:forms:delete-submissions-of-deleted-contacts` [PR #18232]; the open pixel queues nothing for Contacts with tracking
+  off [PR #18006]; Plugin install no longer fails on an existing `messenger_messages` table [PR #17977].
 - 8.x: `--lock_mode=file_lock` errors. `CacheStorageHelper` and `cache_items` are removed. `mautic.cache.adapter.*` ids are gone, so use class
-  names. A cache miss returns `null`. Symfony 8.1 and PHP 8.4 are required [code: UPGRADE-8.0.md:358 @8.x] [PR #17033] [PR #17155]. The
+  names. A cache miss returns `null`. Symfony 8.1 and PHP 8.4 are required [code: UPGRADE-8.0.md:364 @8.x] [PR #17033] [PR #17155]. The
   social monitoring commands are removed with `MauticSocialBundle`; drop their cron entries before upgrading
   [code: UPGRADE-8.0.md:9-21 @8.x] [PR #17473]. See references/version-notes.md.
 
@@ -186,8 +192,8 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
   Emails [code: app/bundles/ReportBundle/Model/ExportHandler.php:33 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#preventing-duplicate-report-emails].
 - The Queue Settings "Send test message" button cannot report success in 7.x, because no handler exists for the test messages
   [code: UPGRADE-7.0.md:15 @7.x] [code: app/bundles/MessengerBundle/Controller/AjaxController.php:26-38 @7.x].
-- Docs say only Email uses the queue, but the `hit` transport also queues email opens and page hits [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#purpose-of-the-queuing] [code: app/config/config.php:111-125 @7.x].
-- Docs document `mautic:campaigns:trigger --max-events`, which does not exist. The cap is `--campaign-limit` [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs] [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:84 @7.x].
+- Docs say only Email uses the queue, but the `hit` transport also queues email opens and page hits [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#purpose-of-the-queuing] [code: app/config/config.php:111-125 @7.x]. An open 8.0 docs PR documents the `hit` queue, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0).
+- Docs document `mautic:campaigns:trigger --max-events`, which does not exist. The cap is `--campaign-limit` [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs] [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:84 @7.x]. An open 8.0 docs PR corrects it, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0).
 - Emails count as sent once queued. A dead worker leaves "sent" Emails undelivered [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html].
 - KB articles that put a `messenger` → `transports` array in `local.php` do not match 7.x. Set `messenger_dsn_email` etc. or
   use the Queue Settings tab [code: app/bundles/MessengerBundle/Config/config.php:6-14 @7.x] [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html].
@@ -195,7 +201,7 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
   URL-encoded [code: app/bundles/CoreBundle/Helper/Dsn/Dsn.php:44-58 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#smtp-transport].
 - `CacheProvider::clear($prefix)` ignores the prefix and clears the whole pool [code: app/bundles/CacheBundle/Cache/AbstractCacheProvider.php:55-58 @7.x].
 - Docs and the CLI page list commands that are not in 7.x (`mautic:citrix:sync`, `mautic:integration:pipedrive:*`,
-  `mautic:queue:process`, `mautic:email:send`) [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html#mautic-commands] [docs: https://docs.mautic.org/en/7.2/queue/queue.html].
+  `mautic:queue:process`, `mautic:email:send`) [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html#mautic-commands] [docs: https://docs.mautic.org/en/7.2/queue/queue.html]. An open 8.0 docs PR removes them, not merged by 2026-12-10 [docs PR: mautic/user-documentation#1046, open] (8.0).
 - Messenger messages are PHP-serialised. This reverses the 2.11 rule against object serialisation, so keep transports trusted
   [PR #3873] [PR #12648].
 - The lock key ignores `--min-contact-id`/`--max-contact-id`. Split Campaign work with `--thread-id`/`--max-threads`, and scale

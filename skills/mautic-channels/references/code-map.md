@@ -51,8 +51,9 @@ Paths are relative to the repository root. B = `app/bundles/`, P = `plugins/` in
 | `Api\OneSignalApi` (`mautic.notification.api`), `Api\AbstractNotificationApi` | OneSignal HTTP client | [code: app/bundles/NotificationBundle/Api/OneSignalApi.php:16-168 @7.x] |
 | `Helper\NotificationHelper` (`mautic.helper.notification`) | OneSignal init JS | [code: app/bundles/NotificationBundle/Helper/NotificationHelper.php:33-196 @7.x] |
 | `Integration\OneSignalIntegration` | Keys and features | [code: app/bundles/NotificationBundle/Integration/OneSignalIntegration.php:25-101 @7.x] |
-| `MauticFocusBundle\Model\FocusModel` | JS generation, content, stats | [code: plugins/MauticFocusBundle/Model/FocusModel.php:74-436 @7.x] |
-| `Helper\TokenHelper` (`mautic.focus.helper.token`) | `{focus=ID}` regex | [code: plugins/MauticFocusBundle/Helper/TokenHelper.php:12-56 @7.x] |
+| `MauticFocusBundle\Model\FocusModel` | JS generation, content, stats | [code: plugins/MauticFocusBundle/Model/FocusModel.php:74-540 @7.x] |
+| `MauticFocusBundle\Enum\FocusJsScope` (7.3.0) | Script scopes `RUNTIME`, `DISPLAY`, `TRACKING` | [code: plugins/MauticFocusBundle/Enum/FocusJsScope.php:7-12 @7.x] |
+| `Helper\TokenHelper` (`mautic.focus.helper.token`) | `{focus=ID}` tokens to script tags; used by the page listener since 7.3.0 | [code: plugins/MauticFocusBundle/Helper/TokenHelper.php:12-78 @7.x] |
 | `MauticSocialBundle\Model\MonitoringModel`, `TweetModel`, `PostCountModel` | Monitors, tweet stats | [code: plugins/MauticSocialBundle/Model/MonitoringModel.php:36-141 @7.x] [code: plugins/MauticSocialBundle/Model/TweetModel.php:86-216 @7.x] |
 | `Helper\TwitterCommandHelper`, `Helper\CampaignEventHelper` | Tweets → Contacts; tweet action | [code: plugins/MauticSocialBundle/Helper/TwitterCommandHelper.php:82-285 @7.x] |
 | `Integration\{Social,Twitter,Facebook,Instagram,Foursquare}Integration` | Legacy social OAuth integrations | [code: plugins/MauticSocialBundle/Integration/TwitterIntegration.php:9,60-86 @7.x] |
@@ -119,8 +120,8 @@ Paths are relative to the repository root. B = `app/bundles/`, P = `plugins/` in
 | notifications / mobile_notifications | `/notifications/...`, `/mobile_notifications/...` | `NotificationController`, `MobileNotificationController` | [code: app/bundles/NotificationBundle/Config/config.php:8-31 @7.x] |
 | public push | `/notification/receive` (broken), `/notification/subscribe`, `/notification`, `/OneSignalSDKWorker.js`, `/OneSignalSDKUpdaterWorker.js`, `/manifest.json`, `/notification/appcallback` | `NotificationApiController`, `PopupController`, `JsController`, `AppCallbackController` | [code: app/bundles/NotificationBundle/Config/config.php:34-63 @7.x] |
 | API `notifications` | `/api/notifications` | standard entity | [code: app/bundles/NotificationBundle/Config/config.php:66-71 @7.x] |
-| focus | `/focus/...`; public `/focus/{id}.js`, `/focus/{id}/viewpixel.gif` | `FocusController`, `PublicController` | [code: plugins/MauticFocusBundle/Config/config.php:13-30 @7.x] |
-| API focus | `/api/focus`, `POST /api/focus/{id}/js`; v2 `/focus_items` | `FocusApiController` | [code: plugins/MauticFocusBundle/Config/config.php:33-43 @7.x] |
+| focus | `/focus/...`; public `/focus/{id}.js`, `/focus/{id}/tracking.js` (`mautic_focus_generate_tracking`, 7.3.0), `/focus/{id}/viewpixel.gif` | `FocusController`, `PublicController` | [code: plugins/MauticFocusBundle/Config/config.php:13-34 @7.x] |
+| API focus | `/api/focus`, `POST /api/focus/{id}/js`; v2 `/focus_items` | `FocusApiController` | [code: plugins/MauticFocusBundle/Config/config.php:37-47 @7.x] |
 | social | `/monitoring/...`, `/tweets/...`, `/social/generate/{formName}.js`; API `/api/tweets` | `MonitoringController`, `TweetController`, `JsController`, `TweetApiController` | [code: plugins/MauticSocialBundle/Config/config.php:13-46 @7.x] |
 
 AJAX actions: `channel:cancelQueuedMessageEvent` and `channel:getMarketingMessageSendToDncStatus` [code: app/bundles/ChannelBundle/Controller/AjaxController.php:33-76 @7.x]; `sms:getSmsCountStats` and `sms:getBuilderTokens` [code: app/bundles/SmsBundle/Controller/AjaxController.php:36-115 @7.x]; `plugin:focus:generatePreview`, `getViewsCount` and `getClickThroughCount` [code: plugins/MauticFocusBundle/Controller/AjaxController.php:24-121 @7.x]; `plugin:mauticSocial:getNetworkForm` [code: plugins/MauticSocialBundle/Controller/AjaxController.php:17-50 @7.x].
@@ -146,7 +147,7 @@ Menu gating: SMS needs Twilio [code: app/bundles/SmsBundle/Config/config.php:51-
 | `notification_*`, `welcomenotification_enabled` | — | no | [code: app/bundles/NotificationBundle/Config/config.php:112-125 @7.x] |
 | `gcm_sender_id` | `482941778795` (inline fallback `446150739532`) | yes, `/manifest.json` | [code: app/bundles/NotificationBundle/Controller/JsController.php:16 @7.x] |
 | `campaign_send_notification_to_author`, `campaign_notification_email_addresses`, `webhook_send_notification_to_author`, `webhook_notification_email_addresses` | true/null | yes, but about emailing users, not push | [code: app/bundles/NotificationBundle/Form/Type/NotificationConfigType.php:23-83 @7.x] |
-| `website_snapshot_url`, `website_snapshot_key` | — | no | [code: plugins/MauticFocusBundle/Config/config.php:65-68 @7.x] |
+| `website_snapshot_url`, `website_snapshot_key` | — | no | [code: plugins/MauticFocusBundle/Config/config.php:69-72 @7.x] |
 | `cached_data_timeout` (Core) | — | focus counters | [code: plugins/MauticFocusBundle/Controller/AjaxController.php:53,97 @7.x] |
 | `twitter_handle_field` | `twitter` | monitoring only | [code: plugins/MauticSocialBundle/Config/config.php:87-93 @7.x] |
 
@@ -171,5 +172,5 @@ Menu gating: SMS needs Twilio [code: app/bundles/SmsBundle/Config/config.php:51-
 ## 9. Cross-bundle touch points
 - Channel ordering and frequency: `app/bundles/LeadBundle/Entity/Lead.php:1754-1872`, `app/bundles/LeadBundle/Entity/FrequencyRuleRepository.php:23-237` [code: app/bundles/LeadBundle/Entity/FrequencyRuleRepository.php:23-237 @7.x].
 - Email side of broadcasts and queue: `app/bundles/EmailBundle/EventListener/{BroadcastSubscriber,MessageQueueSubscriber,ChannelSubscriber}.php` [code: app/bundles/EmailBundle/EventListener/BroadcastSubscriber.php:28 @7.x].
-- Focus campaign delivery: `app/bundles/PageBundle/Helper/TrackingHelper.php:42-90`, `app/bundles/PageBundle/Controller/PublicController.php:427-442`, `app/bundles/PageBundle/EventListener/BuildJsSubscriber.php:305-311` [code: app/bundles/PageBundle/EventListener/BuildJsSubscriber.php:305-311 @7.x].
+- Focus campaign delivery: `app/bundles/PageBundle/Helper/TrackingHelper.php:42-90`, `app/bundles/PageBundle/Controller/PublicController.php:427-442`, `app/bundles/PageBundle/EventListener/BuildJsSubscriber.php:305-311` [code: app/bundles/PageBundle/EventListener/BuildJsSubscriber.php:310-316 @7.x].
 - Integration credentials: `app/bundles/PluginBundle/Integration/AbstractIntegration.php:330,421` [code: app/bundles/PluginBundle/Integration/AbstractIntegration.php:421 @7.x].

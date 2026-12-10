@@ -8,10 +8,10 @@ flagged inline; the full 8.x guide is [upgrade-to-8.md](upgrade-to-8.md).
 - A. Update entry points and modes (UB-A1 – A6)
 - B. Two-phase CLI update sequence (UB-B1 – B12)
 - C. Pre-update checks and release selection (UB-C1 – C10)
-- D. Migrations during an update (UB-D1 – D14)
+- D. Migrations during an update (UB-D1 – D16)
 - E. Failure modes and recovery (UB-E1 – E9)
-- F. Release metadata, versions and plugin gating (UB-F1 – F7)
-- G. Support policy, branches and tags (UB-G1 – G9)
+- F. Release metadata, versions and plugin gating (UB-F1 – F9)
+- G. Support policy, branches and tags (UB-G1 – G11)
 
 ## A. Update entry points and modes
 
@@ -21,9 +21,9 @@ UB-A2. There are two supported update methods: the non-Composer CLI updater (`ma
 
 UB-A3. The Configuration setting "Update Mautic through Composer [BETA]" stores `composer_updates` (default `false`) [code: app/bundles/CoreBundle/Config/config.php:807 @7.x] [code: app/bundles/CoreBundle/Form/Type/ConfigType.php:160-171 @7.x].
 
-UB-A4. When `composer_updates` is `true`, `mautic:update:apply` prints "You have Composer updates enabled. This means that you can only update Mautic through the 'composer update' command…" and returns FAILURE. The check runs before the `--finish` branch, so `--finish` is refused too [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:84-88 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:136 @7.x].
+UB-A4. When `composer_updates` is `true`, `mautic:update:apply` prints "You have Composer updates enabled. This means that you can only update Mautic through the 'composer update' command…" and returns FAILURE. The check runs before the `--finish` branch, so `--finish` is refused too [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:84-88 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:143 @7.x].
 
-UB-A5. `composer_updates = true` is a prerequisite for installing and updating Plugins through the Marketplace; the Marketplace is not compatible with ZIP installs [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:235 @7.x] [docs: https://docs.mautic.org/en/7.2/getting_started/switching_composer.html].
+UB-A5. `composer_updates = true` is a prerequisite for installing and updating Plugins through the Marketplace; the Marketplace is not compatible with ZIP installs [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:242 @7.x] [docs: https://docs.mautic.org/en/7.2/getting_started/switching_composer.html].
 
 UB-A6. Admin users get an in-app "update available" notification. It is checked at most once per session per hour and shown at most once per session per version [code: app/bundles/CoreBundle/Model/NotificationModel.php:168-203 @7.x].
 
@@ -31,7 +31,7 @@ UB-A6. Admin users get an in-app "update available" notification. It is checked 
 
 UB-B1. `mautic:update:apply` runs in two invocations. Without `--finish` it runs the initial steps (orders 0–30); with `--finish` it runs the final steps (orders 40–60) [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:90-108 @7.x] [code: app/bundles/CoreBundle/Update/StepProvider.php:33-60 @7.x].
 
-UB-B2. Phase 1 ends with `exit($returnCode)`, a hard process exit, so the old kernel never runs against the new files. It prints "IMPORTANT: Run the same command again with --finish. For example 'php bin/console mautic:update:apply --finish'" [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:92-99 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:137 @7.x].
+UB-B2. Phase 1 ends with `exit($returnCode)`, a hard process exit, so the old kernel never runs against the new files. It prints "IMPORTANT: Run the same command again with --finish. For example 'php bin/console mautic:update:apply --finish'" [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:92-99 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:144 @7.x].
 
 UB-B3. Without `--force`, phase 1 asks for confirmation with default No; declining throws `mautic.core.update.aborted` [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:117-125 @7.x].
 
@@ -45,9 +45,9 @@ UB-B7. Step 30 `DeleteCacheStep` (initial) nukes the cache via `CacheHelper::nuk
 
 UB-B8. Step 40 `UpdateTranslationsStep` (final) re-downloads each installed non-en_US language pack when more than one language is installed. Errors are only logged; en_US is never re-downloaded [code: app/bundles/CoreBundle/Update/Step/UpdateTranslationsStep.php:36-80 @7.x].
 
-UB-B9. Step 50 `UpdateSchemaStep` (final) runs `doctrine:migrations:migrate --quiet --no-interaction` in a fresh console Application. A non-zero exit throws `UpdateFailedException` with "An error occurred while updating the database. Check log for more details." [code: app/bundles/CoreBundle/Update/Step/UpdateSchemaStep.php:41-54 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:667 @7.x].
+UB-B9. Step 50 `UpdateSchemaStep` (final) runs `doctrine:migrations:migrate --quiet --no-interaction` in a fresh console Application. A non-zero exit throws `UpdateFailedException` with "An error occurred while updating the database. Check log for more details." [code: app/bundles/CoreBundle/Update/Step/UpdateSchemaStep.php:41-54 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:691 @7.x].
 
-UB-B10. Step 60 `FinalizeUpdateStep` (final) deletes `upgrade.php` and `lastUpdateCheck.txt` and prints "Success! You are now running version %version% of Mautic." [code: app/bundles/CoreBundle/Update/Step/FinalizeUpdateStep.php:34-56 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:674 @7.x].
+UB-B10. Step 60 `FinalizeUpdateStep` (final) deletes `upgrade.php` and `lastUpdateCheck.txt` and prints "Success! You are now running version %version% of Mautic." [code: app/bundles/CoreBundle/Update/Step/FinalizeUpdateStep.php:34-56 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:698 @7.x].
 
 UB-B11. Any `UpdateFailedException` prints its message and the command returns FAILURE [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:100-108 @7.x].
 
@@ -85,7 +85,7 @@ UB-D3. Two names force ordering: `Version020230615115326` sorts first ("must run
 
 UB-D4. A `PreUpAssertionMigration` is skipped ("Schema includes this migration") only when **all** its assertions are true. One false assertion runs the whole `up()`, so `up()` must tolerate partially applied state [code: app/bundles/CoreBundle/Doctrine/PreUpAssertionMigration.php:26-45 @7.x].
 
-UB-D5. Fresh installs and functional tests never execute migrations: they build the schema from entity metadata and mark every migration executed (`doctrine:migrations:version --add --all`). An entity change without a migration breaks upgrades; a migration without the entity change breaks fresh installs [code: app/bundles/InstallBundle/Install/InstallService.php:528-547 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:159 @7.x].
+UB-D5. Fresh installs and functional tests never execute migrations: they build the schema from entity metadata and mark every migration executed (`doctrine:migrations:version --add --all`). An entity change without a migration breaks upgrades; a migration without the entity change breaks fresh installs [code: app/bundles/InstallBundle/Install/InstallService.php:531-550 @7.x] [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x].
 
 UB-D6. After `doctrine:migrations:migrate` finishes, missing generated columns and their indexes are added automatically, or a warning is printed if the DB cannot support them [code: app/bundles/CoreBundle/EventListener/MigrationCommandSubscriber.php:28-75 @7.x].
 
@@ -93,17 +93,24 @@ UB-D7. `down()` is a no-op by default and the updater never calls it; there is n
 
 UB-D8. Some migrations change data or files, not only schema. `Version20260709103000` writes `form_field_autofill => true` into the local config file when any form field has auto-fill, and throws if the file is not writable. `Version20260501090000` copies `lead:leads` permissions into a new `lead:notes` key for non-admin roles. `Version20250804003400` rewrites multiselect segment filter operators [code: app/migrations/Version20260709103000.php @7.x] [code: app/migrations/Version20260501090000.php:14-45 @7.x] [code: app/migrations/Version20250804003400.php @7.x].
 
-UB-D9. Migration counts per release: 7.0.0 added 33 migrations vs 6.0.0; 7.1.0 added 9; 7.2.0 added 13; 7.2.1 and 7.2.2 added none. The 7.x branch adds 4 more, unreleased (7.3.0-rc): `Version20260715144000`, `Version20261015121426`, `Version20261022064630`, `Version20261029120000` [code: git ls-tree per tag @7.x] [code: git diff --name-status 7.2.2 838c9c772ec -- app/migrations @7.x].
+UB-D9. Migration counts per release: 7.0.0 added 33 migrations vs 6.0.0; 7.1.0 added 9; 7.2.0 added 13; 7.2.1, 7.2.2, 7.2.3 and 7.2.4 added none (117 files at each). 7.3.0 adds 7, for 124: `Version20260715144000`, `Version20261015121426`, `Version20261022064630`, `Version20261028145757`, `Version20261029120000`, `Version20261113100000`, `Version20261119000000` [code: git ls-tree per tag @7.x] [code: git diff --name-status 7.2.2 7.3.0 -- app/migrations @7.x].
 
-UB-D10. 8.x has every 7.x migration and adds three: `Version20260814141635` (drops `forms.form_type`), `Version20261109120000` (moves OneSignal settings under `featureSettings['integration']`) and `Version20261111164904` (copies `form_fields.lead_field` into `mapped_field`, then drops it). It also edits many existing migrations for DBAL 4 and typed constants; 8.x CI fails if an existing table changes shape and runs `doctrine:schema:validate` [code: app/migrations/ @7.x vs @8.x] [PR #17082] [PR #18113] [PR #18158] [PR #17407] [PR #17346].
+UB-D10. 8.x has the 7.x migrations up to `Version20261029120000`. The three that 7.3.0 added after the forward merge of 2026-11-16 (`Version20261028145757`, `Version20261113100000`, `Version20261119000000`) are part of 8.x too but not on the 8.x snapshot yet (forward merge pending) [code: git diff --name-status 7.3.0 upstream/8.x -- app/migrations @8.x] [PR #18236]. It adds three of its own: `Version20260814141635` (drops `forms.form_type`), `Version20261109120000` (moves OneSignal settings under `featureSettings['integration']`) and `Version20261111164904` (copies `form_fields.lead_field` into `mapped_field`, then drops it). It also edits many existing migrations for DBAL 4 and typed constants; 8.x CI fails if an existing table changes shape and runs `doctrine:schema:validate` [code: app/migrations/ @7.x vs @8.x] [PR #17082] [PR #18113] [PR #18158] [PR #17407] [PR #17346].
 
 UB-D11. Plugins do not use `app/migrations`. A plugin bundle extending `Mautic\IntegrationsBundle\Bundle\AbstractPluginBundle` gets its `Migrations/` run by `IntegrationsBundle\Migration\Engine` on install/upgrade; each migration's `isApplicable(Schema)` must return false once applied [devdocs: https://devdocs.mautic.org/en/7.2/plugins/database.html#plugin-schema-migrations].
 
 UB-D12. Removing a core migration is a BC note: 7.0 removed `Version20230522141144` (Citrix); admins may drop `plugin_citrix_events` by hand [code: UPGRADE-7.0.md @7.x].
 
-UB-D13. Doctrine's `--dry-run` only holds back SQL queued with `addSql()`; `up()` still runs. A migration that writes with `executeStatement()` must return early when `--dry-run` is on the command line. On unreleased 7.x (7.3.0-rc) `Version20260715144000` (campaign log backfill) and `Version20261015121426` do this through `(new ArgvInput())->hasParameterOption('--dry-run')` [code: app/migrations/Version20260715144000.php:31-38 @7.x] [code: app/migrations/Version20261015121426.php:19 @7.x] [PR #18164].
+UB-D13. Doctrine's `--dry-run` only holds back SQL queued with `addSql()`; `up()` and `postUp()` still run. A migration that writes with `executeStatement()` must return early when `--dry-run` is on the command line. New in 7.3.0, `Version20260715144000` (campaign log backfill), `Version20261015121426` (elFinder permissions) and `Version20261113100000` (form submission totals) do this through `(new ArgvInput())->hasParameterOption('--dry-run')`; `Version20261028145757` instead skips its backfill when the column it adds is not there yet, which is the case in a dry run [code: app/migrations/Version20260715144000.php:31-38 @7.x] [code: app/migrations/Version20261015121426.php:19 @7.x] [code: app/migrations/Version20261113100000.php:81-86 @7.x] [code: app/migrations/Version20261028145757.php:32-38 @7.x] [PR #18164] [PR #17966] [PR #17987].
 
-UB-D14. Fixed on the 7.2 branch after 7.2.2 (milestone 7.2.3; not in the 7.x snapshot): `Version20211209022550` handles role rows hydrated as `[Role, user_count]`, which failed 7.1.3 → 7.2 updates with more than one Role [PR #17274]; `Version20260616075543` creates `point_insights.category_id` with the signedness of `categories.id`, nulls orphaned category ids and adds a missing foreign key on a half-created table [PR #17907].
+UB-D14. Fixed in 7.2.3 (and so in 7.3.0): `Version20211209022550` handles role rows hydrated as `[Role, user_count]`, which failed 7.1.3 → 7.2 updates with more than one Role [PR #17274]; `Version20260616075543` creates `point_insights.category_id` with the signedness of `categories.id`, nulls orphaned category ids and adds a missing foreign key on a half-created table [PR #17907] [code: git diff --stat 7.2.2 7.2.3 -- app/migrations @7.2.3].
+
+UB-D15. What the three latest 7.3.0 migrations do during an update [code: git diff --name-status 7.2.4 7.3.0 -- app/migrations @7.x]:
+- `Version20261028145757` adds `assets.track_downloads` (boolean, default true). In `postUp()` it sets the column to 0 for every Asset when `track_asset_downloads` is present and false in the local configuration, so an instance that had turned download tracking off keeps it off. It is deliberately not skipped when the column exists, so a re-run after a failed backfill runs the backfill again [code: app/migrations/Version20261028145757.php:23-59 @7.x] [PR #17987].
+- `Version20261113100000` creates `form_submission_totals` (`form_id`, `hour`, `total`, unique on form and hour, foreign key to `forms` with `ON DELETE CASCADE`) and fills it in `postUp()` from `form_submissions`, one `INSERT … ON DUPLICATE KEY UPDATE` per day from the newest day back to the oldest. It is not transactional, is skipped only when the table, its foreign key and the oldest submission's total all exist, and gives `form_id` the signedness of `forms.id` [code: app/migrations/Version20261113100000.php:27-117,130-143 @7.x] [PR #17966] [PR #18443].
+- `Version20261119000000` adds the nullable `form_submissions.deleted_lead_id` (`BIGINT UNSIGNED`) and an index on it; the column records the Contact of a submission when that Contact is deleted, for the `mautic:forms:delete-submissions-of-deleted-contacts` command [code: app/migrations/Version20261119000000.php:32-44 @7.x] [PR #18232].
+
+UB-D16. `Version20261029120000` (Contact tracking preferences) was changed before release so that `lead_id` takes the column type as well as the signedness of `leads.id`, because older installs can still have an `INT` contact id [code: app/migrations/Version20261029120000.php:28-34 @7.x] [PR #18009].
 
 ## E. Failure modes and recovery
 
@@ -127,7 +134,7 @@ UB-E9. Always take a tested backup (files and DB, restored in a test environment
 
 ## F. Release metadata, versions and plugin gating
 
-UB-F1. `app/release_metadata.json` at 7.2.2 and on the 7.x snapshot: version 7.2.2, stability stable, PHP 8.2.0–8.5.99, MySQL ≥ 8.4.0, MariaDB ≥ 10.11.0, `minimum_mautic_version` 5.0.0 [code: app/release_metadata.json @7.x].
+UB-F1. `app/release_metadata.json` on the 7.x snapshot (tag 7.3.0): version 7.3.0, stability stable, PHP 8.2.0–8.5.99, MySQL ≥ 8.4.0, MariaDB ≥ 10.11.0, `show_php_version_warning_if_under` 8.2.0, `minimum_mautic_version` 5.0.0, `announcement_url` https://github.com/mautic/mautic/releases/tag/7.3.0. The tags 7.2.2, 7.2.3 and 7.2.4 differ only in `version` and `announcement_url` [code: app/release_metadata.json:2-10 @7.x] [code: app/release_metadata.json @7.2.3] [code: app/release_metadata.json @7.2.4].
 
 UB-F2. `Metadata` is a `final readonly` value object. Required keys: `version`, `stability`, `minimum_php_version`, `maximum_php_version`, `minimum_mautic_version`, `announcement_url`; optional (default `''`): `show_php_version_warning_if_under`, `minimum_mysql_version`, `minimum_mariadb_version`. Versions parse as `major.minor.patch[extra]` [code: app/bundles/CoreBundle/Release/Metadata.php @7.x].
 
@@ -137,17 +144,21 @@ UB-F4. `minimum_mautic_version` defines the oldest version that can update direc
 
 UB-F5. The release workflow requires the pushed tag to equal `version` in `release_metadata.json`, so bump `version` and `announcement_url` before tagging [code: .github/workflows/release.yml:38-47 @7.x].
 
-UB-F6. A plugin bundle class may declare `const MINIMUM_MAUTIC_VERSION`; the kernel skips loading the plugin when the running version is lower [code: app/AppKernel.php:175-181 @7.x].
+UB-F6. A plugin bundle class may declare `const MINIMUM_MAUTIC_VERSION`; the kernel skips loading the plugin when the running version is lower [code: app/AppKernel.php:187-193 @7.x].
 
-UB-F7. On the 8.x snapshot the metadata says `"version": "7.2.2"` (carried in by the 7.2.2 merge) while `minimum_php_version` is 8.4.0; it is not bumped until an 8.0 release [code: app/release_metadata.json:2-4 @8.x] [PR #18036].
+UB-F7. On the 8.x snapshot the metadata says `"version": "7.2.2"` (carried in by the 7.2.2 merge) while `minimum_php_version` is 8.4.0; it is not bumped until an 8.0 release, and it still said 7.2.2 after 7.3.0 was tagged [code: app/release_metadata.json:2-4 @8.x] [PR #18036].
+
+UB-F8. The release workflow creates a draft GitHub release (`draft: true`) and runs a fresh-install test and an update-from-previous-version test. Since 7.3.0 the m.mautic.org release asset is no longer uploaded by that workflow: `upload-release-asset.yml` runs when the release is published (or by hand with a tag), only for stable releases, and first checks that the release is published and that both install tests passed for the tag's commit. Before that the upload ran against the draft, whose download URL is not public, and had failed for 7.2.1 to 7.2.4 [code: .github/workflows/release.yml:99,138-139,185-186 @7.x] [code: .github/workflows/upload-release-asset.yml:6-14,23-68 @7.x] [PR #18563].
+
+UB-F9. Since 7.2.3 the kernel skips an unreadable `plugins/` directory or plugin subdirectory during plugin discovery and writes "Mautic plugin directory … is not readable" with `error_log()`; before, the Finder threw and Mautic did not boot [code: app/AppKernel.php:158-177 @7.x] [PR #18025].
 
 ## G. Support policy, branches and tags
 
-UB-G1. Branch model: `a.x` = current-major feature branch (`7.x`, upstream default, next release 7.3); `a.b` = maintenance branch for bug fixes (`7.0`, `7.1`, `7.2`, `6.0`, `5.2`, …); `c.x` = next major for BC breaks (`8.x`). Bug fixes target the lowest maintained branch where they apply and are merged upward; a release is merged into `7.x` after it is tagged (7.2.1 by [PR #17516], 7.2.2 by [PR #17953]), so fixes merged to `7.2` after the last release are not on `7.x` yet [code: .github/PULL_REQUEST_TEMPLATE.md:1-36 @7.x]. Contribution rules are in mautic-contributing.
+UB-G1. Branch model: `a.x` = current-major feature branch (`7.x`, upstream default); `a.b` = maintenance branch for bug fixes (`7.0`, `7.1`, `7.2`, `7.3`, `6.0`, `5.2`, …); `c.x` = next major for BC breaks (`8.x`). Bug fixes target the lowest maintained branch where they apply and are merged upward; a release is merged into `7.x` after it is tagged (7.2.1 by [PR #17516], 7.2.2 by [PR #17953], 7.2.3 by [PR #18382], 7.2.4 by [PR #18559]), so a fix merged to a patch branch after its last release is not on `7.x` until the next merge-up [code: .github/PULL_REQUEST_TEMPLATE.md:1-36 @7.x]. At this snapshot `7.x`, `7.3` and the tag 7.3.0 are the same commit, so nothing on `7.x` is unreleased [code: git rev-parse upstream/7.x upstream/7.3 7.3.0 @7.x]. Contribution rules are in mautic-contributing.
 
 UB-G2. Tags are `X.Y.Z` plus pre-releases `X.Y.0-alpha`, `-beta`, `-rc`, `-rc2`. 7.0 went 7.0.0-alpha (2025-08-04) → beta (2025-10-20) → rc (2025-11-11) → rc2 (2025-12-10) → 7.0.0 (2026-01-20) [code: git tag @7.x].
 
-UB-G3. The bug-report template lists only the 7.2.x series as supported; 7.1.x, 7.0.x, 6.0.x, 5.x, 4.x and 3.3.x are labelled "(not supported)" [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:24-41 @7.x].
+UB-G3. The bug-report template lists only the 7.2.x series as supported; 7.1.x, 7.0.x, 6.0.x, 5.x, 4.x and 3.3.x are labelled "(not supported)" [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:24-41 @7.x]. That is the file in the 7.3.0 tag, which was not updated for the release; the 8.x copy lists "7.3.x series" as supported and "7.2.x series (not supported)" [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:27-28 @8.x] [PR #18565].
 
 UB-G4. README and SECURITY.md defer the authoritative support matrix to https://www.mautic.org/mautic-releases [code: README.md:77-81 @7.x] [code: SECURITY.md:17-21 @7.x].
 
@@ -160,3 +171,7 @@ UB-G7. Cadence stated by the community: bug-fix releases monthly, feature releas
 UB-G8. GitHub release notes group PRs by label: `bc-break`, `refactoring`, `security`, `feature`/`enhancement`, `bug`/`regression`; `chore` and `github-actions` are excluded [code: .github/release.yml @7.x].
 
 UB-G9. `RELEASE_LEADS.md` is stale (7.0 GA planned 2025-09-29; actual tag 2026-01-20; no 7.1/7.2 tables). Use tags for dates [code: RELEASE_LEADS.md @7.x] [code: git tag @7.x].
+
+UB-G10. A minor release brings the patch branch with it: 7.2.3 and 7.2.4 were merged into `7.x` before 7.3.0 was tagged (7.2.4 on the same day), so 7.3.0 contains every 7.2.3 and 7.2.4 change. Two patch-branch fixes were also made separately on `7.x` ([PR #18065] for [PR #18061], [PR #18397] for [PR #18394]) [code: git merge-base --is-ancestor 7.2.4 7.3.0 @7.x] [PR #18382] [PR #18559].
+
+UB-G11. 7.3.0 had no release candidate. The approving review of the release PR records the decision, made at a Community Sprint, to stop making release candidates for minor releases "due to the lack of testing"; 7.1.0 and 7.2.0 each had an `-rc` tag [PR #18557] [code: git tag @7.x].

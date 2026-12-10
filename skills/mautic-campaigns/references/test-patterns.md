@@ -25,6 +25,9 @@
 | `Tests/Functional/Controller/CampaignControllerTest.php` | builder save, source/event requirement |
 | `Tests/Command/Api/EventLogApiControllerTest.php` | log edit API |
 | `Tests/Functional/Controller/CampaignImportControllerTest.php` | import |
+| `Tests/Entity/CampaignRepositoryFunctionalTest.php` (`testGetEntitiesFiltersCampaignsBySourceSearchCommands`, :211-236) | list search `source:segment` / `source:form` and their negations, driven through `getEntities(['filter' => ['string' => …]])` (7.3.0) [PR #18075] |
+| `Tests/Unit/Helper/CampaignSearchScopeProviderTest.php` (`testGetScopesExcludesQuickFilterSourceCommands`, :43) | quick-filter-only commands stay out of the search scopes (7.3.0) [PR #18075] |
+| `Tests/Controller/SourceControllerTest.php` | builder source forms and the `modifiedSources` map; the delete button is `data-toggle="ajax-delete"` since 7.2.3 [PR #18183] |
 
 All under `app/bundles/CampaignBundle/` [code: app/bundles/CampaignBundle/Tests @7.x].
 

@@ -9,7 +9,7 @@ Run everything through DDEV: `ddev exec php bin/phpunit -c app/phpunit.xml.dist 
 |---|---|---|
 | Pure logic (lock modes, retry strategy, handlers with mocks) | `PHPUnit\Framework\TestCase` | Mock `EmailModel`, `PageModel`, repositories, `CoreParametersHelper`. [code: app/bundles/MessengerBundle/Tests/MessageHandler/EmailHitNotificationHandlerTest.php:43-91 @7.x] |
 | Run a real command against the DB | `Mautic\CoreBundle\Test\MauticMysqlTestCase` | Transaction rolled back after each test; Mautic cache pool cleared in setup. [code: app/bundles/CoreBundle/Test/MauticMysqlTestCase.php:57-91,385-390 @7.x] |
-| Kernel without DB | `Mautic\CoreBundle\Test\AbstractMauticTestCase` | Sets `MAUTIC_CONFIG_PARAMETERS` from `$this->configParams`. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:52-61,111-114 @7.x] |
+| Kernel without DB | `Mautic\CoreBundle\Test\AbstractMauticTestCase` | Sets `MAUTIC_CONFIG_PARAMETERS` from `$this->configParams`. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:52-61,101-104 @7.x] |
 
 Test-environment defaults: `mailer_dsn=null://null`, `messenger_dsn_email=in-memory://default`,
 `messenger_dsn_hit=sync://`, `messenger_dsn_failed=in-memory://default`, `create_custom_field_in_background=false`
@@ -20,7 +20,7 @@ Test-environment defaults: `mailer_dsn=null://null`, `messenger_dsn_email=in-mem
 - Use `$this->testSymfonyCommand('<name>', [options])`, then assert on `getDisplay()` and `getStatusCode()`. Do not
   build `Application`/`ArrayInput` by hand [code: .github/prompts/write-test.prompt.md:33-37 @7.x].
 - `--bypass-locking` is added automatically when the command defines it, so functional tests never exercise the lock
-  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:212-216 @7.x]. Test locking with the unit test below.
+  [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:202-206 @7.x]. Test locking with the unit test below.
 - Call `$this->em->clear()` before running the command so it loads fresh entities
   [code: .github/prompts/write-test.prompt.md:33-37 @7.x].
 - Override settings before `parent::setUp()`: `$this->configParams['clean_webhook_logs_in_background'] = true;`
@@ -85,7 +85,7 @@ and prints "Script in progress"; (2) a run with a different key is not blocked; 
   [code: app/bundles/PageBundle/Tests/Functional/Model/PageHitCookieTest.php:17-70 @7.x].
 - Async path end to end: `ReportControllerFunctionalTest` switches `messenger_dsn_email` to `doctrine://default` through
   the Queue Settings form, runs `mautic:reports:scheduler` and asserts the attachment survives until consumption
-  [code: app/bundles/ReportBundle/Tests/Controller/ReportControllerFunctionalTest.php:553-596 @7.x].
+  [code: app/bundles/ReportBundle/Tests/Controller/ReportControllerFunctionalTest.php:554-597 @7.x].
 - Handler units: assert that `RetryableException` becomes `RecoverableMessageHandlingException` and that other
   exceptions propagate; assert `processPageHit($hit, $page, $request, $lead, false, false)`
   [code: app/bundles/MessengerBundle/Tests/MessageHandler/EmailHitNotificationHandlerTest.php:43-91 @7.x]
@@ -112,6 +112,11 @@ and prints "Script in progress"; (2) a run with a different key is not blocked; 
 4. `app/bundles/LeadBundle/Tests/Command/ImportCommandTest.php` — command with signal handling.
 5. `app/bundles/MessengerBundle/Tests/MessageHandler/EmailHitNotificationHandlerTest.php` — handler retry semantics.
 6. `app/bundles/ReportBundle/Tests/Controller/ReportControllerFunctionalTest.php:553-596` — queue DSN end to end.
+7. `app/bundles/FormBundle/Tests/Command/DeleteSubmissionsOfDeletedContactsCommandTest.php` (7.3.0) — a destructive batch
+   command: deletion across Forms, `--dry-run` deletes nothing, `--form-id` and `--exclude`, several batches, what must be
+   kept (no Contact, merged Contact, Contact deleted without the model, file that cannot be deleted), exit 1 for an
+   unknown Form, and a data provider that expects `InvalidOptionException` for bad option values
+   [code: app/bundles/FormBundle/Tests/Command/DeleteSubmissionsOfDeletedContactsCommandTest.php:28-382 @7.x] [PR #18232].
 
 [code: app/bundles/ReportBundle/Tests/Scheduler/Command/ExportSchedulerCommandTest.php @7.x]
 

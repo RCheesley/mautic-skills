@@ -14,12 +14,14 @@ Settings section of the user docs. Per-resource pages are digested in the owning
 7. 8.0 docs changes
 8. Terminology
 9. Documentation gaps
+10. Changes since the digest
+11. New in 7.3 (7.3 docs branch)
 
 ## 1. Pages and their status
 
 - The REST API section has 34 pages under `rest_api/`. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html]
 - Stub pages with no endpoint content: data, dynamic_content, files, focus, messages, pages, point_actions,
-  point_triggers, roles. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/data.html]
+  point_triggers. The roles page was a stub until the December 2026 docs snapshot (section 10). [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/data.html]
   [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/pages.html]
 - Pages flagged "requires a major update / legacy page… potentially inaccurate" but with content: assets, campaigns,
   categories, contacts, fields, notifications, point_groups, reports, text_messages. Treat them as lower confidence.
@@ -170,10 +172,27 @@ browser while logged in shows interactive docs that can run calls. It paginates 
 - 7.2 docs branch: the Forms page now warns that `formType` is deprecated since 7.1 and removed in 8 (property table and
   POST parameters). [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/forms.html]
 - No other cross-cutting REST API page changed on the 7.2 docs branch. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html]
+- Docs snapshot of 2026-12-07 (devdocs 7.2 `ad7e5d3`, 7.3 `5dca330`) and 2026-12-09 (8.0 `47a829f`): the only REST API page
+  that changed is `rest_api/roles`, rewritten from a stub into a full reference on all three branches: the `user:roles`
+  permission table, `GET /roles/ID`, `GET /roles` (parameters `search`, `start`, `limit`, `orderBy`, `orderByDir`,
+  `published`, `minimal`), `POST /roles/new`, `POST /roles/batch/new`, `PUT|PATCH /roles/ID/edit`,
+  `PUT|PATCH /roles/batch/edit`, `DELETE /roles/ID/delete` and `DELETE /roles/batch/delete?ids=`. It is the first devdocs
+  page to say outright that `publishedOnly` is ignored and `published` is the working list filter (behaviour.md D1), and it
+  documents per-item `statusCodes` and `errors` for batch calls, 428 on deleting a Role with Users, and the loss of
+  permissions when an edit omits `rawPermissions`. Details and the code check are in mautic-users-and-permissions
+  docs-digest.md section 5 and behaviour.md D15. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/roles.html]
+  [devdocs: https://devdocs.mautic.org/en/8.0/rest_api/roles.html]
+- The 7.3 and 8.0 Roles pages add that a batch item failing validation still appears in `roles` with the request values.
+  On 7.2.3 and 7.3.0 the v1 framework removes an item from the entity list when the error comes back as an error array
+  (behaviour.md R58a); whether a plain form-validation failure in a batch also leaves the list was not tested here
+  [unverified]. [devdocs: https://devdocs.mautic.org/en/8.0/rest_api/roles.html#edit-batch-roles]
+  [code: app/bundles/ApiBundle/Controller/CommonApiController.php:446-452 @7.x]
+- No other REST API page changed in that snapshot: authentication, getting started, API v2, companies, contacts and the
+  plugin API extension page are as digested above. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html]
 - KB: "What is Mautic's API?" (crawled 2026-11-23) is outdated: it says OAuth 1a or 2 and links developer.mautic.org. Use
   OAuth2 or Basic Auth and the devdocs (behaviour.md D14). [kb: https://kb.mautic.org/article/what-is-mautic-039%3bs-api.html]
 
-## 11. Upcoming in 7.3 (docs branch, unreleased)
+## 11. New in 7.3 (7.3 docs branch)
 
 - New Projects page: v1 `GET /projects`, `GET /projects/ID`, `POST /projects/new`, `PUT|PATCH /projects/ID/edit`,
   `DELETE /projects/ID/delete`, `DELETE /projects/batch/delete?ids=`, linking entities through a `projects` array, and the
@@ -185,3 +204,5 @@ browser while logged in shows interactive docs that can run calls. It paginates 
 - Contacts page: `GET /contacts/activity` documents `filters[leadIds][]`, which also returns `lead.create`,
   `lead.identified`, `lead.ipadded` and `lead.apiadded` events that unfiltered requests omit.
   [docs: github.com/mautic/developer-documentation-new/blob/7.3/docs/rest_api/contacts.rst]
+- Not on the 7.3 docs branch yet: the Asset `trackDownloads` property that 7.3.0 adds to the API [PR #17987]. An open docs PR documents it, not merged by 2026-12-10 [devdocs PR: mautic/developer-documentation-new#876, open] (7.3); its rule that a create, `PATCH` or editing `PUT` without the property keeps the global setting or the Asset's current value matches the code [code: app/bundles/AssetBundle/Controller/Api/AssetApiController.php:104-107 @7.x]. No 8.0 copy is open.
+- The API Credentials list's search placeholder and lead-space banner [PR #17916] [PR #15094] are UI components with no page of their own; open devdocs PRs add design template pages for the search input [devdocs PR: mautic/developer-documentation-new#1005, open] (7.3) [devdocs PR: mautic/developer-documentation-new#1006, open] (8.0) and the lead space [devdocs PR: mautic/developer-documentation-new#1003, open] (7.3) [devdocs PR: mautic/developer-documentation-new#1004, open] (8.0), none merged by 2026-12-10.

@@ -11,6 +11,7 @@ Paths are relative to the repo root. The per-command file list is in `commands.m
 | Redis lock connection | parameter `cache_adapter_redis` (CacheBundle) | [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:194-212 @7.x] |
 | Signal handling | `app/bundles/CoreBundle/ProcessSignal/ProcessSignalService.php`, `ProcessSignalState`, `Exception/SignalCaughtException.php` | [code: app/bundles/CoreBundle/ProcessSignal/ProcessSignalService.php:22-80 @7.x] |
 | Command registration | `#[AsCommand(name: …, aliases: …)]`; `Command/` directories are autowired | [code: app/bundles/CampaignBundle/Command/UpdateLeadCampaignsCommand.php:25 @7.x] |
+| Option validation for commands | `app/bundles/CoreBundle/Helper/InputHelper.php` | `positiveIntegerOption()` and `positiveIntegerArrayOption()` throw `InvalidOptionException` for anything but a positive integer; new in 7.3.0 [PR #18232] [code: app/bundles/CoreBundle/Helper/InputHelper.php:595-635 @7.x] |
 | Batch-output helper | `app/bundles/CampaignBundle/Command/WriteCountTrait.php:13-38` | "N events executed / scheduled / rescheduled" [code: app/bundles/CampaignBundle/Command/WriteCountTrait.php:13-38 @7.x] |
 | "Still alive" signal for long jobs | `JobExtendTimeEvent` (dispatched by ReportExporter, KickoffExecutioner, ResumeStuckCampaignCommand, ExportHelper) | [code: app/bundles/CampaignBundle/Command/ResumeStuckCampaignCommand.php:256 @7.x] |
 
@@ -31,7 +32,7 @@ CampaignBundle `TriggerCampaignCommand`, `SummarizeCommand`, `UpdateLeadCampaign
 | EmailBundle | `app/bundles/EmailBundle/Command/` (only `ProcessFetchEmailCommand`, `SendWinnerEmailCommand`) |
 | ReportBundle | `app/bundles/ReportBundle/Scheduler/Command/` |
 | WebhookBundle | `app/bundles/WebhookBundle/Command/` |
-| FormBundle | `app/bundles/FormBundle/Command/` |
+| FormBundle | `app/bundles/FormBundle/Command/` (two orphan-cleanup commands and, since 7.3.0, `DeleteSubmissionsOfDeletedContactsCommand` [PR #18232]) |
 | PluginBundle | `app/bundles/PluginBundle/Command/` |
 | IntegrationsBundle | `app/bundles/IntegrationsBundle/Command/` |
 | MarketplaceBundle | `app/bundles/MarketplaceBundle/Command/` |
@@ -105,7 +106,7 @@ Tables: `messenger_messages` for `doctrine://` (created by Symfony, not by a Mau
 
 Events: no Mautic event constants; `EmailEvents::EMAIL_ON_OPEN` and `PageEvents::PAGE_ON_HIT` are dispatched inside the
 handlers; no listener for Symfony `WorkerMessageFailedEvent` exists [code: app/bundles/EmailBundle/Model/EmailModel.php:505-508 @7.x]
-[code: app/bundles/PageBundle/Model/PageModel.php:708-711 @7.x].
+[code: app/bundles/PageBundle/Model/PageModel.php:706-709 @7.x].
 
 Permissions: none of its own; the config tab uses ConfigBundle permissions; the test AJAX needs only
 `IS_AUTHENTICATED_REMEMBERED` [code: app/bundles/CoreBundle/Controller/AjaxController.php:77 @7.x].
