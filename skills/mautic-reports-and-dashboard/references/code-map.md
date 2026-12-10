@@ -120,7 +120,7 @@ On 8.x the three save and delete rows above no longer exist: `ReportModel` uses 
 
 Source: code analysis §4.1 (file:line as listed). No other plugin in `plugins/` subscribes to `REPORT_ON_BUILD`. Graph types accepted: `table`, `bar`, `pie`, `line`. Templates exist only for `Line`, `Pie` and `Table` [code: app/bundles/ReportBundle/Event/ReportBuilderEvent.php:22-27,273-283 @7.x].
 
-Docs mapping (UI parent > child) [docs: https://docs.mautic.org/en/7.2/reports/reports.html#data-sources]:
+Docs mapping (UI parent > child) [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#data-sources]:
 - Assets > Assets, Asset Downloads
 - Campaigns > Campaign Events
 - Channels Messages > Message Queue
@@ -149,7 +149,7 @@ The docs list omits `contact.devices`, `segment.log`, `form.results.*` and the F
 | `report` | `report` (`ReportWidgetType`) | `report:reports:viewown`, `viewother` | `app/bundles/ReportBundle/EventListener/DashboardSubscriber.php:29-43` |
 | `stage` | `stages.in.time` | `stage:stages:viewown`, `viewother` | `app/bundles/StageBundle/EventListener/DashboardSubscriber.php` |
 
-Source: code analysis §4.2 [code: app/bundles/ReportBundle/EventListener/DashboardSubscriber.php:29-43 @7.x]. Widget options documented for three types [docs: https://docs.mautic.org/en/7.2/dashboard/dashboard.html#widgets]:
+Source: code analysis §4.2 [code: app/bundles/ReportBundle/EventListener/DashboardSubscriber.php:29-43 @7.x]. Widget options documented for three types [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/dashboard/dashboard.rst#widgets]:
 - Created Contacts over time: all, identified, anonymous, identified vs anonymous, Top Segments, Top Segments × identified/anonymous.
 - Emails in time: sent, opened, failed, sent+opened, sent+opened+failed.
 - Landing Page visits: total, unique, both.
@@ -180,7 +180,7 @@ AJAX `report:getSourceData` returns column, filter, operator and graph HTML for 
 
 The AJAX actions are `viewingVisitors` (last 60 min), `updateWidgetForm`, `updateWidgetOrdering` and `delete` [code: app/bundles/DashboardBundle/Controller/AjaxController.php:37-101 @7.x]. The Dashboard menu entry has priority 100.
 
-StatsBundle has no routes. `GET /api/stats` belongs to the API/Core area (see mautic-rest-api) [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/stats.html].
+StatsBundle has no routes. `GET /api/stats` belongs to the API/Core area (see mautic-rest-api) [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/stats.rst].
 
 ## 7. Console command
 `mautic:reports:scheduler` is `RB/Scheduler/Command/ExportSchedulerCommand.php`, with options `--report=<id>` and `--cleanup-only`. It returns 2 for a non-numeric `--report` and FAILURE on `FileIOException`. It has no lock [code: app/bundles/ReportBundle/Scheduler/Command/ExportSchedulerCommand.php:34-78 @7.x]. Nothing in the repo documents a cron interval; run it at least daily, since schedules fall due at 00:00 [code: app/bundles/ReportBundle/Scheduler/Builder/SchedulerBuilder.php:46-51 @7.x]. DashboardBundle and StatsBundle have no commands.
@@ -218,9 +218,9 @@ StatsBundle has no routes. `GET /api/stats` belongs to the API/Core area (see ma
   - Column keys: `label`, `type` (required), `alias`, `formula`, `groupByFormula`, `prefix`, `suffix`, `link`, `channelData`, `operators`, `operatorGroup`, `list`, `defaultValue`.
   - Helpers: `getStandardColumns($prefix, $remove, $idLinkRoute)`, `getLeadColumns()`, `getIpColumn()`, `getCategoryColumns()`, `getCampaignByChannelColumns()`, `getChannelColumns()`.
 
-  [code: app/bundles/ReportBundle/Event/ReportBuilderEvent.php:62-283 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/reports.html#column-definition]
+  [code: app/bundles/ReportBundle/Event/ReportBuilderEvent.php:62-283 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/reports.rst#column-definition]
 - **Generate**: `REPORT_ON_GENERATE` → `getQueryBuilder()->from()`, the join helpers, `applyDateFilters()`/`applyDateFiltersWithoutNullValues()`, and optionally `setContentTemplate()`, `setSelectColumns()`, `setFilterExpression()` [code: app/bundles/ReportBundle/Event/ReportGeneratorEvent.php:53-436 @7.x].
-- **Graphs**: `REPORT_ON_GRAPH_GENERATE` → `getRequestedGraphs()`, `getOptions($graph)` (`chartQuery`, `dateFrom`, `dateTo`, `translator`), clone the QueryBuilder per graph, then `setGraph($id, $data)` [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/reports.html#generating-graphs].
+- **Graphs**: `REPORT_ON_GRAPH_GENERATE` → `getRequestedGraphs()`, `getOptions($graph)` (`chartQuery`, `dateFrom`, `dateTo`, `translator`), clone the QueryBuilder per graph, then `setGraph($id, $data)` [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/reports.rst#generating-graphs].
 - **Any Report**: `REPORT_QUERY_PRE_EXECUTE` (`setQuery`), `REPORT_ON_DISPLAY` (`setData`, `updateColumnType()`); `REPORT_ON_COLUMN_COLLECT` for mapped object columns [code: app/bundles/ReportBundle/Helper/ReportHelper.php:117-132 @7.x].
 - **Delivery**: `REPORT_SCHEDULE_SEND`, `REPORT_PERMANENT_FILE_CREATED`.
 - **Widget**: subclass `DashboardSubscriber` (`$bundle`, `$types`, `$permissions`); `onWidgetDetailGenerate` → `checkPermissions`, `isCached`, `setTemplateData`, `setTemplate`, `stopPropagation` [code: app/bundles/DashboardBundle/EventListener/DashboardSubscriber.php:49-102 @7.x].

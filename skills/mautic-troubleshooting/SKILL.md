@@ -40,10 +40,10 @@ Start with the first check; the full cause list for each symptom is in reference
 
 ### Cross-cutting facts behind most symptoms
 - Mautic has no internal scheduler; Segments, Campaign membership and events, Segment Emails/SMS, background imports and
-  queued Webhooks progress only when their command runs. [kb: https://kb.mautic.org/article/getting-started-with-mautic.html] [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html]
+  queued Webhooks progress only when their command runs. [kb: https://kb.mautic.org/article/getting-started-with-mautic.html] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst]
 - Three crons are always required, in this order: `mautic:segments:update`, `mautic:campaigns:rebuild` (alias
   `mautic:campaigns:update`), `mautic:campaigns:trigger`. Since 5.0 the Segment rebuild does not update Campaigns.
-  [code: UPGRADE-5.0.md:55 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs]
+  [code: UPGRADE-5.0.md:55 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs]
 - A locked-out command prints `Script in progress. Can force execution by using --bypass-locking.` and exits 0, so a
   stuck lock looks like success. [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:113-117 @7.x]
 - Messenger `email` and `hit` default to `sync://`; any other DSN needs `messenger:consume <transport>`, and without a
@@ -74,12 +74,12 @@ Start with the first check; the full cause list for each symptom is in reference
 | Concern | Location |
 |---|---|
 | Mautic log | `var/logs/mautic_<env>-<date>.php` [code: app/bundles/CoreBundle/Config/config.php:254-256 @7.x] |
-| Cron output | wherever the crontab redirects it, e.g. `var/logs/cron.log` [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#tips-troubleshooting] |
+| Cron output | wherever the crontab redirects it, e.g. `var/logs/cron.log` [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#tips-troubleshooting] |
 | Command locks | `var/run/sf.<key>.<sha256>.lock` [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:137-212 @7.x] |
 | Config | `config/local.php` < `config/parameters_local.php` < `MAUTIC_CONFIG_PARAMETERS` < real `MAUTIC_<KEY>` env [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:186-215 @7.x] |
 | Offline page | `app/bundles/CoreBundle/ErrorHandler/ErrorHandler.php` (override `custom_offline.html.twig`) [code: app/bundles/CoreBundle/ErrorHandler/ErrorHandler.php:424-514 @7.x] |
 | Asset-generation lock | `media/generation_in_progress.txt` [code: app/bundles/CoreBundle/Helper/AssetGenerationHelper.php:121-123 @7.x] |
-| Schema check | `/s/update/schema` [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html#checking-for-schema-updates] |
+| Schema check | `/s/update/schema` [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/troubleshooting.rst#checking-for-schema-updates] |
 | Tables used in checks | `lead_lists_leads`, `lead_lists`, `campaign_leads`, `campaign_lead_event_log`, `email_stats`, `lead_donotcontact`, `message_queue`, `webhook_queue`, `webhook_logs`, `reports_schedulers`, `plugins` (citations in references/symptoms.md) |
 | Upstream dev skill | `.agents/skills/mautic-dev/SKILL.md` [code: .agents/skills/mautic-dev/SKILL.md @7.x] |
 
@@ -153,7 +153,7 @@ Start with the first check; the full cause list for each symptom is in reference
 - A UI AJAX CSRF failure is HTTP 200 with a `flashes` error, not 403. [code: app/bundles/CoreBundle/EventListener/RequestSubscriber.php:34-63 @7.x]
 - The "pending" count of a Segment Email is cached and not refreshed on DNC changes. [code: app/bundles/EmailBundle/Model/EmailModel.php:2421-2458 @7.x]
 - Many KB fixes predate 5.0 (spool, `mautic:emails:send`, `app/config/local.php`, a `messenger` array in local.php); check references/docs-digest.md before following one. [kb: https://kb.mautic.org/article/email-sending-doesn-039%3bt-work-here-are-10-things-to-check.html] [code: app/bundles/MessengerBundle/Config/config.php:6-14 @7.x]
-- The docs say only "Administrators" are ignored when testing tracking; code ignores every logged-in User. [code: app/bundles/PointBundle/Model/PointModel.php:177-179 @7.x] [docs: https://docs.mautic.org/en/7.2/campaigns/troubleshooting_campaigns.html#page-visits-aren-t-recognized]
+- The docs say only "Administrators" are ignored when testing tracking; code ignores every logged-in User. [code: app/bundles/PointBundle/Model/PointModel.php:177-179 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/campaigns/troubleshooting_campaigns.rst#page-visits-aren-t-recognized]
 - Maintenance cleanup deletes anonymous Contacts with raw SQL: no delete events, webhooks or audit entries. [code: app/bundles/LeadBundle/EventListener/MaintenanceSubscriber.php:26-83 @7.x]
 - Open question: the `messenger_messages` table name and columns come from Symfony's Doctrine transport and were not verified in the analysed tree. [unverified] [code: app/migrations @7.x]
 - Open question: the KB says logs moved to `var/logs` in 3.0 and config to `config/local.php` in 4.0, while code analysis says the loader reads `config/local.php` since 5.x. [kb: https://kb.mautic.org/article/troubleshooting-the-site-is-currently-offline-due-to-encountering-an-error-in-mautic.html] [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:195-216 @7.x]

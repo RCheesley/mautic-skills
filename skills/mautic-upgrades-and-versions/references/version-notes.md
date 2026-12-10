@@ -50,7 +50,7 @@ Branches at the snapshot:
 - 3.x → 4.x: the 4.0.0 updater accepts sources ≥ 3.2.0 [code: app/release_metadata.json @4.0.0].
 - 4.x → 5.x: the 5.x updater accepts sources ≥ 4.4.10 [code: app/release_metadata.json @5.0.0]. The email transport must be re-configured as a DSN; a migration converts most Mautic 4 transport settings [code: UPGRADE-5.0.md @7.x]. The KB Softaculous guide (4.4 → 5.1) keeps `local.php`, replaces files, runs `mautic:update:apply --finish`, clears cache and redoes SMTP [kb: https://kb.mautic.org/article/update-from-mautic-4-to-5-1-when-installed-by-softaculous-quick-guide.html].
 - 5.x/6.x → 7.x: any version ≥ 5.0.0 can take a 7.x release through the updater, provided PHP ≥ 8.2 and MySQL ≥ 8.4.0 / MariaDB ≥ 10.11.0 are already in place (pre-update checks enforce both) [code: app/release_metadata.json @7.x] [code: app/bundles/CoreBundle/Helper/UpdateHelper.php:166-196 @7.x]. Upgrade the database server before updating Mautic: 6.x allowed MySQL 5.7.14.
-- Switching a ZIP install to Composer requires Mautic ≥ 4.0.0 and touches only the codebase [docs: https://docs.mautic.org/en/7.2/getting_started/switching_composer.html].
+- Switching a ZIP install to Composer requires Mautic ≥ 4.0.0 and touches only the codebase [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/switching_composer.rst].
 - Stay current within a series (for example, do not lag more than one minor behind) [kb: https://kb.mautic.org/article/troubleshooting-the-site-is-currently-offline-due-to-encountering-an-error-in-mautic.html].
 
 ## 3. Per-major summaries
@@ -69,8 +69,8 @@ Branches at the snapshot:
 - Symfony 4: services private by default; `YesNoButtonGroupType` uses true/false [code: UPGRADE-4.0.md @7.x].
 - Guzzle 7 `mautic.http.client` (PSR-18); `mautic.http.connector` removed; `makeRequest` raw responses are PSR-7; Webhook queue methods removed; company unique fields [code: app/bundles/*/*Events.php @7.x vs @8.x].
 - PHP templating deprecated in Symfony 4.3; Mautic 4.3 introduced `content.html.twig` so new bundles and plugins use Twig [code: UPGRADE-4.0.md @7.x].
-- The browser updater was deprecated in 4.2 [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#updating-in-the-browser].
-- `ON_PLUGIN_INSTALL` / `ON_PLUGIN_UPDATE` events available since 4.2.0 [devdocs: https://devdocs.mautic.org/en/7.2/plugins/installation.html].
+- The browser updater was deprecated in 4.2 [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_update_mautic.rst#updating-in-the-browser].
+- `ON_PLUGIN_INSTALL` / `ON_PLUGIN_UPDATE` events available since 4.2.0 [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/installation.rst].
 
 ### 4.3 (`UPGRADE-4.3.md`)
 - Deprecated `CoreEvents::ON_FORM_TYPE_BUILD`, `CustomFormEvent`, `mautic.form.extension.custom` [code: UPGRADE-4.3.md @7.x].
@@ -82,8 +82,8 @@ Branches at the snapshot:
 - Queue → Symfony Messenger (`mautic:emails:send`, `mautic:queue:process` removed); `mautic:segments:update` no longer updates campaign membership [code: app/bundles/*/*Events.php @7.x vs @8.x].
 - Autowiring/autoconfigure in `Config/services.php` (legacy `config.php` services marked for removal); JS dependencies via npm (CKEditor 5); `addFlash()` → `addFlashMessage()` [code: app/bundles/*/*Events.php @7.x vs @8.x].
 - Removed: Pipedrive, Citrix, LinkedIn plugins and the calendar; Froala assets disabled by default; new URL shortener configuration [code: UPGRADE-5.0.md @7.x].
-- Composer became the default install/update method [docs: https://docs.mautic.org/en/7.2/getting_started/switching_composer.html]. A complex admin password is required from 5.1 [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_install_mautic.html#installing-with-command-line].
-- Plugin porting guide M4 → M5: controllers as `Class::method`, PHP views to Twig (`@MauticCore/...html.twig`), `bin/console lint:twig`, `static::getContainer()` in tests [devdocs: https://devdocs.mautic.org/en/7.2/plugins/update_m4_to_m5.html].
+- Composer became the default install/update method [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/switching_composer.rst]. A complex admin password is required from 5.1 [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_install_mautic.rst#installing-with-command-line].
+- Plugin porting guide M4 → M5: controllers as `Class::method`, PHP views to Twig (`@MauticCore/...html.twig`), `bin/console lint:twig`, `static::getContainer()` in tests [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/update_m4_to_m5.rst].
 - PR-derived (migrations and releases): all 4.x migrations were deleted from `app/migrations` [PR #12441]; one added during 5.0 alpha was deleted by mistake and restored in 5.0.1 [PR #13183]. Migrations rewrite `local.php`: `%kernel.root_dir%` → `%kernel.project_dir%` [PR #12526], legacy mailer settings → `mailer_dsn`, with `%` doubled from 5.0.3 [PR #13256]. 5.0.2/5.0.3 fixed the point-groups migration for existing tables and `INT` `leads.id` [PR #13195] [PR #13284].
 - 5.0 cadence: alpha, beta1, beta2, rc1, rc2, GA on 2024-01-09 [PR #12517] [PR #12793] [PR #12806] [PR #12897] [PR #13089] [PR #13177]. Release-prep PRs touch only `release_metadata.json` from 5.0 [PR #13177]. Security reports moved to GitHub private vulnerability reporting [PR #12876].
 - 5.1/5.2: entity metadata and a migration are both required for every index [PR #13413]; `emails.read_count` recalculated in 5.1.1 [PR #13915]; `Migration.template` rewritten around `skipAssertion()`, `getPrefixedTableName()` and an optional `down()` in 5.2 [PR #13823]; Türkiye rename migration [PR #13997] [PR #14170].

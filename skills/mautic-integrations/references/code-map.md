@@ -49,7 +49,7 @@ Repositories: `IntegrationRepository::getIntegrations()` (inner join plugin), `g
 | `PackageSearch` DTO (splits a `type:` command from the search text), Twig `MarkdownExtension` (filter `marketplace_markdown`); new in 7.3.0 | `app/bundles/MarketplaceBundle/{DTO,Twig}/` | Marketplace type filter and Markdown details [PR #17764] [code: app/bundles/MarketplaceBundle/DTO/PackageSearch.php:7-30 @7.x] [code: app/bundles/MarketplaceBundle/Twig/MarkdownExtension.php:11-32 @7.x] |
 
 ## 3. Interfaces (modern framework)
-Path: `app/bundles/IntegrationsBundle/Integration/Interfaces/`. [code: app/bundles/IntegrationsBundle/Form/Type/IntegrationConfigType.php:32-88 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugin_integrations/integrations_configuration.html]
+Path: `app/bundles/IntegrationsBundle/Integration/Interfaces/`. [code: app/bundles/IntegrationsBundle/Form/Type/IntegrationConfigType.php:32-88 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_integrations/integrations_configuration.rst]
 | Interface | Methods / purpose | Tag |
 |---|---|---|
 | `IntegrationInterface`, `BasicInterface` | `getName()`, `getDisplayName()`, `getIcon()` | `mautic.integration`, `mautic.basic_integration` (auto) |
@@ -126,7 +126,7 @@ Listened-to core events: LeadBundle post-save/delete/company-change (tracking, c
 | `marketplace_website_url` | `https://marketplace.mautic.org` | same |
 | `marketplace_registry_url` | `https://marketplace.mautic.org` (replaces old `marketplace_api_base`) | same; [code: app/bundles/MarketplaceBundle/Service/Config.php:34-40 @7.x] |
 | `marketplace_media_url` (new in 7.3.0) | `https://marketplace-api.mautic.org/storage/v1/object/public`; base URL for package banners given as `package-media/...` paths | same; [PR #18483] [code: app/bundles/MarketplaceBundle/Service/Config.php:17,56-60 @7.x] |
-| `composer_updates` (UI: "Update Mautic through Composer") | `false` | [code: app/bundles/CoreBundle/Config/config.php:807 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#update-settings] |
+| `composer_updates` (UI: "Update Mautic through Composer") | `false` | [code: app/bundles/CoreBundle/Config/config.php:807 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#update-settings] |
 Env override: `MAUTIC_<NAME>`, e.g. `MAUTIC_COMPOSER_UPDATES`. [code: app/config/parameters.php:16-47 @7.x] PluginBundle and IntegrationsBundle declare no parameters.
 
 ## 8. Permissions

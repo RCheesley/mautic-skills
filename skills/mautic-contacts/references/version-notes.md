@@ -2,17 +2,17 @@
 
 ## History that still explains behaviour
 
-- 2.1.0: the UI warns about contacts with the same unique identifier; it does not block them. [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#managing-duplicates]
-- 2.9: imports appear on the contact timeline as "Imported". [docs: https://docs.mautic.org/en/7.2/contacts/import_contacts.html]
+- 2.1.0: the UI warns about contacts with the same unique identifier; it does not block them. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/manage_contacts.rst#managing-duplicates]
+- 2.9: imports appear on the contact timeline as "Imported". [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/import_contacts.rst]
 - 2.12: `LeadModel::isContactable()` deprecated in favour of the `DoNotContact` model. [code: app/bundles/LeadBundle/Model/LeadModel.php:2437 @7.x]
-- 2.13: the third-party `mtc_id` cookie deprecated; `mautic_device_id` is the tracking cookie. [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#cookies-used-by-mautic]
-- 3: `create_custom_field_in_background` added; `mautic_session_id` cookie removed. [docs: https://docs.mautic.org/en/7.2/contacts/custom_fields.html#creating-custom-fields-via-a-command] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#cookies-used-by-mautic]
+- 2.13: the third-party `mtc_id` cookie deprecated; `mautic_device_id` is the tracking cookie. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/manage_contacts.rst#cookies-used-by-mautic]
+- 3: `create_custom_field_in_background` added; `mautic_session_id` cookie removed. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/custom_fields.rst#creating-custom-fields-via-a-command] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/manage_contacts.rst#cookies-used-by-mautic]
 
 ## 5.x and 6.x
 
-- 5.0: default values of identifying fields can no longer be edited. [docs: https://docs.mautic.org/en/7.2/contacts/custom_fields.html#custom-fields]
-- 5.1: `mautic:fields:analyse` and locally defined `countries.json`/`regions.json`. [docs: https://docs.mautic.org/en/7.2/contacts/custom_fields.html#analyzing-custom-fields-to-optimize-tables] [docs: https://docs.mautic.org/en/7.2/contacts/custom_fields.html#locally-defined-countries-and-regions]
-- The local config path moved from `app/config/local.php` to `config/local.php` in 5; the contacts docs still mix both. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html] [docs: https://docs.mautic.org/en/7.2/companies/companies_overview.html#processing-company-updates-in-the-background]
+- 5.0: default values of identifying fields can no longer be edited. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/custom_fields.rst#custom-fields]
+- 5.1: `mautic:fields:analyse` and locally defined `countries.json`/`regions.json`. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/custom_fields.rst#analyzing-custom-fields-to-optimize-tables] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/custom_fields.rst#locally-defined-countries-and-regions]
+- The local config path moved from `app/config/local.php` to `config/local.php` in 5; the contacts docs still mix both. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/companies/companies_overview.rst#processing-company-updates-in-the-background]
 - 5.0: `mtc_sid` is no longer set; only `mtc_id` remains (BC break). LeadBundle views moved to Twig, so plugin view overrides must move too. [PR #12440] [PR #11793]
 - 5.0: unique identifiers are validated server-side on the full form, Quick Add and the API. `POST /api/contacts/new` merges keep stage and owner when not sent. `mautic:contacts:deduplicate` gained `--batch` and `--processes`. [PR #11716] [PR #12078] [PR #11697]
 - 5.0: background CSV export (`contact_export_in_background`, `mautic:contacts:scheduled_export`); Excel export stays immediate. [PR #11272]
@@ -26,7 +26,7 @@
 
 ## 7.0 to 7.2.4
 
-- 7.0: the API rate limiter cache (`api_rate_limiter_cache`) is no longer available. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#api-rate-limiter-cache]
+- 7.0: the API rate limiter cache (`api_rate_limiter_cache`) is no longer available. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst#api-rate-limiter-cache]
 - 7.0: field `charLengthLimit` is editable after creation and shortening below stored data is rejected; background field delete with `mautic:custom-field:delete-column`; `dnc:` search; `contact_export_limit`; "Identify visitor by tracking URL" removed (BC break); `LeadGetCurrentEvent`. [PR #14762] [PR #14679] [PR #14952] [PR #14691] [PR #14974] [PR #15556]
 - 7.0: batch API endpoints resolve merged-away ids to the winner. [PR #15447]
 - 7.1: the unique-identifier flag is re-enabled for company fields; deleting a field used by a segment returns 409 through the API; `campaign:` search. [PR #15784] [PR #15882] [PR #15727]
@@ -44,7 +44,7 @@
 
 7.3.0 is the head of `7.x` at the snapshot and contains 7.2.3 and 7.2.4. Changes that were on `7.x` before 2026-11-23:
 
-- `POST /api/companies/batch/addcontacts` [PR #16512], "Any associated company" segment filters [PR #15800], Quick Add "Save & New" and "No owner" in batch Change Owner [PR #16849], custom-field quick filters `is:indexed`/`is:unique` [PR #16872], email confirmation before the Preference Center [PR #16870], bulk remove contacts from a company [PR #16852], company `is:unowned` [PR #17451]. All are also on the 8.x code branch. [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:121-153 @7.x] [docs: https://docs.mautic.org/en/8.0/contacts/manage_contacts.html#quick-add] [docs: https://docs.mautic.org/en/8.0/companies/companies_overview.html#company-segments]
+- `POST /api/companies/batch/addcontacts` [PR #16512], "Any associated company" segment filters [PR #15800], Quick Add "Save & New" and "No owner" in batch Change Owner [PR #16849], custom-field quick filters `is:indexed`/`is:unique` [PR #16872], email confirmation before the Preference Center [PR #16870], bulk remove contacts from a company [PR #16852], company `is:unowned` [PR #17451]. All are also on the 8.x code branch. [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:121-153 @7.x] [docs: https://github.com/mautic/user-documentation/blob/8.0/docs/contacts/manage_contacts.rst#quick-add] [docs: https://github.com/mautic/user-documentation/blob/8.0/docs/companies/companies_overview.rst#company-segments]
 
 - Kiosk-mode and non-trackable form submitters store no IP, device id or cookie, start from a new contact, and leave no IP in audit, company, campaign or point-trigger logs. [PR #17847] [PR #17868] [code: app/bundles/FormBundle/Model/SubmissionModel.php:426-435 @7.x]
 - `lead_tracking_preferences` table (migration `Version20261029120000`); email opens are not recorded for contacts who turned activity tracking off; an opt-out survives a merge. [PR #18006] [code: app/bundles/LeadBundle/Entity/TrackingPreference.php:14-64 @7.x]

@@ -117,11 +117,11 @@ B42. For each `form[data-mautic-form]` the SDK targets a hidden iframe `mauticif
 
 B43. The server answers messenger posts with `messenger.html.twig`, which calls `parent.postMessage(json, '*')`. The SDK accepts messages only from http(s) origins equal to a `MauticDomains` entry or a loaded form's `action` origin. It then handles `download`, `redirect` (`window.top.location`), `validationErrors` (marks fields, jumps to the first page with an error), `errorMessage`, `success` with `hideform`/`successMessage`, adds `mauticform-post-success`, and resets the form. Download plus redirect waits 2 s. [code: app/bundles/FormBundle/Resources/views/messenger.html.twig @7.x] [code: app/assets/js/mautic-form-src.js:759-827 @7.x] [code: app/assets/js/mautic-form-src.js:946-1000 @7.x]
 
-B44. `MauticFormCallback[<formName>]` hooks: `onValidate`, `onValidateStart`, `onValidateEnd`, `onValidateField`, `onErrorMark`, `onErrorClear`, `onResponse`, `onResponseStart`, `onResponseEnd`, `onSubmitButtonDisable`, `onSubmitButtonEnable`, `onShowNextPage`, `onShowPreviousPage`, `onMessageSet`. A non-null return from `onValidate`/`onResponse` replaces default handling. [code: app/assets/js/mautic-form-src.js:200-213 @7.x] [code: app/assets/js/mautic-form-src.js:443-463 @7.x] [code: app/assets/js/mautic-form-src.js:842 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/form_hooks/validation_hooks.html]
+B44. `MauticFormCallback[<formName>]` hooks: `onValidate`, `onValidateStart`, `onValidateEnd`, `onValidateField`, `onErrorMark`, `onErrorClear`, `onResponse`, `onResponseStart`, `onResponseEnd`, `onSubmitButtonDisable`, `onSubmitButtonEnable`, `onShowNextPage`, `onShowPreviousPage`, `onMessageSet`. A non-null return from `onValidate`/`onResponse` replaces default handling. [code: app/assets/js/mautic-form-src.js:200-213 @7.x] [code: app/assets/js/mautic-form-src.js:443-463 @7.x] [code: app/assets/js/mautic-form-src.js:842 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/form_hooks/validation_hooks.rst]
 
-B45. `onValidate` returning true skips default validation and submits; false prevents submission; null continues default validation. `onValidateStart` is skipped when `onValidate` returned true; `onResponseStart`/`onResponseEnd` are skipped when `onResponse` returns true. [devdocs: https://devdocs.mautic.org/en/7.2/form_hooks/validation_hooks.html] [devdocs: https://devdocs.mautic.org/en/7.2/form_hooks/response_hooks.html]
+B45. `onValidate` returning true skips default validation and submits; false prevents submission; null continues default validation. `onValidateStart` is skipped when `onValidate` returned true; `onResponseStart`/`onResponseEnd` are skipped when `onResponse` returns true. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/form_hooks/validation_hooks.rst] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/form_hooks/response_hooks.rst]
 
-B46. Hooks work for automatic-JS and manual embeds, not for iframes; declare `MauticFormCallback` before the form loads. [devdocs: https://devdocs.mautic.org/en/7.2/form_hooks/getting_started.html]
+B46. Hooks work for automatic-JS and manual embeds, not for iframes; declare `MauticFormCallback` before the form loads. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/form_hooks/getting_started.rst]
 
 ## E. Progressive profiling, auto-fill and kiosk mode
 
@@ -145,7 +145,7 @@ B53b. New in 7.3.0: an untracked submission with no contact-mapped fields has no
 
 B53c. New in 7.3.0: `form_track_submitters` (Configuration > Forms, "Track submitters on form submission") turns submitter tracking off for every form at once. The parameter default is true, so an upgraded install keeps tracking; the installer writes `false` into the local config of a new install. When it is off, each submission is handled as in B53a (no cookie, device or IP, existing `mtc_id`/`mautic_device_id` cookies ignored, mapped fields still create or update the contact matched by its unique identifier), and rendering no longer calls `ContactTracker::getContact()`: a form load creates no anonymous contact, auto-fill does nothing and progressive profiling sees no contact and no earlier submissions. A form inside a Focus Item follows the same rule; the Focus Item's own tracking is separate. [code: app/bundles/FormBundle/Config/config.php:150 @7.x] [code: app/bundles/FormBundle/Form/Type/ConfigFormType.php:32-41 @7.x] [code: app/bundles/InstallBundle/Install/InstallService.php:514-526 @7.x] [code: app/bundles/FormBundle/Model/FormModel.php:407-413,425,797 @7.x] [code: app/bundles/FormBundle/Model/SubmissionModel.php:426-435 @7.x] [PR #17908]
 
-B54. Docs: progressive profiling needs a server-rendered embed (JS, iframe, preview, landing page) and inspects at most 200 earlier submissions. [docs: https://docs.mautic.org/en/7.2/components/forms.html#limits-of-progressive-profiling]
+B54. Docs: progressive profiling needs a server-rendered embed (JS, iframe, preview, landing page) and inspects at most 200 earlier submissions. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/components/forms.rst#limits-of-progressive-profiling]
 
 ## F. Submission pipeline and validation
 
@@ -240,7 +240,7 @@ B92. The API default `postAction` is `return`; the entity default is `message`. 
 
 ## J. Campaigns, points, webhooks, timeline, counts
 
-B93. Since 7.1 every form can be a campaign source and trigger campaigns; form type is deprecated. [code: app/bundles/FormBundle/Entity/Form.php:778-800 @7.x] [docs: https://docs.mautic.org/en/7.2/components/forms.html#creating-a-new-form]
+B93. Since 7.1 every form can be a campaign source and trigger campaigns; form type is deprecated. [code: app/bundles/FormBundle/Entity/Form.php:778-800 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/components/forms.rst#creating-a-new-form]
 
 B94. A contact submitting a form that is a source of a published campaign is added via `MembershipManager::addContact` before `FORM_ON_SUBMIT`. Since 7.3.0 a submission without a contact is skipped. [code: app/bundles/FormBundle/Model/SubmissionModel.php:399-406 @7.x]
 
@@ -250,7 +250,7 @@ B96. Point action `form.submit` fires on `FORM_ON_SUBMIT` when the submission ha
 
 B97. The timeline shows `form.submitted` with referer and every non-empty saved value (files as links). [code: app/bundles/FormBundle/EventListener/LeadSubscriber.php:39-85 @7.x]
 
-B98. `forms.submission_count` changes atomically on submission persist/remove, never below 0; deleting submissions below the limit reopens the form. [code: app/bundles/FormBundle/EventListener/SubmissionSubscriber.php:30-46 @7.x] [code: app/bundles/FormBundle/Entity/FormRepository.php:304-327 @7.x] [docs: https://docs.mautic.org/en/7.2/components/forms.html#submission-limits]
+B98. `forms.submission_count` changes atomically on submission persist/remove, never below 0; deleting submissions below the limit reopens the form. [code: app/bundles/FormBundle/EventListener/SubmissionSubscriber.php:30-46 @7.x] [code: app/bundles/FormBundle/Entity/FormRepository.php:304-327 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/components/forms.rst#submission-limits]
 
 B98a. New in 7.3.0: a second count, the recorded total, lives in `form_submission_totals` (one row per form and UTC hour, unique on `form_id`+`hour`, `ON DELETE CASCADE` with the form). `SubmissionTotalSubscriber` adds one on `FORM_ON_SUBMIT` with a single `INSERT … ON DUPLICATE KEY UPDATE`. It skips the write when `aggregate_analytics` is off and when the path of the submission's referer equals the admin preview route for that form (`mautic_form_action`, `objectAction=preview`); a submission from the public `/form/{id}` page counts. The total never goes down: deleting results or contacts does not touch it. It is not linked to any contact, and the submission limit keeps using `forms.submission_count`. Migration `Version20261113100000` creates the table and back-fills it from `form_submissions`, one day per statement from the newest day back, so an interrupted run can be repeated; `--dry-run` skips the back-fill. [code: app/bundles/FormBundle/Entity/SubmissionTotal.php:17-47 @7.x] [code: app/bundles/FormBundle/Entity/SubmissionTotalRepository.php:18-39 @7.x] [code: app/bundles/FormBundle/EventListener/SubmissionTotalSubscriber.php:36-67 @7.x] [code: app/migrations/Version20261113100000.php @7.x] [PR #17966]
 
@@ -276,7 +276,7 @@ B105a. Fixed in 7.2.3 (and in 7.3.0): a field of a plugin type registered throug
 
 B105b. Since 7.2.3 the API refuses a field whose `type` is neither `button`, a `FormFieldHelper` type nor a registered plugin field: 400 with "Form field type "<type>" is not registered." For a new form the explicit types of new fields are checked before the form is saved, so no form row is left behind. [code: app/bundles/FormBundle/Controller/Api/FormApiController.php:147-161,235-237,374-390 @7.x] [code: app/bundles/FormBundle/Model/FormModel.php:671-674 @7.x] [PR #18163]
 
-B106. The submissions API is read-only (list, by id, by contact). Results are flattened to `alias => value`. Permission is checked on the parent form. There is no API endpoint for posting a submission; clients POST to `/form/submit`. [code: app/bundles/FormBundle/Controller/Api/SubmissionApiController.php:60-143 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/forms.html]
+B106. The submissions API is read-only (list, by id, by contact). Results are flattened to `alias => value`. Permission is checked on the parent form. There is no API endpoint for posting a submission; clients POST to `/form/submit`. [code: app/bundles/FormBundle/Controller/Api/SubmissionApiController.php:60-143 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/forms.rst]
 
 B107. `DELETE /forms/{id}/fields/delete` and `/actions/delete` require `editown|editother`. [code: app/bundles/FormBundle/Controller/Api/FormApiController.php:73-128 @7.x]
 
@@ -290,7 +290,7 @@ B109. `{form=ID}` in a landing page becomes the form HTML with hidden `mauticfor
 
 B110. Submission rate is an A/B winner criterion (`form.submissions`) for pages and emails. [code: app/bundles/FormBundle/EventListener/DetermineWinnerSubscriber.php:30-120 @7.x]
 
-B111. Unpublished forms are hidden from JS embeds; manually copied HTML still renders but submissions are refused. [docs: https://docs.mautic.org/en/7.2/components/forms.html#creating-a-new-form] [code: app/bundles/FormBundle/Controller/PublicController.php:200-252 @7.x]
+B111. Unpublished forms are hidden from JS embeds; manually copied HTML still renders but submissions are refused. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/components/forms.rst#creating-a-new-form] [code: app/bundles/FormBundle/Controller/PublicController.php:200-252 @7.x]
 
 ## M. Known performance and race behaviour
 

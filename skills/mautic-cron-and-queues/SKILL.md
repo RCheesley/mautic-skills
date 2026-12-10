@@ -16,11 +16,11 @@ Configuration UI in general (mautic-configuration) and diagnosis playbooks (maut
 ## Expected behaviour (essentials)
 Cron and commands
 - Mautic has no internal scheduler. Segments, Campaign membership, Campaign events, Segment Emails/SMS, background
-  imports/exports and queued Webhooks only progress when their command runs [kb: https://kb.mautic.org/article/getting-started-with-mautic.html] [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html].
+  imports/exports and queued Webhooks only progress when their command runs [kb: https://kb.mautic.org/article/getting-started-with-mautic.html] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst].
 - Three jobs are always required: `mautic:segments:update`, `mautic:campaigns:rebuild` (alias `mautic:campaigns:update`)
   and `mautic:campaigns:trigger`. Since 5.0 the Segment rebuild no longer updates Campaign membership [code: UPGRADE-5.0.md:55 @7.x] [code: app/bundles/CampaignBundle/Command/UpdateLeadCampaignsCommand.php:25 @7.x].
 - Run them in that order and staggered. A Contact added to a Segment reaches a Campaign only after the Campaign rebuild,
-  and its first event only runs on the next trigger [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs].
+  and its first event only runs on the next trigger [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs].
 - `mautic:campaigns:trigger` runs kickoff, then scheduled, then inactive-decision events per Campaign, newest Campaign
   first [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:243-359 @7.x].
 - Segment Emails and Segment SMS are sent only by `mautic:broadcasts:send`. No listener sends Segment notifications,
@@ -62,7 +62,7 @@ Messenger
 - Retries: 3 retries at about 1 s, 2 s and 4 s (delay 1000 ms, multiplier 2, no max delay). After that the message goes to `failed`
   [code: app/bundles/MessengerBundle/Retry/RetryStrategy.php:31-43 @7.x].
 - An empty failure DSN resolves to `null://`, so exhausted messages are discarded and `messenger:failed:*` shows nothing
-  [code: app/bundles/MessengerBundle/DependencyInjection/EnvProcessor/MessengerNullableEnvVarProcessor.php:11-21 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#queue-for-failures].
+  [code: app/bundles/MessengerBundle/DependencyInjection/EnvProcessor/MessengerNullableEnvVarProcessor.php:11-21 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#queue-for-failures].
 - If a queue DSN is set and no worker runs, Emails are not sent and opens are not recorded. Page hits stay as bare rows
   without page, Contact or UTM data, and Campaign "opens email"/"visits page" decisions never fire. Nothing alerts [code: app/bundles/PageBundle/Model/PageModel.php:474-535 @7.x].
 - Open and page-hit processing is not idempotent. A redelivered or manually retried message double-counts and re-fires
@@ -70,7 +70,7 @@ Messenger
 - A missing page, redirect or Contact in a page-hit message is unrecoverable and goes straight to `failed`. Email-open deadlocks
   are retried. Page-hit persistence errors are swallowed in `prod` [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:49-84 @7.x] [code: app/bundles/PageBundle/Model/PageModel.php:688-704 @7.x].
 - A cron-run `messenger:consume` needs `--limit`, `--time-limit` or `--memory-limit`. Otherwise run it under
-  Supervisor or systemd [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#process-email-queue-cron-job].
+  Supervisor or systemd [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#process-email-queue-cron-job].
 - A running worker keeps the DSNs and retry settings it booted with. Restart it after changing Queue Settings (inferred
   from boot-time env resolution) [code: app/config/config.php:106,112,117 @7.x].
 
@@ -87,22 +87,22 @@ your volume and keep the lock in mind.
 
 | # | Command | Frequency | Source |
 |---|---|---|---|
-| 1 | `mautic:segments:update` | minutes 0,15,30,45 (docs example); every 5 min (KB) | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#segment-cron-jobs] [kb: https://kb.mautic.org/article/how-to-migrate-from-hubspot-to-mautic.html] |
-| 2 | `mautic:campaigns:rebuild` (`:update`) | minutes 5,20,35,50 (docs); every 5 min (KB) | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs] [kb: https://kb.mautic.org/article/how-to-migrate-from-hubspot-to-mautic.html] |
+| 1 | `mautic:segments:update` | minutes 0,15,30,45 (docs example); every 5 min (KB) | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#segment-cron-jobs] [kb: https://kb.mautic.org/article/how-to-migrate-from-hubspot-to-mautic.html] |
+| 2 | `mautic:campaigns:rebuild` (`:update`) | minutes 5,20,35,50 (docs); every 5 min (KB) | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs] [kb: https://kb.mautic.org/article/how-to-migrate-from-hubspot-to-mautic.html] |
 | 3 | `mautic:campaigns:trigger` | minutes 10,25,40,55 (docs); every 5 min (KB) | same as above |
-| 4 | `mautic:broadcasts:send` | no source gives a frequency | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#send-scheduled-broadcasts-segment-emails-cron-job] |
-| 5 | `mautic:messages:send` (frequency rules) | no source gives a frequency | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs] |
+| 4 | `mautic:broadcasts:send` | no source gives a frequency | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#send-scheduled-broadcasts-segment-emails-cron-job] |
+| 5 | `mautic:messages:send` (frequency rules) | no source gives a frequency | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs] |
 | 6 | `messenger:consume email --time-limit=…` (queue DSN only) | KB: every 10 min with `--limit=60 --time-limit=480 --memory-limit=128M`; KB: every 5 min with `--time-limit=240`; docs: none (prefers Supervisor/systemd) | [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html] [kb: https://kb.mautic.org/article/how-to-migrate-from-hubspot-to-mautic.html] |
 | 7 | `messenger:consume hit` (queue hit DSN only) | no source gives a frequency | [code: app/bundles/MessengerBundle/README.md:80-86 @7.x] |
-| 8 | `mautic:email:sendwinner` | "on a regular interval" (no number) | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#determine-a-b-test-winner-cron-job] |
-| 9 | `mautic:import`, `mautic:contacts:scheduled_export`, `mautic:webhooks:process`, `mautic:email:fetch`, background-mode commands | no source gives a frequency | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html] |
-| 10 | `mautic:reports:scheduler` and, staggered, `mautic:reports:scheduler --cleanup-only` | no interval in docs; must run at least daily because schedules fall due at 00:00 (code inference) | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#send-scheduled-reports-cron-job] [code: app/bundles/ReportBundle/Scheduler/Builder/SchedulerBuilder.php:46-51 @7.x] |
+| 8 | `mautic:email:sendwinner` | "on a regular interval" (no number) | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#determine-a-b-test-winner-cron-job] |
+| 9 | `mautic:import`, `mautic:contacts:scheduled_export`, `mautic:webhooks:process`, `mautic:email:fetch`, background-mode commands | no source gives a frequency | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst] |
+| 10 | `mautic:reports:scheduler` and, staggered, `mautic:reports:scheduler --cleanup-only` | no interval in docs; must run at least daily because schedules fall due at 00:00 (code inference) | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#send-scheduled-reports-cron-job] [code: app/bundles/ReportBundle/Scheduler/Builder/SchedulerBuilder.php:46-51 @7.x] |
 | 11 | `mautic:maintenance:cleanup --days-old=365 --no-interaction` | daily (KB); docs: none | [kb: https://kb.mautic.org/article/how-to-migrate-from-hubspot-to-mautic.html] |
-| 12 | `mautic:donotsell:download` then `mautic:max-mind:purge` | once per week, one after the other | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#maxmind-ccpa-compliance-cron-job] |
-| 13 | `mautic:iplookup:download` | after MaxMind's update on the first Tuesday of the month (docs give no cron line) | [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#update-maxmind-geolite2-ip-database-cron-job] |
+| 12 | `mautic:donotsell:download` then `mautic:max-mind:purge` | once per week, one after the other | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#maxmind-ccpa-compliance-cron-job] |
+| 13 | `mautic:iplookup:download` | after MaxMind's update on the first Tuesday of the month (docs give no cron line) | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#update-maxmind-geolite2-ip-database-cron-job] |
 
 Example crontab built only from the documented values (run as the web-server user, from the Mautic root). Add `--no-interaction --no-ansi`
-and log redirection to each line [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#tips-troubleshooting]:
+and log redirection to each line [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#tips-troubleshooting]:
 ```
 0,15,30,45  * * * *  php bin/console mautic:segments:update   --no-interaction --no-ansi >>var/logs/cron.log 2>&1
 5,20,35,50  * * * *  php bin/console mautic:campaigns:rebuild --no-interaction --no-ansi >>var/logs/cron.log 2>&1
@@ -165,9 +165,9 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
   the same key is skipped with exit 0. Details: references/test-patterns.md.
 
 ## Version notes
-- ≤ 4.x: Swiftmailer spool plus `mautic:emails:send`; QueueBundle (RabbitMQ/Beanstalkd) plus `mautic:queue:process` [kb: https://kb.mautic.org/article/email-sending-doesn-039%3bt-work-here-are-10-things-to-check.html] [docs: https://docs.mautic.org/en/7.2/queue/queue.html].
+- ≤ 4.x: Swiftmailer spool plus `mautic:emails:send`; QueueBundle (RabbitMQ/Beanstalkd) plus `mautic:queue:process` [kb: https://kb.mautic.org/article/email-sending-doesn-039%3bt-work-here-are-10-things-to-check.html] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/queue/queue.rst].
 - 5.0: Symfony Mailer and Messenger replace both. The Segment rebuild stops updating Campaigns [code: UPGRADE-5.0.md:16,55,104-109 @7.x].
-- 5.1: Campaigns are triggered newest first. `mautic:webhooks:process` gains range mode [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs].
+- 5.1: Campaigns are triggered newest first. `mautic:webhooks:process` gains range mode [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs].
 - 7.0: the Messenger `TestHandler` is removed, so the test button cannot succeed. `symfony/amqp-messenger` is no longer bundled [code: UPGRADE-7.0.md:15,53 @7.x].
 - 2.11–4.x: the RabbitMQ/Beanstalkd QueueBundle and `mautic:queue:process` are historical; 5.0 replaced them with Messenger [PR #3873] [PR #12648].
   3.3: CacheBundle and `mautic:cache:clear` arrive [PR #9107].
@@ -189,19 +189,19 @@ Sources: [code: app/bundles/MessengerBundle/Config/services.php:9-18 @7.x] [code
 - `mautic:email:sendwinner` exits **1** whenever the A/B winner cannot be decided yet. Cron monitors treat this as a failure,
   but it is intended ("try again") [code: app/bundles/EmailBundle/Command/SendWinnerEmailCommand.php:21-77 @7.x].
 - `mautic:reports:scheduler` has no lock. Overlapping runs can append twice to the same CSV and send duplicate Report
-  Emails [code: app/bundles/ReportBundle/Model/ExportHandler.php:33 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#preventing-duplicate-report-emails].
+  Emails [code: app/bundles/ReportBundle/Model/ExportHandler.php:33 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#preventing-duplicate-report-emails].
 - The Queue Settings "Send test message" button cannot report success in 7.x, because no handler exists for the test messages
   [code: UPGRADE-7.0.md:15 @7.x] [code: app/bundles/MessengerBundle/Controller/AjaxController.php:26-38 @7.x].
-- Docs say only Email uses the queue, but the `hit` transport also queues email opens and page hits [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#purpose-of-the-queuing] [code: app/config/config.php:111-125 @7.x].
-- Docs document `mautic:campaigns:trigger --max-events`, which does not exist. The cap is `--campaign-limit` [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs] [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:84 @7.x].
+- Docs say only Email uses the queue, but the `hit` transport also queues email opens and page hits [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#purpose-of-the-queuing] [code: app/config/config.php:111-125 @7.x].
+- Docs document `mautic:campaigns:trigger --max-events`, which does not exist. The cap is `--campaign-limit` [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs] [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:84 @7.x].
 - Emails count as sent once queued. A dead worker leaves "sent" Emails undelivered [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html].
 - KB articles that put a `messenger` → `transports` array in `local.php` do not match 7.x. Set `messenger_dsn_email` etc. or
   use the Queue Settings tab [code: app/bundles/MessengerBundle/Config/config.php:6-14 @7.x] [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html].
 - Any DSN other than `sync://` needs a host (`doctrine://default`, not `doctrine://`). Hand-edited DSNs in `local.php` must be
-  URL-encoded [code: app/bundles/CoreBundle/Helper/Dsn/Dsn.php:44-58 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#smtp-transport].
+  URL-encoded [code: app/bundles/CoreBundle/Helper/Dsn/Dsn.php:44-58 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#smtp-transport].
 - `CacheProvider::clear($prefix)` ignores the prefix and clears the whole pool [code: app/bundles/CacheBundle/Cache/AbstractCacheProvider.php:55-58 @7.x].
 - Docs and the CLI page list commands that are not in 7.x (`mautic:citrix:sync`, `mautic:integration:pipedrive:*`,
-  `mautic:queue:process`, `mautic:email:send`) [docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html#mautic-commands] [docs: https://docs.mautic.org/en/7.2/queue/queue.html].
+  `mautic:queue:process`, `mautic:email:send`) [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/command_line_interface.rst#mautic-commands] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/queue/queue.rst].
 - Messenger messages are PHP-serialised. This reverses the 2.11 rule against object serialisation, so keep transports trusted
   [PR #3873] [PR #12648].
 - The lock key ignores `--min-contact-id`/`--max-contact-id`. Split Campaign work with `--thread-id`/`--max-threads`, and scale

@@ -3,11 +3,11 @@
 ## History (why things are the way they are)
 
 - Mautic 2.x used `app/console`; since 3.0 the path is `bin/console`
-  [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html].
+  [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst].
 - Up to 4.x, Email "queue" meant a Swiftmailer filesystem spool (`var/spool`) drained by `mautic:emails:send`; spooled
   Email counted as sent [kb: https://kb.mautic.org/article/email-sending-doesn-039%3bt-work-here-are-10-things-to-check.html].
 - Up to 4.x, QueueBundle could queue page hits and email opens via RabbitMQ or Beanstalkd, processed by
-  `mautic:queue:process -i page_hit|email_hit` [docs: https://docs.mautic.org/en/7.2/queue/queue.html].
+  `mautic:queue:process -i page_hit|email_hit` [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/queue/queue.rst].
 - The legacy queue arrived in ~2.11. It stored the Request as a flat array, deliberately avoiding PHP object
   serialisation for security [PR #3873]. From ~3.0 its settings lived in `local.php` [PR #8320]. `--timeout` (~3.3) and
   `rabbitmq_idle_timeout` (~4.0) were its last additions [PR #9394] [PR #9391]. All of it is historical.
@@ -29,8 +29,8 @@
 - Messenger stopped using JSON serialisation (commit `0628b6280b4`, 2023-08-22); messages use PHP native serialisation
   [code: app/bundles/MessengerBundle/Message/Traits/MessageRequestTrait.php:32-65 @7.x].
 - 5.1: Campaigns are triggered newest to oldest; `mautic:webhooks:process` gained `--webhook-id` range mode with
-  `--min-id`/`--max-id` [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs]
-  [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#webhooks-cron-job].
+  `--min-id`/`--max-id` [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs]
+  [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#webhooks-cron-job].
 - PR view of 5.0 Messenger: MessengerBundle and its config section [PR #11598]; `sync://` defaults, any-transport DSNs,
   an optional failure transport, test buttons and parameter-driven retry settings [PR #12509]; hits through Messenger and
   QueueBundle removal [PR #12648]. JSON serialisation was dropped for failed-transport compatibility, reversing the 2.11
@@ -114,8 +114,8 @@
   `social:monitor:twitter:mentions`. Before upgrading, remove those cron entries; afterwards clear the cache and run
   `mautic:plugins:reload`. The 8.0 user docs do not mention `file_lock`; since 2026-12-04 they no longer describe the
   social monitoring cron job or list the `social:monitor:twitter:*` commands
-  [code: UPGRADE-8.0.md:9-21 @8.x] [PR #17473] [docs: https://docs.mautic.org/en/8.0/configuration/cron_jobs.html]
-  [docs: https://docs.mautic.org/en/8.0/configuration/command_line_interface.html].
+  [code: UPGRADE-8.0.md:9-21 @8.x] [PR #17473] [docs: https://github.com/mautic/user-documentation/blob/8.0/docs/configuration/cron_jobs.rst]
+  [docs: https://github.com/mautic/user-documentation/blob/8.0/docs/configuration/command_line_interface.rst].
 - `mautic:forms:delete-submissions-of-deleted-contacts` (7.3.0) is part of 8.x but not on the 8.x snapshot yet (forward
   merge pending): at the snapshot 8.x `FormBundle/Command/` holds only the two orphan-cleanup commands
   [code: app/bundles/FormBundle/Command @8.x] [PR #18232]. The 7.3.0 code records the deleted Contact on

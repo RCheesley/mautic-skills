@@ -22,7 +22,7 @@ Every item states an observable outcome and its source. Code citations are relat
 ## 1. Report definition and lifecycle
 R1. A Report stores `source` (context), `columns`, `filters`, `table_order`, `graphs`, `group_by`, `aggregators` (PHP-serialized arrays), and `settings` (JSON: `showGraphsAboveTable`, `showDynamicFilters`, `hideDateRangeFilter`). It also stores schedule fields `is_scheduled`, `schedule_unit`, `to_address`, `schedule_day`, `schedule_month_frequency`, plus `uuid` [code: app/bundles/ReportBundle/Entity/Report.php:167-217 @7.x].
 R2. `name` is required. `toAddress` must be a valid list of emails. The class constraint `ScheduleIsValid` validates the schedule [code: app/bundles/ReportBundle/Entity/Report.php:220-227 @7.x].
-R3. The Details tab offers Name, Data source, Description, Published, Visible for all logged-in users, Owner, and the Dynamic filters settings "Opened by default" and "Hide date range" [docs: https://docs.mautic.org/en/7.2/reports/reports.html#data-sources].
+R3. The Details tab offers Name, Data source, Description, Published, Visible for all logged-in users, Owner, and the Dynamic filters settings "Opened by default" and "Hide date range" [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#data-sources].
 R4. The source select lists every context from `REPORT_ON_BUILD` for context `all`, grouped by `group`. Columns, filters, aggregators, order and graphs are rebuilt on `PRE_SET_DATA`/`PRE_SUBMIT` for the selected source. A new Report defaults to the first source [code: app/bundles/ReportBundle/Form/Type/ReportType.php:34-126,128-312,380-397 @7.x].
 R5. Columns with the same alias in different tables get numeric suffixes (`email`, `email1`, …). Labels are translated, and columns and filters are sorted by label with `strnatcmp` [code: app/bundles/ReportBundle/Model/ReportModel.php:239-270 @7.x] [code: app/bundles/ReportBundle/Event/ReportBuilderEvent.php:62-86 @7.x].
 R6. Group-by choices exclude `unsubscribed`, `unsubscribed_ratio` and `unique_ratio` [code: app/bundles/ReportBundle/Model/ReportModel.php:299-301 @7.x].
@@ -99,7 +99,7 @@ R43. The dynamic filter form renders `bool` as a yes/no/clear button group, `dat
 R44. Parameter names are `i<index>c<alnum column>`, so one column may be filtered several times [code: app/bundles/ReportBundle/Builder/MauticReportBuilder.php:599 @7.x].
 
 ## 5. Dates, relative dates and timezones
-R45. Datetime and time filter values are converted from local to UTC on submit and back for display (`Y-m-d` for date, `H:i:s` for time). String-like conditions and relative values are left as typed [code: app/bundles/ReportBundle/Form/DataTransformer/ReportFilterDataTransformer.php:28-97 @7.x] [docs: https://docs.mautic.org/en/8.0/reports/reports.html#relative-date-filters].
+R45. Datetime and time filter values are converted from local to UTC on submit and back for display (`Y-m-d` for date, `H:i:s` for time). String-like conditions and relative values are left as typed [code: app/bundles/ReportBundle/Form/DataTransformer/ReportFilterDataTransformer.php:28-97 @7.x] [docs: https://github.com/mautic/user-documentation/blob/8.0/docs/reports/reports.rst#relative-date-filters].
 R46. A value is treated as relative for `date`/`datetime` columns with non-string operators when it matches `today|tomorrow|yesterday`, `(this|last|next) (week|month|year)`, `[+-]…`, `… ago` or `(first|last) day of …`, or contains `anniversary`/`birthday`, and PHP can parse it [code: app/bundles/ReportBundle/Helper/RelativeDateHelper.php:11-37 @7.x].
 R47. Resolution rules:
 - Relative `eq` matches the whole period (`>= start AND <= end`), and `neq` matches `IS NULL OR < start OR > end`.
@@ -107,12 +107,12 @@ R47. Resolution rules:
 - Any other datetime value is a single instant.
 - `this month` means `first day of this month`, and `this year` means `first day of January this year`.
 
-[code: app/bundles/ReportBundle/Builder/MauticReportBuilder.php:634-666 @7.x] [code: app/bundles/ReportBundle/Helper/RelativeDateHelper.php:44-93 @7.x] [docs: https://docs.mautic.org/en/8.0/reports/reports.html#relative-date-filters]
-R48. Relative periods are computed with `DateTimeHelper(…, 'local')`. That uses the static default from the `default_timezone` parameter, not the session User timezone. Datetime columns are then converted to UTC [code: app/bundles/ReportBundle/Helper/RelativeDateHelper.php:51-59,80-84 @7.x] [code: app/bundles/CoreBundle/Helper/DateTimeHelper.php:47-59,386-391 @7.x] [docs: https://docs.mautic.org/en/8.0/reports/reports.html#relative-date-filters]. (The code analysis input said "user's local timezone". The code read here shows `default_timezone`, which matches the 8.0 docs.)
+[code: app/bundles/ReportBundle/Builder/MauticReportBuilder.php:634-666 @7.x] [code: app/bundles/ReportBundle/Helper/RelativeDateHelper.php:44-93 @7.x] [docs: https://github.com/mautic/user-documentation/blob/8.0/docs/reports/reports.rst#relative-date-filters]
+R48. Relative periods are computed with `DateTimeHelper(…, 'local')`. That uses the static default from the `default_timezone` parameter, not the session User timezone. Datetime columns are then converted to UTC [code: app/bundles/ReportBundle/Helper/RelativeDateHelper.php:51-59,80-84 @7.x] [code: app/bundles/CoreBundle/Helper/DateTimeHelper.php:47-59,386-391 @7.x] [docs: https://github.com/mautic/user-documentation/blob/8.0/docs/reports/reports.rst#relative-date-filters]. (The code analysis input said "user's local timezone". The code read here shows `default_timezone`, which matches the 8.0 docs.)
 R49. Anniversary/birthday filters compare `DATE_FORMAT(col, '%m-%d')` with the month-day of the relative date. `empty`/`notEmpty` test the raw column [code: app/bundles/ReportBundle/Builder/MauticReportBuilder.php:642-646 @7.x].
 R50. The UI date range comes from `daterange[date_from|date_to]` or `session['mautic.report.date.from|to']` (stored `Y-m-d`). The model sets `dateTo` to 23:59:59 (to today's 23:59:59 when `dateTo` is today) and converts both dates to UTC [code: app/bundles/ReportBundle/Controller/ReportController.php:562-595,654-664 @7.x] [code: app/bundles/ReportBundle/Model/ReportModel.php:453-473 @7.x].
 R51. `applyDateFilters()` with no dates defaults to the last 30 days, and its clause is `col IS NULL OR col BETWEEN :dateFrom AND :dateTo` (`DATE(col)` for date-only). `applyDateFiltersWithoutNullValues()` drops the NULL branch [code: app/bundles/ReportBundle/Event/ReportGeneratorEvent.php:241-261,396-420 @7.x].
-R52. The Quick filters dropdown offers Today, Yesterday, Last 7/30/90 days and refreshes the Report [docs: https://docs.mautic.org/en/7.2/reports/reports.html#quick-filters].
+R52. The Quick filters dropdown offers Today, Yesterday, Last 7/30/90 days and refreshes the Report [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#quick-filters].
 R53. Graph queries use separate clones of dateFrom/dateTo (default last 30 days to now) passed to `ChartQuery` [code: app/bundles/ReportBundle/Model/ReportModel.php:449-450,536-537,548-550 @7.x].
 
 ## 6. Running and displaying a Report
@@ -120,25 +120,25 @@ R54. With `paginate=true`, the limit comes from `session['mautic.report.<id>.lim
 R55. The current page is remembered in `session['mautic.report.<id>.page']` [code: app/bundles/ReportBundle/Model/ReportModel.php:525-528 @7.x].
 R56. Every cell is `html_entity_decode`d in the model; the HTML table escapes again [code: app/bundles/ReportBundle/Model/ReportModel.php:646-650 @7.x].
 R57. In `dev` or with `debug=true`, the view shows the interpolated SQL, the count SQL and the query time [code: app/bundles/ReportBundle/Model/ReportModel.php:632-644 @7.x] [code: app/bundles/ReportBundle/Resources/views/Report/_details_content_footer.html.twig:2-7 @7.x].
-R58. Settings: `showGraphsAboveTable` moves graphs above the table, `hideDateRangeFilter` hides the date range form, and `showDynamicFilters` opens the filter panel by default [code: app/bundles/ReportBundle/Resources/views/Report/_details_report_content.html.twig:1-16,194 @7.x] [docs: https://docs.mautic.org/en/7.2/reports/reports.html#data-sources].
-R59. The Filters panel appears only when the Report has at least one dynamic filter [docs: https://docs.mautic.org/en/7.2/reports/reports.html#data].
+R58. Settings: `showGraphsAboveTable` moves graphs above the table, `hideDateRangeFilter` hides the date range form, and `showDynamicFilters` opens the filter panel by default [code: app/bundles/ReportBundle/Resources/views/Report/_details_report_content.html.twig:1-16,194 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#data-sources].
+R59. The Filters panel appears only when the Report has at least one dynamic filter [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#data].
 R60. A graph renders only when its subscriber set `data`. `line` spans 12 grid columns and the others 4. Templates exist only for `line`, `pie` and `table` [code: app/bundles/ReportBundle/Resources/views/Report/details_data_graphs.html.twig:5-15 @7.x].
 R61. A context may replace the details template via `setContentTemplate()`; the default is `@MauticReport/Report/details.html.twig` [code: app/bundles/ReportBundle/Event/ReportGeneratorEvent.php:53-68 @7.x].
 R62. Report queries use the read replica when the connection is a `PrimaryReadReplicaConnection` [code: app/bundles/ReportBundle/Model/ReportModel.php:893-901 @7.x].
-R63. When calculated columns are selected, a totals row is shown [docs: https://docs.mautic.org/en/7.2/reports/reports.html#data] [code: app/bundles/ReportBundle/Crate/ReportDataResult.php:42-68 @7.x].
+R63. When calculated columns are selected, a totals row is shown [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#data] [code: app/bundles/ReportBundle/Crate/ReportDataResult.php:42-68 @7.x].
 
 ## 7. Export from the UI
-R64. Formats: CSV, Excel (XLSX) and HTML, from the Report view's top-right dropdown [docs: https://docs.mautic.org/en/7.2/reports/reports.html#exporting-reports] [code: app/bundles/ReportBundle/Config/config.php:6-62 @7.x].
+R64. Formats: CSV, Excel (XLSX) and HTML, from the Report view's top-right dropdown [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#exporting-reports] [code: app/bundles/ReportBundle/Config/config.php:6-62 @7.x].
 R65. CSV is streamed in batches of `report_export_batch_size` (1000), using the session date range (default last 30 days) and the session dynamic filters. The header is written on page 1 and the totals row after the last batch [code: app/bundles/ReportBundle/Controller/ReportController.php:794-842 @7.x] [code: app/bundles/ReportBundle/Model/CsvExporter.php:24-47 @7.x].
 R66. Totals accumulate across batches: SUM and COUNT add up, AVG is divided by the total row count at the end, and MIN/MAX fold [code: app/bundles/ReportBundle/Crate/ReportDataResult.php:150-158,198-245 @7.x].
 R67. XLSX and HTML are not batched; the whole result comes from one `getReportData()` call. XLSX throws `No report data to be exported` when empty and decodes entities per cell. HTML renders `@MauticReport/Report/export.html.twig` [code: app/bundles/ReportBundle/Controller/ReportController.php:843-850 @7.x] [code: app/bundles/ReportBundle/Model/ExcelExporter.php:38-50 @7.x] [code: app/bundles/ReportBundle/Model/ReportModel.php:408-418 @7.x].
 R68. File name: `<local Y-m-d H:i:s with spaces→_>_<alnum name>.<ext>`, sent as `application/octet-stream` attachment [code: app/bundles/ReportBundle/Model/ReportModel.php:384-385 @7.x] [code: app/bundles/ReportBundle/Model/ExportResponse.php:14-21 @7.x].
 R69. Aggregate columns whose key starts with `AVG` are typed `float`, others `int`. An empty first totals cell gets the translated "Totals" label [code: app/bundles/ReportBundle/Crate/ReportDataResult.php:183-193 @7.x] [code: app/bundles/ReportBundle/Model/CsvExporter.php:61-71 @7.x].
 R70. With `csv_always_enclose=true`, every cell is wrapped in `"`, but embedded quotes are not escaped. Otherwise `CsvHelper::putCsv` is used [code: app/bundles/ReportBundle/Model/CsvExporter.php:76-83 @7.x].
-R71. The list row action **Export & Send** emails a CSV link to the User's profile email [docs: https://docs.mautic.org/en/7.2/reports/reports.html#report-options]. In code, "send now" refuses an already scheduled Report (`mautic.report.scheduled.already`). Otherwise it sets the Report to `NOW` with the current User's email and saves it, so the next cron run sends it [code: app/bundles/ReportBundle/Controller/ScheduleController.php:46-80 @7.x].
+R71. The list row action **Export & Send** emails a CSV link to the User's profile email [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#report-options]. In code, "send now" refuses an already scheduled Report (`mautic.report.scheduled.already`). Otherwise it sets the Report to `NOW` with the current User's email and saves it, so the next cron run sends it [code: app/bundles/ReportBundle/Controller/ScheduleController.php:46-80 @7.x].
 
 ## 8. Scheduled Reports
-R72. Schedule UI: **Email Report** Yes/No, **To** (comma-separated), **Every** now/day/week/month. Month means first or last + day of week, and "Weekdays" is also available [docs: https://docs.mautic.org/en/7.2/reports/reports.html#schedule].
+R72. Schedule UI: **Email Report** Yes/No, **To** (comma-separated), **Every** now/day/week/month. Month means first or last + day of week, and "Weekdays" is also available [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#schedule].
 R73. Form `PRE_SUBMIT` drops `scheduleDay`/`scheduleMonthFrequency` for NOW/DAILY, and drops `scheduleMonthFrequency` for WEEKLY [code: app/bundles/ReportBundle/Form/Type/ReportType.php:399-412 @7.x].
 R74. Validation rules:
 - Not scheduled: all schedule fields are nulled.
@@ -164,7 +164,7 @@ R78. `mautic:reports:scheduler [--report=ID] [--cleanup-only]`:
 - `--cleanup-only` stops after cleanup.
 - Otherwise it processes exports; a `FileIOException` returns `FAILURE`.
 
-[code: app/bundles/ReportBundle/Scheduler/Command/ExportSchedulerCommand.php:34-78 @7.x] [docs: https://docs.mautic.org/en/7.2/reports/reports.html#cron-job-to-schedule-reports]
+[code: app/bundles/ReportBundle/Scheduler/Command/ExportSchedulerCommand.php:34-78 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#cron-job-to-schedule-reports]
 R79. The command selects schedulers with `schedule_date <= now`, optionally for one Report [code: app/bundles/ReportBundle/Entity/SchedulerRepository.php:24-40 @7.x].
 R80. Per scheduler:
 - A NOW Report is unscheduled immediately (direct flush, no events, no audit log).
@@ -191,24 +191,24 @@ R86. Download behaviour:
 [code: app/bundles/ReportBundle/Controller/ReportController.php:861-897 @7.x]
 
 ## 9. Reports REST API
-R87. Standard entity endpoints: `GET /api/reports`, `GET /api/reports/{id}`, `POST /api/reports/new`, `PUT|PATCH /api/reports/{id}/edit`, `DELETE /api/reports/{id}/delete` [code: app/bundles/ReportBundle/Config/config.php:6-62 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/reports.html].
-R88. `GET /api/reports/{id}` returns compiled data: `totalResults`, `data` (rows keyed by alias such as `email1`), `dataColumns` (alias → column), `limit`, `page`, `dateFrom`, `dateTo`, `debug` and `aggregatorColumns`, plus `report` metadata. `graphs`, `contentTemplate` and `columns` are removed [code: app/bundles/ReportBundle/Controller/Api/ReportApiController.php:64-101 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/reports.html#get-report].
+R87. Standard entity endpoints: `GET /api/reports`, `GET /api/reports/{id}`, `POST /api/reports/new`, `PUT|PATCH /api/reports/{id}/edit`, `DELETE /api/reports/{id}/delete` [code: app/bundles/ReportBundle/Config/config.php:6-62 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/reports.rst].
+R88. `GET /api/reports/{id}` returns compiled data: `totalResults`, `data` (rows keyed by alias such as `email1`), `dataColumns` (alias → column), `limit`, `page`, `dateFrom`, `dateTo`, `debug` and `aggregatorColumns`, plus `report` metadata. `graphs`, `contentTemplate` and `columns` are removed [code: app/bundles/ReportBundle/Controller/Api/ReportApiController.php:64-101 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/reports.rst#get-report].
 R89. `dateFrom`/`dateTo` get 00:00:00/23:59:59 when the time is missing and are UTC unless the string carries an offset. They are `DateTimeImmutable`, so their time is kept exactly. `page` or `limit` turns pagination on; without either, all rows are returned [code: app/bundles/ReportBundle/Controller/Api/ReportApiController.php:112-135 @7.x].
 R90. GET by id requires `report:reports:view`; if `viewother` is not granted, `createdBy` must be the caller [code: app/bundles/ReportBundle/Controller/Api/ReportApiController.php:67-86 @7.x].
-R91. The list uses the standard own/other filter and supports `select` [code: app/bundles/ReportBundle/Tests/Controller/Api/ReportApiControllerTest.php:57 @7.x]. The devdocs say the list "isn't filterable" and returns "Contact Reports" [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/reports.html#list-reports].
+R91. The list uses the standard own/other filter and supports `select` [code: app/bundles/ReportBundle/Tests/Controller/Api/ReportApiControllerTest.php:57 @7.x]. The devdocs say the list "isn't filterable" and returns "Contact Reports" [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/reports.rst#list-reports].
 R92. Serialised fields: the list has `id, name, description, system, isScheduled`; detail adds `source, columns, filters, tableOrder, graphs, groupBy, settings, aggregators, scheduleUnit, toAddress, scheduleDay, scheduleMonthFrequency` [code: app/bundles/ReportBundle/Entity/Report.php:232-261 @7.x].
 
 ## 10. Dependencies on other entities
 R93. `getReportsIdsWithDependenciesOnSegment()`, `…OnEmail()` (sources `emails`/`email.stats`, column `e.id`) and `…OnTag()` search the serialised filters and then verify the values. Other bundles use them to block deleting referenced entities [code: app/bundles/ReportBundle/Model/ReportModel.php:805-888 @7.x].
 
 ## 11. Dashboard
-D1. Each User has their own widgets. `getWidgets()` forces `createdBy = current user`, and `Dashboard\Widget::get()` throws `AccessDeniedException` for another User's widget [code: app/bundles/DashboardBundle/Model/DashboardModel.php:84-99 @7.x] [code: app/bundles/DashboardBundle/Dashboard/Widget.php:38-41 @7.x] [docs: https://docs.mautic.org/en/7.2/dashboard/dashboard.html].
+D1. Each User has their own widgets. `getWidgets()` forces `createdBy = current user`, and `Dashboard\Widget::get()` throws `AccessDeniedException` for another User's widget [code: app/bundles/DashboardBundle/Model/DashboardModel.php:84-99 @7.x] [code: app/bundles/DashboardBundle/Dashboard/Widget.php:38-41 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/dashboard/dashboard.rst].
 D2. There is no dashboard permission class. `dashboard:widgets` is declared as the permission base but never registered [code: app/bundles/DashboardBundle/Model/DashboardModel.php:60-63 @7.x].
 D3. A User with no widgets gets `global.default` applied. This loads `<dashboard_import_dir>/default.json`, clears the User's widgets and cache, and saves the file's widgets. The shipped default has `created.leads.in.time` (100%), `page.hits.in.time`, `submissions.in.time`, `recent.activity` and `upcoming.emails` [code: app/bundles/DashboardBundle/Controller/DashboardController.php:47-50,379-422 @7.x] [code: app/assets/dashboards/default.json @7.x].
 D4. Global dashboard files: `default`, `alternative-default`, `email-overview`, `forms-and-assets`, `landing-pages`, `stats-overview` [code: app/assets/dashboards/ @7.x].
 D5. The date range POST stores `mautic.daterange.form.from` (`Y-m-d`) and `.to` (`Y-m-d 23:59:59`) in the session and clears the dashboard cache [code: app/bundles/DashboardBundle/Controller/DashboardController.php:56-68 @7.x] [code: app/bundles/DashboardBundle/Dashboard/Widget.php:55-74 @7.x].
 D6. The default filter is `dateFrom` = session value or `now + default_daterange_filter` (`-1 month`) at 00:00, and `dateTo` = session value or today, always at 23:59:59. A `timezone` param is set to the User's timezone when absent [code: app/bundles/DashboardBundle/Model/DashboardModel.php:228-230,313-328 @7.x] [code: app/bundles/CoreBundle/Config/config.php:709 @7.x].
-D7. The *Upcoming Emails* and *Recent activity* widgets ignore the date range [docs: https://docs.mautic.org/en/7.2/dashboard/dashboard.html#date-range-filter].
+D7. The *Upcoming Emails* and *Recent activity* widgets ignore the date range [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/dashboard/dashboard.rst#date-range-filter].
 D8. Rendering a widget:
 - The global filter is merged over the widget params, and the filter wins.
 - `cacheTimeout` defaults to `cached_data_timeout` (10 min) when unset or `-1`; a global `0` means no cache.
@@ -231,9 +231,9 @@ D11. Widget form:
 - The type list shows only types whose bundle permissions are all granted.
 - A type-specific `params` sub-form appears when the bundle declares a `formAlias`.
 
-[code: app/bundles/DashboardBundle/Form/Type/WidgetType.php:30-158 @7.x] [code: app/bundles/DashboardBundle/Model/DashboardModel.php:298-308 @7.x] [docs: https://docs.mautic.org/en/7.2/dashboard/dashboard.html#widgets]
+[code: app/bundles/DashboardBundle/Form/Type/WidgetType.php:30-158 @7.x] [code: app/bundles/DashboardBundle/Model/DashboardModel.php:298-308 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/dashboard/dashboard.rst#widgets]
 D12. Listing widget types requires all of the bundle's permissions, while rendering requires any; a missing permission shows `mautic.dashboard.missing.permission` [code: app/bundles/DashboardBundle/Event/WidgetTypeListEvent.php:60-68 @7.x] [code: app/bundles/DashboardBundle/Event/WidgetDetailEvent.php:328-333 @7.x] [code: app/bundles/DashboardBundle/EventListener/DashboardSubscriber.php:85-102 @7.x].
-D13. Ordering: drag and drop posts `ordering[]`, which is persisted only for the current User's widgets [code: app/bundles/DashboardBundle/Controller/AjaxController.php:76-84 @7.x] [code: app/bundles/DashboardBundle/Entity/WidgetRepository.php:17-34 @7.x] [docs: https://docs.mautic.org/en/7.2/dashboard/dashboard.html#widget-ordering].
+D13. Ordering: drag and drop posts `ordering[]`, which is persisted only for the current User's widgets [code: app/bundles/DashboardBundle/Controller/AjaxController.php:76-84 @7.x] [code: app/bundles/DashboardBundle/Entity/WidgetRepository.php:17-34 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/dashboard/dashboard.rst#widget-ordering].
 D14. Export and import:
 - `export?name=` downloads JSON `{name, description, widgets[]}` (widget config only, no data).
 - `save` writes it to `<dashboard_import_user_dir>/<userId>/<name>.json`.
@@ -241,7 +241,7 @@ D14. Export and import:
 - `applyDashboardFile` replaces the current dashboard, and `deleteDashboardFile` unlinks a file.
 - Files are addressed as `user.<name>` or `global.<name>`.
 
-[code: app/bundles/DashboardBundle/Controller/DashboardController.php:296-537 @7.x] [code: app/bundles/DashboardBundle/Model/DashboardModel.php:107-146 @7.x] [docs: https://docs.mautic.org/en/7.2/dashboard/dashboard.html#dashboard-export]
+[code: app/bundles/DashboardBundle/Controller/DashboardController.php:296-537 @7.x] [code: app/bundles/DashboardBundle/Model/DashboardModel.php:107-146 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/dashboard/dashboard.rst#dashboard-export]
 D15. `/s/dashboard/widget/{id}` is XHR-only. It applies a POSTed range, enforces ownership, and returns `{success, widgetId, widgetHtml, widgetWidth, widgetHeight}` [code: app/bundles/DashboardBundle/Controller/DashboardController.php:105-130 @7.x].
 D16. `GET /api/data` lists widget types. `GET /api/data/{type}` renders a transient widget with these parameters:
 - `dateFrom`/`dateTo` (interpreted in `timezone`), `timeUnit` (default `Y`), `dateFormat`, `limit`, `filter[]`, `dataset[]`.
@@ -260,7 +260,7 @@ D17. The Report widget (`type=report`, param `graph = "<reportId>:<graphId>"`) b
 D18. `recent.activity` shows `round((height-80)/75)` audit-log rows with resolved names and links [code: app/bundles/CoreBundle/EventListener/DashboardSubscriber.php:52-106 @7.x].
 
 ## 12. Charts
-C1. The unit comes from the range length: `H` for ≤1 day, `d` for ≤31 days, `W` for ≤100, `m` for ≤1000, otherwise `Y` [code: app/bundles/CoreBundle/Helper/Chart/DateRangeUnitTrait.php:10-40 @7.x] [docs: https://docs.mautic.org/en/7.2/dashboard/dashboard.html#date-range-filter].
+C1. The unit comes from the range length: `H` for ≤1 day, `d` for ≤31 days, `W` for ≤100, `m` for ≤1000, otherwise `Y` [code: app/bundles/CoreBundle/Helper/Chart/DateRangeUnitTrait.php:10-40 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/dashboard/dashboard.rst#date-range-filter].
 C2. Buckets use `DATE_FORMAT(CONVERT_TZ(col, '+00:00', <offset>), …)`, where the offset comes from `DateTimeHelper::getLocalTimezoneOffset()` (instance `default_timezone`). When a generated date column exists for the table, it is used directly without `CONVERT_TZ` [code: app/bundles/CoreBundle/Helper/Chart/ChartQuery.php:599-613 @7.x] [code: app/bundles/CoreBundle/Helper/DateTimeHelper.php:381-391 @7.x].
 C3. Missing buckets are filled with 0 [code: app/bundles/CoreBundle/Helper/Chart/ChartQuery.php:324-404 @7.x].
 
@@ -271,11 +271,11 @@ S3. `Calculator::getSumsByYear/Month/Day/Week` and `getCountsByHour` emit one en
 S4. `StatDAO::getStat()` throws `InvalidArgumentException` for an unknown key [code: app/bundles/StatsBundle/Aggregate/Collection/DAO/StatDAO.php:25-32 @7.x].
 
 ## 14. Open questions and contradictions
-1. Saved multi-column order: the docs say the last entry is applied first, with earlier entries breaking ties. The code calls `orderBy()` per saved entry [code: app/bundles/ReportBundle/Builder/MauticReportBuilder.php:235-244 @7.x] [docs: https://docs.mautic.org/en/7.2/reports/reports.html#data]. With DBAL `orderBy()` replace semantics, only the last entry would apply [unverified: vendor not present in the analysed tree].
-2. Totals in exports: the docs say exports exclude the totals row, but the code writes it in CSV and XLSX (R65, R69) [docs: https://docs.mautic.org/en/7.2/reports/reports.html#data].
-3. `system` / "Visible for all logged-in users": the docs and API docs describe it as a visibility control; the code ignores it (R12, R16) [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/reports.html#list-reports].
+1. Saved multi-column order: the docs say the last entry is applied first, with earlier entries breaking ties. The code calls `orderBy()` per saved entry [code: app/bundles/ReportBundle/Builder/MauticReportBuilder.php:235-244 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#data]. With DBAL `orderBy()` replace semantics, only the last entry would apply [unverified: vendor not present in the analysed tree].
+2. Totals in exports: the docs say exports exclude the totals row, but the code writes it in CSV and XLSX (R65, R69) [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#data].
+3. `system` / "Visible for all logged-in users": the docs and API docs describe it as a visibility control; the code ignores it (R12, R16) [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/reports.rst#list-reports].
 4. Edit permission is checked with view permissions (R19).
-5. Dashboard "see own" (docs: widgets show own data) vs type listing that requires all permissions (D12) [docs: https://docs.mautic.org/en/7.2/dashboard/dashboard.html#dashboard-permissions].
-6. Whether the "midnight" of DAILY/WEEKLY/MONTHLY schedules uses the User timezone (web request PHP timezone at save) or `default_timezone` is unverified; the docs say "your time zone" [docs: https://docs.mautic.org/en/7.2/reports/reports.html#schedule] [code: app/bundles/CoreBundle/EventListener/EnvironmentSubscriber.php:30-42 @7.x].
+5. Dashboard "see own" (docs: widgets show own data) vs type listing that requires all permissions (D12) [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/dashboard/dashboard.rst#dashboard-permissions].
+6. Whether the "midnight" of DAILY/WEEKLY/MONTHLY schedules uses the User timezone (web request PHP timezone at save) or `default_timezone` is unverified; the docs say "your time zone" [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/reports/reports.rst#schedule] [code: app/bundles/CoreBundle/EventListener/EnvironmentSubscriber.php:30-42 @7.x].
 7. The widget cache key lacks a user id, while widget data can be permission-filtered (D9) [code: app/bundles/DashboardBundle/Event/WidgetDetailEvent.php:262-280 @7.x].
 8. The docs say the dashboard range defaults to 30 days and there are 3 predefined dashboards; the code uses `-1 month` and ships 6 files (D4, D6).

@@ -462,7 +462,7 @@ K.3 Both docs repos lint with Vale (`Vale`, `Google`, `Mautic` styles, minimum l
 [docs: https://github.com/mautic/user-documentation/blob/7.2/.vale.ini]
 
 K.4 BC breaks and removals go in `UPGRADE-<major>.0.md`; for 8.x, devdocs adds a porting guide
-(https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html). [code: UPGRADE-8.0.md @8.x]
+(https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst). [code: UPGRADE-8.0.md @8.x]
 
 K.5 Knowledge Base articles follow Diataxis (tutorial, how-to or troubleshooting) and are reviewed by the Education
 Team. [kb: https://kb.mautic.org/article/how-to-contribute-to-the-knowledge-base.html]

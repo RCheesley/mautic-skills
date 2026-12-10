@@ -135,7 +135,7 @@ Twig views: `app/bundles/LeadBundle/Resources/views/`. [code: app/bundles/LeadBu
 | `mautic:company:update_lead_company` | `--id` | background rename propagation | [code: app/bundles/LeadBundle/Command/UpdateCompanyNameOnLeadsCommand.php:21 @7.x] |
 | `mautic:contact:delete:secondary-companies` | — | remove secondary companies when multiple disallowed | [code: app/bundles/LeadBundle/Command/DeleteContactSecondaryCompaniesCommand.php:28 @7.x] |
 
-The company docs name the option `--company-id`; the code analysis records `--id|-i`. [docs: https://docs.mautic.org/en/7.2/companies/companies_overview.html#processing-company-updates-in-the-background] [code: app/bundles/LeadBundle/Command/DeleteCompanyLeads.php:21 @7.x]
+The company docs name the option `--company-id`; the code analysis records `--id|-i`. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/companies/companies_overview.rst#processing-company-updates-in-the-background] [code: app/bundles/LeadBundle/Command/DeleteCompanyLeads.php:21 @7.x]
 
 ## 6. Configuration parameters (`app/bundles/LeadBundle/Config/config.php:332-370`)
 
@@ -203,4 +203,4 @@ Consumed from other bundles: `form_track_submitters` (true in code, false writte
 | `FieldDeleteDispatcher` pre-delete helper | — | [code: app/bundles/LeadBundle/Field/Dispatcher/FieldDeleteDispatcher.php:26 @7.x] |
 | `AjaxController::addLeadUtmTagsAction` | 7.2 | [code: app/bundles/LeadBundle/Controller/AjaxController.php:655 @7.x] |
 | `LeadEvents::FILTER_CHOICE_FIELDS` | — | [code: app/bundles/LeadBundle/LeadEvents.php:532 @7.x] |
-| `GET /api/contacts/{id}/events` | — (use `/activity`) | [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/contacts.html#get-contact-s-events] |
+| `GET /api/contacts/{id}/events` | — (use `/activity`) | [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/contacts.rst#get-contact-s-events] |

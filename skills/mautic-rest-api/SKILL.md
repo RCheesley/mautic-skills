@@ -20,13 +20,13 @@ Enabling and authentication
   `type: api_disabled` before authentication. [code: app/bundles/ApiBundle/EventListener/ApiSubscriber.php:36-68 @7.x]
 - Basic Auth is separately off by default (`api_enable_basic_auth`). A `Basic` header while it is off gets 403
   `type: access_denied`. It uses a User's own username and password. [code: app/bundles/ApiBundle/EventListener/ApiSubscriber.php:70-89 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#basic-authentication]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/authentication.rst#basic-authentication]
 - OAuth2 clients created in the UI allow `authorization_code` and `refresh_token`. `client_credentials` is added only when
   the creating User is an admin. The `password` grant is never enabled. [code: app/bundles/ApiBundle/Controller/ClientController.php:207-211 @7.x]
   [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:60-63 @7.x]
 - A client-credentials token acts as a pseudo User named `"<client name> [<id>]"` with the creating admin's role. It
   returns no refresh token. [code: app/bundles/UserBundle/Security/Authentication/Token/Permissions/TokenPermissions.php:43-95 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#client-credentials-flow]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/authentication.rst#client-credentials-flow]
 - Authorizing a client in the browser flow requires `api:access:full`. [code: app/bundles/ApiBundle/EventListener/PreAuthorizationEventListener.php:38-66 @7.x]
 - Access tokens last `api_oauth2_access_token_lifetime` minutes (60) and refresh tokens `api_oauth2_refresh_token_lifetime`
   days (14). [code: app/bundles/CoreBundle/Loader/EnvVars/ApiEnvVars.php:13-17 @7.x]
@@ -37,7 +37,7 @@ Enabling and authentication
   authentication is required" instead of normal routing (404). The anchored rule is part of 8.x but not on the 8.x snapshot yet (forward merge pending).
   [code: app/config/security.php:171 @7.x] [code: app/bundles/ApiBundle/Tests/Functional/Oauth2Test.php:104-117 @7.x] [PR #18058]
 - No rate limiting exists in 7.x; `api_rate_limiter_cache` is gone. [code: app/config/security.php:118-121 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#api-rate-limiter-cache]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst#api-rate-limiter-cache]
 
 v1 conventions
 - Lists return `{"total": N, "<plural>": {...}}`. The collection is an object keyed by entity id, not an array.
@@ -112,7 +112,7 @@ Add a v1 resource (core bundle or plugin):
 3. Declare the route in `Config/config.php`:
    `'routes' => ['api' => ['mautic_api_thingsstandard' => ['standard_entity' => true, 'name' => 'things', 'path' => '/things', 'controller' => ThingApiController::class]]]`.
    Restrict verbs with `supported_endpoints`. Custom routes take `path`, `controller`, `method`.
-   [code: app/bundles/CoreBundle/EventListener/CoreSubscriber.php:123-194 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html]
+   [code: app/bundles/CoreBundle/EventListener/CoreSubscriber.php:123-194 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/api.rst]
 4. Make the model's `getPermissionBase()` return your permission base. Without own/other levels, list filtering and
    `hasEntityAccess` behave as plain view/edit/delete. [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:409-429 @7.x]
 5. Override `prepareParametersForBinding`, `preSaveEntity`, `preSerializeEntity` or `getEntityFormOptions` for special
@@ -120,7 +120,7 @@ Add a v1 resource (core bundle or plugin):
    7.2.3 `processForm` honours both the `Response` it gives on single calls and the error array it gives in batch mode
    (before, the array was ignored and the item was saved). [code: app/bundles/ApiBundle/Controller/CommonApiController.php:376-464,565-571 @7.x] [PR #18163]
 6. Opt in to 409 locking by implementing `ApiLockAwareInterface` with `ApiEntityLockTrait` on the model.
-   [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html#enable-api-lock-for-a-model]
+   [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/api.rst#enable-api-lock-for-a-model]
 
 Add a v2 resource:
 - Add `#[ApiResource]` with `GetCollection`, `Post`, `Get`, `Put`, `Patch`, `Delete`. Use groups `<name>:read` and
@@ -139,7 +139,7 @@ Hook in without subclassing:
 Update together: entity, migration, `loadApiMetadata` (use `setSinceVersion` for new fields), form type (v1 writes go
 through it), `#[Groups]` for v2, translations for error messages, the area skill's docs. Keep v1 envelopes, keys and
 status codes stable: external clients and `mautic/api-library` depend on them. [code: app/bundles/ApiBundle/Serializer/Driver/ApiMetadataDriver.php:101-158 @7.x]
-[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#mautic-api-library]
+[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst#mautic-api-library]
 For 8.x compatibility, subscribe by event class where 8.x provides one (see Version notes).
 
 ## How to test it
@@ -156,7 +156,7 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
 
 ## Version notes
 - Before 7: an API rate limiter existed (`api_rate_limiter_cache`). Before 5: `app/config/local.php`.
-  Legacy lifetimes were stored in seconds. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#api-rate-limiter-cache]
+  Legacy lifetimes were stored in seconds. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst#api-rate-limiter-cache]
   [code: app/bundles/ConfigBundle/Form/Type/ConfigType.php:27-37 @7.x]
 - 5.x: the OAuth server fork moved to Twig and the credentials UI to Twig (5.0) [PR #12091] [PR #11853]; 5.0.3 fixed empty
   API objects on Composer installs [PR #13272]; 5.1 added `ApiSerializationContextEvent` [PR #12734]; 5.2.7 applies
@@ -177,7 +177,7 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
     `Pre/PostSerializationContextEvent`, `ApiPlatformPermissionContextEvent`, `ClientPostSaveEvent` or
     `ClientPostDeleteEvent`. [PR #17217] [PR #17654]
   - `CommonApiController` and `FetchCommonApiController` get typed signatures and `protected` helpers.
-    [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
+    [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst]
   - Core `/api` routes move to `#[Route]` attributes. Plugins keep `routes.api`. [PR #17169]
   - API Platform goes to 4.3 and the OAuth server bundle to 6.0. [PR #17355] [PR #17342]
   - `formType` leaves the Forms API. [PR #17082]
@@ -197,7 +197,7 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
   recommended-project install as well as a git checkout [PR #13272] [PR #15436].
 - `publishedOnly` and `searchFilter` in the docs are PHP-library argument names. Over HTTP use `published` and `search`;
   `publishedOnly` is silently ignored. [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:167 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/assets.html#list-assets]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/assets.rst#list-assets]
 - Clients that expect a JSON array break on lists: collections are id-keyed objects, and an empty list may be `[]` or `{}`.
   [code: app/bundles/ApiBundle/Helper/EntityResultHelper.php:29-32 @7.x]
 - v1 PUT on a missing id creates a new entity with a new id, not the one in the URL. v2 PUT returns 404.
@@ -207,7 +207,7 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
 - Error shapes differ from the devdocs. The docs show `{"error":{...}}`; the code returns `{"errors":[...]}`. One
   exception: SMS send without a transport returns `{"error":...}` with HTTP 200. Stats errors also come back with HTTP 200.
   [code: app/bundles/SmsBundle/Controller/Api/SmsApiController.php:66-70 @7.x] [code: app/bundles/CoreBundle/Controller/Api/StatsApiController.php:49-56 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#error-handling]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst#error-handling]
 - A malformed `where` clause gives a 500, not a 400. A misspelt `expr` silently returns unfiltered rows.
   [code: app/bundles/CoreBundle/Entity/CommonRepository.php:1610-1706 @7.x]
 - `client_credentials` is added only when an admin creates the client; the client then carries that admin's role.
@@ -217,7 +217,7 @@ For 8.x compatibility, subscribe by event class where 8.x provides one (see Vers
 - `GET /api/v2/categories` has no security expression. [code: app/bundles/CategoryBundle/Entity/Category.php:23-26 @7.x]
 - `MauticDenyAccessListener` is not registered, so only the voter path dispatches the permission-context event.
   The devdocs say both paths do. [code: app/bundles/ApiBundle/ApiPlatform/EventListener/MauticDenyAccessListener.php:35-80 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html#api-permission-context-event]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/api.rst#api-permission-context-event]
 - `ApiEvents::CLIENT_PRE_SAVE` and `BUILD_ROUTE` are never dispatched. Subscribing to them does nothing.
   [code: app/bundles/ApiBundle/Model/ClientModel.php:101-129 @7.x]
 - Docs errors confirmed against code (details in `references/endpoint-inventory.md` section 6):

@@ -82,7 +82,7 @@ Build an `ObjectMappingDAO` with `addFieldMapping('email', 'Email', ObjectMappin
 - **Config**: encrypted `api_keys`, validity only enforced when published, and that unpublished saves still succeed. [code: app/bundles/IntegrationsBundle/Controller/ConfigController.php:48-263 @7.x]
 - **Plugins page** (7.3.0): which section a card is in, which status tag is hidden, and that an invalid Apply returns neither `name` nor `enabled`. Select cards by `data-integration-name`, not by the removed `.integration-<name>` and `.integration-disabled` classes. [PR #18480] [code: app/bundles/PluginBundle/Resources/views/Integration/grid.html.twig:63-71 @7.x]
 - **Marketplace**: HTTP status codes (400/403/500), no Composer call when `composer_updates` is false, and resource rollback. [code: app/bundles/MarketplaceBundle/Controller/AjaxController.php:52-225 @7.x]
-- **8.x note**: CRM integration classes become `final`; mock through interfaces or use `dg/bypass-finals`. [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
+- **8.x note**: CRM integration classes become `final`; mock through interfaces or use `dg/bypass-finals`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst]
 
 ## Regression tests worth adding
 Rows from the pr-history.md regression catalogue with no matching test found by one grep of the 7.x `Tests/` dirs.

@@ -22,7 +22,7 @@ are linked from the repo but were not digested; treat their content as unverifie
 | Developer documentation | https://devdocs.mautic.org (source: https://github.com/mautic/developer-documentation-new) | [code: .github/CONTRIBUTING.md:15 @7.x] |
 | User documentation | https://docs.mautic.org (source: mautic/user-documentation) | [code: .github/PULL_REQUEST_TEMPLATE.md:26 @7.x] |
 | Technical writing style guide | contribute.mautic.org/education-team/technical-writing-styleguide | [kb: https://kb.mautic.org/article/how-to-contribute-to-the-knowledge-base.html] |
-| 8.x plugin porting guide | https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html | [code: UPGRADE-8.0.md @8.x] |
+| 8.x plugin porting guide | https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst | [code: UPGRADE-8.0.md @8.x] |
 
 ## 2. Knowledge Base articles on contributing
 
@@ -60,11 +60,11 @@ See terminology.md for the full FeatureList, WordList and accepted vocabulary ta
 
 ## 5. 8.0 documentation changes relevant to contributors
 - Dev docs 8.0 add the plugin porting guide `plugins/update_m7_to_m8` and switch all event examples to event classes.
-  [docs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html] [docs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst] [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/event_listeners.rst]
 - The dev-docs accept list adds `LeadBundle`; style rules are otherwise unchanged in 8.0.
-  [docs: https://github.com/mautic/developer-documentation-new/blob/8.0/.github/styles/config/vocabularies/Mautic/accept.txt]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/.github/styles/config/vocabularies/Mautic/accept.txt]
 - The 8.0 user docs mostly describe 7.x features; since the 7.x → 8.x merge [PR #18236] those are in 8.x code too.
   8-specific user-facing changes include the removal of `mautic:disable-tracking`
-  [docs: https://docs.mautic.org/en/8.0/channels/emails.html] and of the Social bundle (Twitter, Social Login), which the
+  [docs: https://github.com/mautic/user-documentation/blob/8.0/docs/channels/emails.rst] and of the Social bundle (Twitter, Social Login), which the
   8.0 user docs still describe (`plugins/twitter.rst`, `plugins/social_login.rst`).
   [PR #17473] [code: UPGRADE-8.0.md "Social media integrations" @8.x]

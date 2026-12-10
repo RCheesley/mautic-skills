@@ -118,8 +118,8 @@ Sources: filters and constraints [code: app/bundles/FormBundle/Helper/FormFieldH
 validators [code: app/bundles/FormBundle/EventListener/FormValidationSubscriber.php:37-228 @7.x]; companyLookup
 [code: app/bundles/FormBundle/Model/SubmissionModel.php:292-309 @7.x]; social login
 [code: plugins/MauticSocialBundle/EventListener/FormSubscriber.php:27-45 @7.x]; API property names
-[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/forms.html#form-field-types]; UI names
-[docs: https://docs.mautic.org/en/7.2/components/forms.html#fields].
+[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/forms.rst#form-field-types]; UI names
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/components/forms.rst#fields].
 
 ## 5. Submit-action registry
 
@@ -142,7 +142,7 @@ All core actions use `eventName = FormEvents::ON_EXECUTE_SUBMIT_ACTION` and guar
 | `asset.download` | Download an asset | AssetBundle | `asset`, `category` | Registers post-submit callback `asset.download_file` | [code: app/bundles/AssetBundle/EventListener/FormSubscriber.php:50-150 @7.x] |
 | `plugin.leadpush` | Push contact to integration | PluginBundle | `integration` | Legacy `AbstractIntegration` plugins only | [code: app/bundles/PluginBundle/EventListener/FormSubscriber.php:23-43 @7.x] |
 
-API property names: [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/forms.html#form-action-types].
+API property names: [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/forms.rst#form-action-types].
 No core action sets stage, adds to a campaign, redirects or shows a message. Since 7.3.0 the LeadBundle contact actions go through `getSubmissionContact()` and do nothing when the submission has no contact [code: app/bundles/LeadBundle/EventListener/FormSubscriber.php:390-400 @7.x] [PR #17847]. [code: app/bundles/FormBundle/Model/SubmissionModel.php:399-406 @7.x]
 
 ## 6. Validators (registered through `FORM_ON_BUILD`)

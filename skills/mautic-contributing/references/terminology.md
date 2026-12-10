@@ -5,7 +5,7 @@ rules are byte-identical in `mautic/user-documentation` and `mautic/developer-do
 - FeatureList: [docs: https://github.com/mautic/user-documentation/blob/7.2/.github/styles/Mautic/FeatureList.yml]
 - Google rules: [docs: https://github.com/mautic/user-documentation/tree/7.2/.github/styles/Google]
 - Accept lists: [docs: https://github.com/mautic/user-documentation/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt]
-  [docs: https://github.com/mautic/developer-documentation-new/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt]
 - Vale config: [docs: https://github.com/mautic/user-documentation/blob/7.2/.vale.ini]
 
 ## Contents
@@ -26,11 +26,11 @@ rules are byte-identical in `mautic/user-documentation` and `mautic/developer-do
 - Vale runs only in the documentation repositories. The core repository's CI has no Vale job, so en_US INI strings are
   not linted automatically; apply the rules by hand. [code: .github/workflows/tests.yml:181-316 @7.x]
 - The dev-docs 8.0 accept list adds `LeadBundle` (the only 8.0 vocabulary change).
-  [docs: https://github.com/mautic/developer-documentation-new/blob/8.0/.github/styles/config/vocabularies/Mautic/accept.txt]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/.github/styles/config/vocabularies/Mautic/accept.txt]
 
 ## 2. Rule set in force
 - Styles applied: `Vale` (built-in spelling against the vocabulary), `Google`, `Mautic`. Minimum level: suggestion. [docs: https://github.com/mautic/user-documentation/blob/7.2/.vale.ini]
-- Vocabulary `Mautic`: `accept.txt` only (no `reject.txt`). Accepted terms are exempt from spelling and capitalisation flags. [docs: https://github.com/mautic/user-documentation/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt] [docs: https://github.com/mautic/developer-documentation-new/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt]
+- Vocabulary `Mautic`: `accept.txt` only (no `reject.txt`). Accepted terms are exempt from spelling and capitalisation flags. [docs: https://github.com/mautic/user-documentation/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt]
 - Mautic feature names are capitalised as proper nouns: `Mautic.FeatureList` suggests the capitalised form whenever a lower-case feature word appears. It also maps **lead → Contact**, **page → Landing Page**, **dwc → Dynamic Content**, **publish → Activate or Turn On**, **unpublish → Deactivate or Turn Off**, **published → Active or Available**, **unpublished → Unavailable or Deactivated**. [docs: https://github.com/mautic/user-documentation/blob/7.2/.github/styles/Mautic/FeatureList.yml]
 - Google style rules (all identical in both repos): American spelling (flags `-nise`/`-logue`); no "will" (warning); no first person (I, me, my) or "we/us/let's"; contractions encouraged (suggestion); no Latin abbreviations (e.g. → "for example", i.e. → "that is"; error); Oxford comma; no exclamation points; no ellipses; em dash without spaces and no en dash; sentence-case headings without trailing period (exceptions: Azure, CLI, Code, Cosmos, Docker, Emmet, I, Kubernetes, Linux, macOS, Marketplace, MongoDB, REPL, Studio, TypeScript, URLs, Visual, VS, Windows); spell out ordinals (no 1st/2nd); no `(s)` optional plurals; date format "July 31, 2016"; "AM"/"PM" with a preceding space; non-breaking space between number and unit; one space between sentences; commas and periods inside quotes; no periods in acronyms; no "from/between" with numeric ranges; avoid passive voice (suggestion); spell out unfamiliar acronyms (exceptions include API, CLI, CSS, CSV, HTML, HTTP(S), JSON, PDF, PHP, POST, SQL and others); avoid gendered terms (he/she, s/he; GenderBias swaps); no internet slang (tl;dr, ymmv, rtfm, imo, fwiw); colons followed by lower case; semicolons and parentheses used judiciously. [docs: https://github.com/mautic/user-documentation/tree/7.2/.github/styles/Google]
 - Note the conflicts. The Vale vocabulary itself contains `Company(ies)` and `Contribution(s)`, which `Google.OptionalPlurals` would otherwise flag. `Google.WordList` maps `CLI` → "command-line tool" while `CLI` is in the user `accept.txt`. Google.Spelling demands American spelling, while several KB articles use British spelling (organisation, behaviour). [docs: https://github.com/mautic/user-documentation/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt] [docs: https://github.com/mautic/user-documentation/tree/7.2/.github/styles/Google]
@@ -188,7 +188,7 @@ so the Contact Notes feature is capitalised too. [docs: https://github.com/mauti
 User docs 7.2 and 8.0 are identical (168 entries); dev docs 188 (7.2) and 189 (8.0). Accepted terms are exempt from
 spelling and capitalisation flags.
 [docs: https://github.com/mautic/user-documentation/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt]
-[docs: https://github.com/mautic/developer-documentation-new/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt]
+[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/.github/styles/config/vocabularies/Mautic/accept.txt]
 
 | # | Accepted term (exact form) | User docs 7.2 = 8.0 | Dev docs 7.2 | Dev docs 8.0 |
 |---|---|---|---|---|

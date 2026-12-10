@@ -17,8 +17,8 @@ indexes every skill.
 - **Older versions:** differences in 5.x and 6.x are called out where the sources show them. Earlier versions appear
   only as history.
 
-Every statement carries a source tag: code path and line at a pinned commit, a docs.mautic.org, devdocs.mautic.org or
-kb.mautic.org URL, or a pull request number. Where the docs and the code disagree, the skill states the code's
+Every statement carries a source tag: code path and line at a pinned commit, a source file in the mautic/user-documentation or
+mautic/developer-documentation-new GitHub repository, a kb.mautic.org URL, or a pull request number. Where the docs and the code disagree, the skill states the code's
 behaviour and records the discrepancy. See [SOURCES.md](SOURCES.md) for the exact snapshots and the method.
 
 ## Skills

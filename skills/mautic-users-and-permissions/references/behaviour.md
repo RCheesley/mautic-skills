@@ -80,7 +80,7 @@ B27. Expired reset tokens are deleted by `mautic:maintenance:cleanup` (dry-run a
 
 B28. When someone changes another User's password in the edit form, that User gets a "password changed" email; when the email address changes, a notice goes to the old address. [code: app/bundles/UserBundle/Controller/UserController.php:386-392 @7.x] [code: app/bundles/UserBundle/Model/UserModel.php:309-342 @7.x]
 
-B29. Mautic never emails a generated password; the translation `mautic.user.user.passwordreset.body` with `%password%` is unused. [code: app/bundles/UserBundle/Translations/en_US/messages.ini:108 @7.x] [docs: https://docs.mautic.org/en/7.2/users_roles/managing_users.html]
+B29. Mautic never emails a generated password; the translation `mautic.user.user.passwordreset.body` with `%password%` is unused. [code: app/bundles/UserBundle/Translations/en_US/messages.ini:108 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/users_roles/managing_users.rst]
 
 B143. New in 7.3.0: the first password field of the User form, the invite registration form and the reset-confirm form carries `data-password-strength`, and the form theme renders a strength meter under it: four bar segments, a label ("Too weak", "Fair", "Good", "Strong"), a screen-reader status line and four criteria ("At least 6 characters", "One uppercase letter", "One number", "One symbol"). The script scores one point per satisfied criterion (0 or 1 point reads "Too weak"). The confirmation field has no meter. Nothing is sent to the server and no validation rule changed: B19–B21 still decide acceptance, so the meter and the zxcvbn verdict can disagree. [code: app/bundles/UserBundle/Form/Type/UserType.php:133-139 @7.x] [code: app/bundles/UserBundle/Form/Type/UserInviteRegistrationType.php:73-78 @7.x] [code: app/bundles/UserBundle/Form/Type/PasswordResetConfirmType.php:51-57 @7.x] [code: app/bundles/CoreBundle/Resources/views/Components/password-strength.html.twig:1-32 @7.x] [code: app/bundles/CoreBundle/Assets/password-strength.js:1-6,89-104 @7.x] [code: app/bundles/UserBundle/Tests/Functional/Controller/PublicControllerTest.php:49-57 @7.x] [PR #18470]
 
@@ -100,7 +100,7 @@ B35. A User cannot delete their own account (single or batch); flash `mautic.use
 
 B36. Deleting a User cascades its `user_tokens`. Content the User created keeps the plain `created_by` id (no FK) and `created_by_user` name. Contacts owned by the User become unowned (`owner_id` FK `SET NULL`). Audit-log rows are untouched. [code: app/bundles/UserBundle/Entity/UserToken.php:52 @7.x] [code: app/bundles/CoreBundle/Entity/FormEntity.php:146-153 @7.x] [code: app/bundles/LeadBundle/Entity/Lead.php:317-319 @7.x]
 
-B37. When the current session is a SAML session, the password fields are removed from the User edit form and from the profile. [code: app/bundles/UserBundle/Controller/UserController.php:366-369 @7.x] [code: app/bundles/UserBundle/Controller/ProfileController.php:235-238 @7.x] [docs: https://docs.mautic.org/en/7.2/authentication/authentication.html#managing-passwords-for-saml-authenticated-users]
+B37. When the current session is a SAML session, the password fields are removed from the User edit form and from the profile. [code: app/bundles/UserBundle/Controller/UserController.php:366-369 @7.x] [code: app/bundles/UserBundle/Controller/ProfileController.php:235-238 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/authentication/authentication.rst#managing-passwords-for-saml-authenticated-users]
 
 B38. The "contact user" action emails the target User from the current User's address and writes an audit-log entry with action `communication`. [code: app/bundles/UserBundle/Controller/UserController.php:556-601 @7.x]
 
@@ -120,7 +120,7 @@ B145. The User edit page lists the User's recent audit activity and resolves Rol
 
 ## 4. Invitations (added in 7.2.0)
 
-B45. Inviting needs `user:users:create`. It stores a `UserInvite` with a 16-byte hex selector, a `password_hash` of a 32-byte hex verifier and a 48-hour expiry, revokes every unused invite for the same email, and emails `/invite/{selector}.{verifier}` without queueing. [code: app/bundles/UserBundle/Model/UserModel.php:416-441,487-497 @7.x] [code: app/bundles/UserBundle/Controller/UserController.php:148 @7.x] [docs: https://docs.mautic.org/en/7.2/users_roles/managing_users.html#inviting-a-user-by-email]
+B45. Inviting needs `user:users:create`. It stores a `UserInvite` with a 16-byte hex selector, a `password_hash` of a 32-byte hex verifier and a 48-hour expiry, revokes every unused invite for the same email, and emails `/invite/{selector}.{verifier}` without queueing. [code: app/bundles/UserBundle/Model/UserModel.php:416-441,487-497 @7.x] [code: app/bundles/UserBundle/Controller/UserController.php:148 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/users_roles/managing_users.rst#inviting-a-user-by-email]
 
 B46. An invite link is rejected (warning logged, flash `mautic.user.invite.invalid`, redirect to login) when the token format is wrong, the selector is unknown, the invite is used or expired, or the verifier does not match. [code: app/bundles/UserBundle/Model/UserModel.php:443-475 @7.x] [code: app/bundles/UserBundle/Tests/Model/UserModelTest.php:308-398 @7.x]
 
@@ -152,7 +152,7 @@ B144. New in 7.3.0: "Restart all dismissed tips" on the account page is a hold-t
 
 ## 6. Roles
 
-B58. A Role with Full System Access (`is_admin = 1`) stores no `permissions` rows; the raw array is still saved in `readable_permissions`. Admin Users pass every permission check. [code: app/bundles/UserBundle/Model/RoleModel.php:77-93 @7.x] [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:220-222 @7.x] [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#full-system-access]
+B58. A Role with Full System Access (`is_admin = 1`) stores no `permissions` rows; the raw array is still saved in `readable_permissions`. Admin Users pass every permission check. [code: app/bundles/UserBundle/Model/RoleModel.php:77-93 @7.x] [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:220-222 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/users_roles/managing_roles.rst#full-system-access]
 
 B59. Saving an existing Role deletes all its permission rows and recreates them from the submitted raw array, then invalidates the `Role` and `User` result caches. [code: app/bundles/UserBundle/Model/RoleModel.php:56-70 @7.x] [code: app/bundles/UserBundle/Entity/PermissionRepository.php:18-27 @7.x] [code: app/bundles/UserBundle/Entity/Role.php:302-308 @7.x]
 
@@ -164,15 +164,15 @@ B62. Implied levels are added to the stored bits at save but are not added to `r
 
 B63. A Role that still has Users cannot be deleted (single or batch); flash "%name% cannot be deleted because it still has users assigned to it". The `users.role_id` FK has no ON DELETE. Deleting an empty Role cascades its permission rows and invites. [code: app/bundles/UserBundle/Model/RoleModel.php:98-110 @7.x] [code: app/bundles/UserBundle/Controller/RoleController.php:547-552,590-603 @7.x] [code: app/bundles/UserBundle/Entity/User.php:197-201 @7.x]
 
-B64. Cloning a Role opens the form pre-filled with "Clone of %name%", the description, the admin flag and the raw permissions; nothing is stored until saved. Cloning needs `user:roles:create` and `user:roles:view`. [code: app/bundles/UserBundle/Model/RoleModel.php:134-145 @7.x] [code: app/bundles/UserBundle/Controller/RoleController.php:20-26,213-341 @7.x] [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#cloning-a-role]
+B64. Cloning a Role opens the form pre-filled with "Clone of %name%", the description, the admin flag and the raw permissions; nothing is stored until saved. Cloning needs `user:roles:create` and `user:roles:view`. [code: app/bundles/UserBundle/Model/RoleModel.php:134-145 @7.x] [code: app/bundles/UserBundle/Controller/RoleController.php:20-26,213-341 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/users_roles/managing_roles.rst#cloning-a-role]
 
 B65. In the Role form, ticking `full` unticks the other levels of that permission and ticking any other level unticks `full`; each tab shows `granted / total`, where `full` counts as all other levels. With Full System Access = Yes the matrix is hidden. [code: app/bundles/UserBundle/Assets/js/user.js:79-147 @7.x] [code: app/bundles/CoreBundle/Security/Permissions/AbstractPermissions.php:262-294 @7.x] [code: app/bundles/UserBundle/Resources/views/Role/form.html.twig:47-99 @7.x]
 
-B66. The Role list shows a per-Role User count, sortable as `user_count`. [code: app/bundles/UserBundle/Entity/RoleRepository.php:20-35 @7.x] [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#sorting-roles-by-the-number-of-users]
+B66. The Role list shows a per-Role User count, sortable as `user_count`. [code: app/bundles/UserBundle/Entity/RoleRepository.php:20-35 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/users_roles/managing_roles.rst#sorting-roles-by-the-number-of-users]
 
 B67. Role search commands: `is:admin`, `name:`. [code: app/bundles/UserBundle/Entity/RoleRepository.php:107-139,185-193 @7.x]
 
-B68. On upgrade to 7.2.0, migration `Version20260501090000` gives every non-admin Role that has `lead:leads` levels but no `lead:notes` entry a mapped `lead:notes` set, so Notes access matches Contact access. [code: app/migrations/Version20260501090000.php @7.x] [docs: https://docs.mautic.org/en/7.2/users_roles/managing_roles.html#contact-permissions]
+B68. On upgrade to 7.2.0, migration `Version20260501090000` gives every non-admin Role that has `lead:leads` levels but no `lead:notes` entry a mapped `lead:notes` set, so Notes access matches Contact access. [code: app/migrations/Version20260501090000.php @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/users_roles/managing_roles.rst#contact-permissions]
 
 ## 7. Permission evaluation framework
 
@@ -202,7 +202,7 @@ B80. `LeadPermissions` adds `lead:leads:viewown` when Segments, Notes or Custom 
 
 B81. A permission class may return `true` from `analyzePermissions()` to request a second pass after every class has been analysed. [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:137-146 @7.x]
 
-B82. `isGranted()` with an array: `MATCH_ALL` (default) needs every string granted; `MATCH_ONE` needs one; `RETURN_ARRAY` returns a map; any other mode throws `PermissionNotFoundException`. [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:252-263 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugins/permissions.html#using-permissions]
+B82. `isGranted()` with an array: `MATCH_ALL` (default) needs every string granted; `MATCH_ONE` needs one; `RETURN_ARRAY` returns a map; any other mode throws `PermissionNotFoundException`. [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:252-263 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/permissions.rst#using-permissions]
 
 B83. Results are memoised per permission string for the life of the `CorePermissions` service, regardless of the `$userEntity` argument; `reset()` does not clear them. Checking a second User's permission in the same request returns the first User's result. [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:39-42,210-213,249 @7.x]
 
@@ -230,9 +230,9 @@ B93. Weak-password rejection also applies to HTTP Basic API logins and returns 4
 
 B94. Legacy Users API: `GET /api/users`, `GET /api/users/{id}`, `POST /api/users/new`, `POST /api/users/batch/new`, `PUT|PATCH /api/users/{id}/edit`, `PUT|PATCH /api/users/batch/edit`, `DELETE /api/users/{id}/delete`, `DELETE /api/users/batch/delete`. Roles have the same set on `/api/roles`. [code: app/bundles/UserBundle/Config/config.php:78-104 @7.x] [code: app/bundles/CoreBundle/EventListener/CoreSubscriber.php:123-200 @7.x]
 
-B95. `GET /api/users/self` returns the authenticated User (unwrapped, with Role and `rawPermissions`). [code: app/bundles/UserBundle/Controller/Api/UserApiController.php:64-70 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#get-current-user]
+B95. `GET /api/users/self` returns the authenticated User (unwrapped, with Role and `rawPermissions`). [code: app/bundles/UserBundle/Controller/Api/UserApiController.php:64-70 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/users.rst#get-current-user]
 
-B96. `POST /api/users/{id}/permissioncheck` with `permissions` (string or array) returns a map evaluated for that User (admin bypass applies). [code: app/bundles/UserBundle/Controller/Api/UserApiController.php:173-193 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#verify-user-permissions]
+B96. `POST /api/users/{id}/permissioncheck` with `permissions` (string or array) returns a map evaluated for that User (admin bypass applies). [code: app/bundles/UserBundle/Controller/Api/UserApiController.php:173-193 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/users.rst#verify-user-permissions]
 
 B97. `GET /api/users/list/roles` needs `user:users:create` or `user:users:edit`. [code: app/bundles/UserBundle/Controller/Api/UserApiController.php:198-217 @7.x]
 
@@ -240,7 +240,7 @@ B98. `POST /api/users/new` needs `user:users:create`; edits need `user:users:edi
 
 B99. On an existing User the legacy API silently ignores password changes (`plainPassword` dropped) and username changes (dropped on PATCH, replaced with the stored value on PUT); PUT also preserves the Role. [code: app/bundles/UserBundle/Controller/Api/UserApiController.php:122-139 @7.x]
 
-B100. Validation failures (missing fields, weak password, duplicate username) return 400; permission failures 403; unknown id 404. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#common-error-responses] [code: app/bundles/UserBundle/Tests/Controller/Api/UserApiControllerFunctionalTest.php:130-156 @7.x]
+B100. Validation failures (missing fields, weak password, duplicate username) return 400; permission failures 403; unknown id 404. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/users.rst#common-error-responses] [code: app/bundles/UserBundle/Tests/Controller/Api/UserApiControllerFunctionalTest.php:130-156 @7.x]
 
 B101. `POST /api/roles/new` accepts `rawPermissions` in the B60 format and converts it with `setRolePermissions`. [code: app/bundles/UserBundle/Controller/Api/RoleApiController.php:60-65 @7.x]
 
@@ -260,19 +260,19 @@ B107. `/s/sso_login/{integration}` is public; the login check sets `isLoginCheck
 
 B108. Users created by SSO plugins (`UserProvider::saveUser`) are first resolved against existing Users by username or email; they must have role, username, email, first and last name; a missing password gets a random one; `USER_PRE_SAVE`/`USER_POST_SAVE` always fire. Since 7.3.0 `UserProvider::createUser()` applies the same checks without the username/email lookup and inserts through `UserRepository::saveNewUser()`, which locks matching rows in a transaction and throws `identity_taken` on any username/email collision (used by OIDC registration). [code: app/bundles/UserBundle/Security/Provider/UserProvider.php:90-159 @7.x] [code: app/bundles/UserBundle/Entity/UserRepository.php:23-51 @7.x] [PR #18117]
 
-B109. SAML is "enabled" when `saml_idp_metadata` (base64 IdP XML) is non-empty. [code: app/bundles/UserBundle/Security/SAML/Helper.php:18-27 @7.x] [docs: https://docs.mautic.org/en/7.2/authentication/authentication.html#turning-on-saml]
+B109. SAML is "enabled" when `saml_idp_metadata` (base64 IdP XML) is non-empty. [code: app/bundles/UserBundle/Security/SAML/Helper.php:18-27 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/authentication/authentication.rst#turning-on-saml]
 
-B110. A SAML assertion is mapped to a User (email as username unless a username attribute is configured). A matching User (by username or email) is logged in; otherwise a User is created with `saml_idp_default_role`, or login fails "User does not exist." when no default Role is set. [code: app/bundles/UserBundle/Security/SAML/User/UserMapper.php:38-59 @7.x] [code: app/bundles/UserBundle/Security/SAML/User/UserCreator.php:34-67 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#saml-sso-settings]
+B110. A SAML assertion is mapped to a User (email as username unless a username attribute is configured). A matching User (by username or email) is logged in; otherwise a User is created with `saml_idp_default_role`, or login fails "User does not exist." when no default Role is set. [code: app/bundles/UserBundle/Security/SAML/User/UserMapper.php:38-59 @7.x] [code: app/bundles/UserBundle/Security/SAML/User/UserCreator.php:34-67 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#saml-sso-settings]
 
-B111. The SP endpoints are `/saml/metadata.xml`, `/saml/discovery`, `/s/saml/login` and ACS `/s/saml/login_check`. [code: app/bundles/UserBundle/Config/config.php:28-143 @7.x] [docs: https://docs.mautic.org/en/7.2/authentication/authentication.html#configuring-the-idp]
+B111. The SP endpoints are `/saml/metadata.xml`, `/saml/discovery`, `/s/saml/login` and ACS `/s/saml/login_check`. [code: app/bundles/UserBundle/Config/config.php:28-143 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/authentication/authentication.rst#configuring-the-idp]
 
-B112. SAML request state lives in the cache for 2 minutes; `/saml/login_retry` invalidates the session and offers a retry link when SAML is enabled, else redirects to login. [code: app/bundles/UserBundle/Security/SAML/Store/Request/RequestStateStore.php:23-34 @7.x] [code: app/bundles/UserBundle/Controller/SecurityController.php:131-151 @7.x] [docs: https://docs.mautic.org/en/7.2/authentication/authentication.html#recovering-from-a-login-error]
+B112. SAML request state lives in the cache for 2 minutes; `/saml/login_retry` invalidates the session and offers a retry link when SAML is enabled, else redirects to login. [code: app/bundles/UserBundle/Security/SAML/Store/Request/RequestStateStore.php:23-34 @7.x] [code: app/bundles/UserBundle/Controller/SecurityController.php:131-151 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/authentication/authentication.rst#recovering-from-a-login-error]
 
 B113. With an own certificate configured, AuthnRequests and assertions are signed and encrypted; without one a self-signed dummy cert is generated in `cache_path` and nothing is signed. [code: app/bundles/UserBundle/Security/SAML/Store/TrustOptionsStore.php:39-54 @7.x] [code: app/bundles/UserBundle/Security/SAML/Store/CredentialsStore.php:36-87 @7.x]
 
 B114. Uploaded IdP metadata is validated as XML and the cert/key pair validated on config save; a blank key password keeps the stored one. [code: app/bundles/UserBundle/EventListener/ConfigSubscriber.php:110,122-148 @7.x]
 
-B115. When env `MAUTIC_SAML_ENABLED` is not true, `SAMLSubscriber` is removed from the container; when present it redirects any `/saml/*` or `lightsaml*` route to `login`. `/s/login` stays reachable directly. [code: app/bundles/UserBundle/EventListener/SAMLSubscriber.php:31-48 @7.x] [code: app/bundles/UserBundle/DependencyInjection/MauticUserExtension.php:23-26 @7.x] [docs: https://docs.mautic.org/en/7.2/authentication/authentication.html#logging-in]
+B115. When env `MAUTIC_SAML_ENABLED` is not true, `SAMLSubscriber` is removed from the container; when present it redirects any `/saml/*` or `lightsaml*` route to `login`. `/s/login` stays reachable directly. [code: app/bundles/UserBundle/EventListener/SAMLSubscriber.php:31-48 @7.x] [code: app/bundles/UserBundle/DependencyInjection/MauticUserExtension.php:23-26 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/authentication/authentication.rst#logging-in]
 
 ## 9a. OpenID Connect (new in 7.3.0)
 
@@ -282,7 +282,7 @@ B128. Settings (Configuration → User/Authentication Settings, above SAML): `op
 
 B129. The client secret is never shown again: the field renders a `*` placeholder and an empty submission keeps the stored secret. [code: app/bundles/UserBundle/Form/Type/ConfigType.php:331-356 @7.x]
 
-B130. Saving with OIDC enabled fetches the provider's `authorization_endpoint` from its discovery document; if that fails the save is refused with "OpenID Connect test connection failed. Please check your settings." Client ID, secret and redirect URL are not verified by this check. [code: app/bundles/UserBundle/EventListener/ConfigSubscriber.php:84-105 @7.x] [code: app/bundles/UserBundle/Security/OIDC/Client/OpenIDConnectBridge.php:89-104 @7.x] [docs: github.com/mautic/user-documentation/blob/7.3/docs/authentication/authentication.rst]
+B130. Saving with OIDC enabled fetches the provider's `authorization_endpoint` from its discovery document; if that fails the save is refused with "OpenID Connect test connection failed. Please check your settings." Client ID, secret and redirect URL are not verified by this check. [code: app/bundles/UserBundle/EventListener/ConfigSubscriber.php:84-105 @7.x] [code: app/bundles/UserBundle/Security/OIDC/Client/OpenIDConnectBridge.php:89-104 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.3/docs/authentication/authentication.rst]
 
 B131. Routes: `/s/open_id/login` (starts the flow, clearing previous OIDC state/nonce/code-verifier session keys), `/s/open_id/login_check` (callback; a direct GET without `code` and `state` is a 404) and `/s/open_id/required`. They sit on their own `open_id` firewall (shared `mautic` context) and are `PUBLIC_ACCESS`. With OIDC disabled every `/s/open_id/*` request redirects to `/s/login`. [code: app/bundles/UserBundle/Config/config.php:130-142 @7.x] [code: app/config/security.php:22-31,168-169 @7.x] [code: app/bundles/UserBundle/Controller/SecurityController.php:153-215 @7.x] [code: app/bundles/UserBundle/EventListener/OidcRequestSubscriber.php:56-65 @7.x]
 
@@ -296,7 +296,7 @@ B135. Registration (step 3) fails with distinct messages when registration is of
 
 B136. Links live in `open_id_identifiers` (`user_id` primary key with ON DELETE CASCADE, `subject_id` unique, collation `utf8mb4_bin`): one subject per User and one User per subject. Subject IDs compare case-sensitively; a database match that is not byte-identical is rejected. [code: app/bundles/UserBundle/Entity/OidcSubjectId.php:12-37 @7.x] [code: app/migrations/Version20261022064630.php:25-33 @7.x] [code: app/bundles/UserBundle/Security/OIDC/User/Linker.php:20-33 @7.x] [PR #18148]
 
-B137. With OIDC enabled the User edit form shows an "OpenID Connect identifier" field: entering a value links the User (an identifier linked elsewhere is a field error and the User is not saved); clearing it unlinks. Unlinking does not end an active session. [code: app/bundles/UserBundle/Form/Type/UserType.php:245-300 @7.x] [code: app/bundles/UserBundle/Security/OIDC/User/Linker.php:51-77 @7.x] [docs: github.com/mautic/user-documentation/blob/7.3/docs/authentication/authentication.rst]
+B137. With OIDC enabled the User edit form shows an "OpenID Connect identifier" field: entering a value links the User (an identifier linked elsewhere is a field error and the User is not saved); clearing it unlinks. Unlinking does not end an active session. [code: app/bundles/UserBundle/Form/Type/UserType.php:245-300 @7.x] [code: app/bundles/UserBundle/Security/OIDC/User/Linker.php:51-77 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.3/docs/authentication/authentication.rst]
 
 B138. Login page: with OIDC enabled a "Sign In with OpenID Connect" block follows the username/password form; with OIDC also required a notice precedes it. The password form stays usable. [code: app/bundles/UserBundle/Resources/views/Security/login.html.twig:24-26,79-81 @7.x] [code: app/bundles/UserBundle/EventListener/OidcTemplateSubscriber.php:26-34 @7.x]
 

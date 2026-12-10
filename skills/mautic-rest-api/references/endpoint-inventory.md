@@ -570,7 +570,7 @@ All under `/api/v2`. Unless noted each declares `GetCollection`, `Post`, `Get`, 
 `is_granted(...)` security; ownership-scoped item operations pass `object`.
 [code: app/bundles/ApiBundle/Tests/Functional/OwnershipScopedSecurityMetadataTest.php @7.x] Interactive docs are at
 `/api/v2/docs` (and `/api/v2` in a logged-in browser). [code: app/config/config.php:410-421 @7.x]
-[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/api_v2.html]
+[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/api_v2.rst]
 
 | Methods | Path | Permission | Owning skill | Citation |
 |---|---|---|---|---|
@@ -623,21 +623,21 @@ Rows marked "derived" have no `uriTemplate`; API Platform derives the path from 
 
 - Users delete is the standard `DELETE /api/users/{id}/delete`; the docs show `DELETE /users/ID` with no suffix, which
   matches no route. [code: app/bundles/UserBundle/Config/config.php:79-84 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#delete-user]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/users.rst#delete-user]
 - Campaign export is `GET`; the plugin-extension docs say `POST /api/campaigns/export/{id}`.
   [code: app/bundles/CampaignBundle/Config/config.php:132-134 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/campaigns.html#exporting-via-api]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/campaigns.rst#exporting-via-api]
 - `POST /api/companies/batch/addcontacts` is new in 7.3.0 ([PR #16512]) and is documented in the 8.0 docs and on the
   7.3 docs branch, not in the 7.2 docs. The 8.x branch has it as well.
   [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:122 @7.x] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:127 @8.x]
-  [docs: github.com/mautic/developer-documentation-new/blob/7.3/docs/rest_api/companies.rst]
-  [devdocs: https://devdocs.mautic.org/en/8.0/rest_api/companies.html#batch-add-contacts-to-companies]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.3/docs/rest_api/companies.rst]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/rest_api/companies.rst#batch-add-contacts-to-companies]
 - The Point Group docs write the paths with a leading `/api/`; the routes are the normal `/api/contacts/{contactId}/points/groups...`.
   [code: app/bundles/PointBundle/Config/config.php:91 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/contacts.html#get-all-contact-point-groups-scores]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/contacts.rst#get-all-contact-point-groups-scores]
 - `POST /api/emails/{id}/send` reads `lists`, `limit` and `batch` from the body; the docs call the Segment override
   `listIds` (the PHP library's argument name). [code: app/bundles/EmailBundle/Controller/Api/EmailApiController.php:119-121 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/emails.html]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/emails.rst]
 - Stats `limit` defaults to 100 in code; the docs say 30.
   [code: app/bundles/CoreBundle/Controller/Api/StatsApiController.php:25-32 @7.x]
-  [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/stats.html#get-stats-from-a-table]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/stats.rst#get-stats-from-a-table]

@@ -103,11 +103,11 @@ public function testEditImpliesView(): void
 }
 ```
 
-Based on the implied-level rules. [code: app/bundles/CoreBundle/Security/Permissions/AbstractPermissions.php:214-255 @7.x] On 8.x the constructor takes no `$params`. [devdocs: https://devdocs.mautic.org/en/8.0/plugins/permissions.html#construct]
+Based on the implied-level rules. [code: app/bundles/CoreBundle/Security/Permissions/AbstractPermissions.php:214-255 @7.x] On 8.x the constructor takes no `$params`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/permissions.rst#construct]
 
 ## 6. Running
 
-`bin/phpunit --filter RoleControllerFunctionalTest` (or a path under `app/bundles/UserBundle/Tests`). Functional tests need the test database configured by `.env.test` (`mautictest`, prefix `test_`). See mautic-testing for the full setup. [docs: https://devdocs.mautic.org/en/7.2/development-environment/environments.html]
+`bin/phpunit --filter RoleControllerFunctionalTest` (or a path under `app/bundles/UserBundle/Tests`). Functional tests need the test database configured by `.env.test` (`mautictest`, prefix `test_`). See mautic-testing for the full setup. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/development-environment/environments.rst]
 
 ## 7. Regression tests worth adding
 Rows from the regression catalogue in pr-history.md with no matching test found by one grep of `app/bundles/*/Tests` @7.x:

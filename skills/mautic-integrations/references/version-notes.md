@@ -6,8 +6,8 @@
 - Activity export defaults to `point.gained, form.submitted, email.read` for pre-2.11 BC. Salesforce segment-filter values stay unprefixed for the same reason. [code: plugins/MauticCrmBundle/Integration/CrmAbstractIntegration.php:178-266 @7.x] [code: plugins/MauticCrmBundle/EventListener/LeadListSubscriber.php:32-81 @7.x]
 
 ## Marketplace and Composer (4.x → 7.x)
-- 4.0 introduced a read-only Marketplace. Since 4.2, install/update/remove requires the Composer setting. [docs: https://docs.mautic.org/en/7.2/marketplace/marketplace.html#using-the-mautic-marketplace]
-- Composer install is available since Mautic 4 and is the default install/update method since 5. [docs: https://docs.mautic.org/en/7.2/getting_started/switching_composer.html]
+- 4.0 introduced a read-only Marketplace. Since 4.2, install/update/remove requires the Composer setting. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/marketplace/marketplace.rst#using-the-mautic-marketplace]
+- Composer install is available since Mautic 4 and is the default install/update method since 5. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/switching_composer.rst]
 - `marketplace_registry_url` replaced the older `marketplace_api_base`. [code: app/bundles/MarketplaceBundle/Service/Config.php:34-40 @7.x]
 - `mautic-resource` packages (campaign ZIPs) install without Composer. [code: app/bundles/MarketplaceBundle/Service/ResourceInstaller.php:57-121 @7.x]
 
@@ -58,11 +58,11 @@
 - 7.3.0: Marketplace package details open with a lead-space header (type tag, title, banner). New parameter `marketplace_media_url` and optional registry field `banner_url`; a type that is not plugin, theme or resource is labelled "Other". [PR #18483] [code: app/bundles/MarketplaceBundle/Service/Config.php:46-61 @7.x] [code: app/bundles/MarketplaceBundle/Resources/views/Package/detail.html.twig:122-137 @7.x]
 - 7.2 deprecates the aliases `mautic.integrations.sync.service` and `mautic.integrations.subscriber.controller` in favour of FQCN services. [code: app/bundles/IntegrationsBundle/Config/services.php:91-94 @7.x]
 - 7.2 deprecates the Clearbit alias `mautic.plugin.clearbit.lookup_helper`. [code: plugins/MauticClearbitBundle/Config/services.php:24-25 @7.x]
-- In 7.2 the devdocs still name string service ids (`mautic.integrations.helper`, `mautic.integrations.auth_provider.api_key`...). [devdocs: https://devdocs.mautic.org/en/7.2/plugin_integrations/integrations_authentication.html]
+- In 7.2 the devdocs still name string service ids (`mautic.integrations.helper`, `mautic.integrations.auth_provider.api_key`...). [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_integrations/integrations_authentication.rst]
 
 ## 8.x delta (8.x snapshot pinned in SOURCES.md; unreleased)
-- `IntegrationEvents` is removed (23 constants), and listeners subscribe by event class. New concrete classes: `InternalContactFieldChangesEvent`, `InternalCompanyFieldChangesEvent`, `InternalContactFullReportBuildEvent`, `InternalCompanyFullReportBuildEvent`, `IntegrationToMauticSyncCompletedEvent`, `MauticToIntegrationSyncCompletedEvent`, `ConfigBeforeSaveEvent` and `ConfigAfterSaveEvent`. `InternalContactEvent`, `InternalCompanyEvent`, `CompletedSyncIterationEvent` and `ConfigSaveEvent` become abstract. [PR #17160] [PR #17654] [devdocs: https://devdocs.mautic.org/en/8.0/plugin_integrations/integrations_sync.html#sync-events]
-- `PluginEvents`: 12 constants are converted to class dispatch. `PLUGIN_ON_INTEGRATION_REQUEST`/`RESPONSE` are removed. Responses now arrive in the new `PluginIntegrationResponseEvent`, so a listener type-hinting the request event for responses gets a `TypeError`. [PR #17162] [PR #17625] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
+- `IntegrationEvents` is removed (23 constants), and listeners subscribe by event class. New concrete classes: `InternalContactFieldChangesEvent`, `InternalCompanyFieldChangesEvent`, `InternalContactFullReportBuildEvent`, `InternalCompanyFullReportBuildEvent`, `IntegrationToMauticSyncCompletedEvent`, `MauticToIntegrationSyncCompletedEvent`, `ConfigBeforeSaveEvent` and `ConfigAfterSaveEvent`. `InternalContactEvent`, `InternalCompanyEvent`, `CompletedSyncIterationEvent` and `ConfigSaveEvent` become abstract. [PR #17160] [PR #17654] [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugin_integrations/integrations_sync.rst#sync-events]
+- `PluginEvents`: 12 constants are converted to class dispatch. `PLUGIN_ON_INTEGRATION_REQUEST`/`RESPONSE` are removed. Responses now arrive in the new `PluginIntegrationResponseEvent`, so a listener type-hinting the request event for responses gets a `TypeError`. [PR #17162] [PR #17625] [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst]
 - `plugin.leadpush`: `ON_CAMPAIGN_TRIGGER_ACTION` is replaced by `ON_CAMPAIGN_BATCH_ACTION` with `PendingEvent`. [PR #17162]
 - `AbstractIntegration`:
   - The 2nd constructor argument is `CacheProviderInterface`.
@@ -71,7 +71,7 @@
   - About 18 methods gain `array` return types.
   - `IntegrationEntityModel::logDataSync()` is removed.
   - `AbstractSsoFormIntegration` and `AbstractSsoServiceIntegration` are both removed (no core or bundled integration extended them). The SSO hook is unchanged (`sso_service`/`sso_form` features, `/s/sso_login/{integration}`, `PreAuthenticationEvent`/`FormAuthenticationEvent`); `AuthenticationEvent` types integrations as `UnifiedIntegrationInterface`. A plugin still on `AbstractIntegration` must reproduce the overrides UPGRADE-8.0.md lists. [PR #18118] [code: UPGRADE-8.0.md:507 @8.x]
-  [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst]
 - IntegrationsBundle API:
   - `DefaultConfigFormTrait` is removed.
   - `MappingManualDAO` takes object mappings in its constructor, and `addObjectMapping()` is private.
@@ -79,8 +79,8 @@
   - `FieldHelper` takes `FieldList`.
   - The OAuth credential interfaces `Oauth1aThreeLegged\CredentialsInterface` and `Oauth2ThreeLegged\Credentials\{AccessToken,RefreshToken,State}Interface` are removed.
   - The exceptions `IntegrationMappingException` and `InvalidProviderException` are removed.
-  [PR #17184] [devdocs: https://devdocs.mautic.org/en/8.0/plugin_integrations/integrations_sync.html]
-- The service ids `mautic.integrations.helper*` are removed; use FQCNs. [devdocs: https://devdocs.mautic.org/en/8.0/plugin_integrations/integrations_authentication.html]
+  [PR #17184] [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugin_integrations/integrations_sync.rst]
+- The service ids `mautic.integrations.helper*` are removed; use FQCNs. [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugin_integrations/integrations_authentication.rst]
 - Bundled plugins:
   - Clearbit is removed (service sunset). [PR #17785]
   - `ConnectwiseIntegration`, `HubspotIntegration`, `SalesforceIntegration` and `VtigerIntegration` are `final`, and `CrmAbstractIntegration` gains array return types.
@@ -92,9 +92,9 @@
   - OneSignal (core NotificationBundle) extends `BasicIntegration`; its feature settings move under `featureSettings['integration']` by migration. [PR #18113] [code: app/bundles/NotificationBundle/Integration/OneSignalIntegration.php:10 @8.x] [code: UPGRADE-8.0.md:780-790 @8.x]
   - `MauticSocialBundle` (Facebook, Twitter/X, Instagram, Foursquare, Social Monitoring) is removed. [PR #17473] [code: UPGRADE-8.0.md "Social media integrations" @8.x]
   - `FullContact_Base` becomes abstract.
-  [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
+  [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst]
 - Contact lifecycle listeners move to the generic entity events (8.x delta since the previous snapshot): IntegrationsBundle `LeadSubscriber` (change tracking on save, cleanup on delete at priority 255), PluginBundle `LeadSubscriber` (`integration_entity` cleanup and `lead-error` reset) and the FullContact auto-lookup now receive `Mautic\CoreBundle\Event\EntityPostSave`, `EntityPreDelete` or `EntityPostDelete` and return early unless `getEntity()` is a `Lead`. Company listeners keep `CompanyPostSaveEvent`, `CompanyPreDeleteEvent` and `CompanyPostDeleteEvent`. A plugin that subscribed to `LeadPostSaveEvent` to follow the same saves must switch. [PR #18416] [code: app/bundles/IntegrationsBundle/EventListener/LeadSubscriber.php:46-53,98-114 @8.x] [code: app/bundles/PluginBundle/EventListener/LeadSubscriber.php:26-37,54-65 @8.x] [code: UPGRADE-8.0.md:756-765 @8.x]
 - `AbstractIntegration::getMauticLead()` and its overrides in `CrmAbstractIntegration` and `HubspotIntegration` type `$data` as `array|string` (an object now throws) and return `?Lead`; `prepareFieldsForSync()` types `$object` as `array|string|null`, `CrmAbstractIntegration::limitString()` types `$value`, and `SalesforceApi::getCampaignMembers()` types `$modifiedSince` as `?string`. [PR #18305] [PR #18386] [code: app/bundles/PluginBundle/Integration/AbstractIntegration.php:1651 @8.x] [code: UPGRADE-8.0.md:2029-2033 @8.x]
 - Plugin routes stay in `Config/config.php` `routes`; only core moves to `#[Route]` attributes. [PR #17169] [PR #17222]
 - 7.2.2 and the 7.x work up to 2026-11-16 are merged into 8.x. [PR #18036] [PR #18236] The three 7.3.0 UI changes merged to 7.x in December 2026 (Plugins card grid, grouped sections, Marketplace banner header) are part of 8.x but not on the 8.x snapshot yet (forward merge pending): the snapshot's Plugins grid still shows the single list and its `Service/Config.php` does not yet carry `marketplace_media_url`. [PR #18479] [PR #18480] [PR #18483] [code: app/bundles/PluginBundle/Resources/views/Integration/grid.html.twig:60-84 @8.x] [code: app/bundles/MarketplaceBundle/Service/Config.php:11-15 @8.x] UPGRADE-8.0.md contradicts itself about `IntegrationEvents`: one entry says the class is removed entirely, another that its constants "are kept for backwards compatibility". The code shows `IntegrationEvents.php` deleted; follow the code. [code: UPGRADE-8.0.md:102 @8.x] [code: UPGRADE-8.0.md:862 @8.x]
-- Porting rule for plugins that target both 7.x and 8.x: never reference `IntegrationEvents::` unguarded; check with `defined()`/`class_exists()`. [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html]
+- Porting rule for plugins that target both 7.x and 8.x: never reference `IntegrationEvents::` unguarded; check with `defined()`/`class_exists()`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst]

@@ -196,7 +196,7 @@ AJAX endpoints:
 | `track_asset_downloads` | `true` | new in 7.3.0; defined in PageBundle; UI: Tracking Settings > "Track asset downloads"; starting value of a new Asset's `trackDownloads` |
 | `aggregate_analytics` | `true` | new in 7.3.0; defined in PageBundle; UI: Tracking Settings > "Record aggregate analytics"; when false the download counters stop |
 
-[code: app/bundles/AssetBundle/Config/config.php:59-64 @7.x] [code: app/bundles/AssetBundle/Form/Type/ConfigType.php:18-65 @7.x] [code: app/bundles/AssetBundle/Controller/AssetController.php:59-63 @7.x] [code: app/bundles/PageBundle/Config/config.php:106-107 @7.x] [code: app/bundles/PageBundle/Form/Type/ConfigTrackingPageType.php:69-90 @7.x] [docs: https://docs.mautic.org/en/7.2/components/assets.html#using-remote-assets]
+[code: app/bundles/AssetBundle/Config/config.php:59-64 @7.x] [code: app/bundles/AssetBundle/Form/Type/ConfigType.php:18-65 @7.x] [code: app/bundles/AssetBundle/Controller/AssetController.php:59-63 @7.x] [code: app/bundles/PageBundle/Config/config.php:106-107 @7.x] [code: app/bundles/PageBundle/Form/Type/ConfigTrackingPageType.php:69-90 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/components/assets.rst#using-remote-assets]
 
 ## 6. Permissions
 

@@ -27,7 +27,7 @@ All statements describe the 7.x snapshot pinned in SOURCES.md unless marked. Cod
 
 1.2 Membership is the table `lead_lists_leads`. Its primary key is (`leadlist_id`, `lead_id`). It has `date_added`, `manually_added` and `manually_removed`. Both foreign keys use `ON DELETE CASCADE` [code: app/bundles/LeadBundle/Entity/ListLead.php:49-68 @7.x].
 
-1.3 "Dynamic" Segment means one with filters. "Static" Segment means one with no filters, where membership comes only from explicit add/remove. Both types accept manual changes [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#static-segments] [code: app/bundles/LeadBundle/Segment/ContactSegmentService.php:32-41 @7.x].
+1.3 "Dynamic" Segment means one with filters. "Static" Segment means one with no filters, where membership comes only from explicit add/remove. Both types accept manual changes [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#static-segments] [code: app/bundles/LeadBundle/Segment/ContactSegmentService.php:32-41 @7.x].
 
 1.4 `needsRebuild()` returns false when the Segment has no filters or is unpublished. Otherwise it returns true when the Segment was never built or when `dateModified >= lastBuiltDate` [code: app/bundles/LeadBundle/Entity/LeadList.php:329-342 @7.x].
 
@@ -47,7 +47,7 @@ All statements describe the 7.x snapshot pinned in SOURCES.md unless marked. Cod
 
 2.3 The first filter's glue is always treated as `and` [code: app/bundles/LeadBundle/Entity/LeadList.php:511-519 @7.x].
 
-2.4 Consecutive filters are ANDed. An `or` filter closes the current AND-group and opens a new one, so `A and B or C and D` = `(A AND B) OR (C AND D)`. There is no explicit parenthesis support [code: app/bundles/LeadBundle/Segment/Query/QueryBuilder.php:386-426 @7.x] [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#configuring-segment-filters].
+2.4 Consecutive filters are ANDed. An `or` filter closes the current AND-group and opens a new one, so `A and B or C and D` = `(A AND B) OR (C AND D)`. There is no explicit parenthesis support [code: app/bundles/LeadBundle/Segment/Query/QueryBuilder.php:386-426 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#configuring-segment-filters].
 
 2.5 Before SQL is built, consecutive `or`-glued `=` filters on the same object and field merge into one `in` filter. An `and` filter that follows such a group pops the last OR-ed filter back out. Date and datetime filters are never merged [code: app/bundles/LeadBundle/Segment/ContactSegmentFilterFactory.php:106-176 @7.x].
 
@@ -116,7 +116,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 4.1 The static contact filters and the behaviours group are offered only when `isForSegmentation()` is true. The static filters are `date_added`, `date_identified`, `last_active`, `date_modified`, `owner_id`, `points`, `campaign`, `device_*`, `dnc_*`, `stage`, `globalcategory` and `utm_*`. `isForSegmentation()` is true on the segment form, on the `mautic_api_lists*` routes and in the filter AJAX action. Dynamic Content gets only custom fields, `leadlist` and `tags` [code: app/bundles/LeadBundle/EventListener/FilterOperatorSubscriber.php:130-536 @7.x] [code: app/bundles/LeadBundle/Event/LeadListFiltersChoicesEvent.php:91-109 @7.x].
 
-4.2 Contact and company fields appear as filters only when they are set "Available for Segments" [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#configuring-segment-filters].
+4.2 Contact and company fields appear as filters only when they are set "Available for Segments" [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#configuring-segment-filters].
 
 4.3 Filter choices are grouped by object (`lead`, `company`, `company_all`, `behaviors`, `groups`), sorted by label and cached per model instance [code: app/bundles/LeadBundle/Model/ListModel.php:303-338 @7.x].
 
@@ -154,7 +154,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 - an anniversary: `birthday`/`anniversary`, optionally with a modifier;
 - otherwise, an absolute date.
 
-6.2 Named strings are stored in English and translated for display. Absolute datetimes are converted from the user's timezone to UTC on save [code: app/bundles/LeadBundle/Form/DataTransformer/FieldFilterTransformer.php:44-134 @7.x]. Evaluation does not depend on UI language [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#date-options].
+6.2 Named strings are stored in English and translated for display. Absolute datetimes are converted from the user's timezone to UTC on save [code: app/bundles/LeadBundle/Form/DataTransformer/FieldFilterTransformer.php:44-134 @7.x]. Evaluation does not depend on UI language [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#date-options].
 
 6.3 "Now" is UTC for `datetime` fields and `default_timezone` for `date` fields [code: app/bundles/LeadBundle/Segment/Decorator/Date/TimezoneResolver.php:20-38 @7.x]. Relative intervals are formatted with `toUtcString()` [code: app/bundles/LeadBundle/Segment/Decorator/Date/Other/DateRelativeInterval.php:91 @7.x]. Named ranges and anniversaries use `toLocalString()` [code: app/bundles/LeadBundle/Segment/Decorator/Date/DateOptionAbstract.php:106 @7.x] [code: app/bundles/LeadBundle/Segment/Decorator/Date/Other/DateAnniversary.php:61 @7.x].
 
@@ -175,7 +175,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 - inLast: `BETWEEN '<now-N> 00:00:00' AND '<today> 23:59:59'`.
 - inNext: `BETWEEN '<today> 00:00:00' AND '<now+N> 23:59:59'`.
 
-6.9 For `inLast`/`inNext`, the form accepts only positive whole numbers. The documented units are days, months and years [code: app/bundles/LeadBundle/Tests/Controller/ListControllerFunctionalTest.php @7.x] [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#in-the-last-and-in-the-next].
+6.9 For `inLast`/`inNext`, the form accepts only positive whole numbers. The documented units are days, months and years [code: app/bundles/LeadBundle/Tests/Controller/ListControllerFunctionalTest.php @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#in-the-last-and-in-the-next].
 
 6.10 Absolute date values must parse as `Y-m-d`, `Y-m-d H:i` or `Y-m-d H:i:s`. Otherwise the form error `mautic.lead.segment.date_invalid` is raised. Values with `%` and pattern operators are exempt [code: app/bundles/LeadBundle/Validator/Constraints/SegmentDateValidator.php:24-63 @7.x].
 
@@ -209,7 +209,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 - `stage` → `leads.stage_id`.
 - Point groups → `point_group_contact_score.score` [code: app/bundles/PointBundle/EventListener/SegmentFilterSubscriber.php:63-80 @7.x].
 
-7.4 Aggregate filters use `EXISTS (SELECT func(...) … HAVING func <op> :p)`. `SUM` is wrapped in `COALESCE(…, 0)` [code: app/bundles/LeadBundle/Segment/Query/Filter/ForeignFuncFilterQueryBuilder.php:21-128 @7.x]. Behaviour date filters therefore evaluate the most recent occurrence [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#configuring-segment-filters].
+7.4 Aggregate filters use `EXISTS (SELECT func(...) … HAVING func <op> :p)`. `SUM` is wrapped in `COALESCE(…, 0)` [code: app/bundles/LeadBundle/Segment/Query/Filter/ForeignFuncFilterQueryBuilder.php:21-128 @7.x]. Behaviour date filters therefore evaluate the most recent occurrence [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#configuring-segment-filters].
 
 7.5 DNC filters (Do Not Contact) [code: app/bundles/LeadBundle/Segment/DoNotContact/DoNotContactParts.php:15-28 @7.x] [code: app/bundles/LeadBundle/Segment/Query/Filter/DoNotContactFilterQueryBuilder.php:22-52 @7.x]:
 - The suffix selects the reason: `_manual` → MANUAL, `_bounced` → BOUNCED, anything else → UNSUBSCRIBED.
@@ -221,7 +221,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 7.7 `sessions` counts page hits that have no email/redirect id and no other hit by the same Contact in the preceding 30 minutes [code: app/bundles/LeadBundle/Segment/Query/Filter/SessionsFilterQueryBuilder.php:15-63 @7.x].
 
-7.8 UTM filters match any value ever recorded on the Contact, not only the latest one [docs: https://docs.mautic.org/en/7.2/utm_tags/utm_tags_segment_filters.html#create-segment-filters] [code: app/bundles/LeadBundle/Services/ContactSegmentFilterDictionary.php:243-262 @7.x].
+7.8 UTM filters match any value ever recorded on the Contact, not only the latest one [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/utm_tags/utm_tags_segment_filters.rst#create-segment-filters] [code: app/bundles/LeadBundle/Services/ContactSegmentFilterDictionary.php:243-262 @7.x].
 
 7.9 `integration_campaigns` LEFT JOINs `integration_entity`. The CRM plugin pulls campaign members before each rebuild via `LIST_PRE_PROCESS_LIST` [code: app/bundles/LeadBundle/Segment/Query/Filter/IntegrationCampaignFilterQueryBuilder.php:19-57 @7.x] [code: plugins/MauticCrmBundle/EventListener/LeadListSubscriber.php:86-119 @7.x].
 
@@ -255,7 +255,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 - Form action.
 - Point trigger.
 
-9.5 Docs: once a Contact is manually added or removed, the Segment's filters no longer apply to that Contact [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#batch-changes].
+9.5 Docs: once a Contact is manually added or removed, the Segment's filters no longer apply to that Contact [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/manage_contacts.rst#batch-changes].
 
 9.6 Lists that do not exist are skipped silently [code: app/bundles/LeadBundle/Model/ListModel.php:703-706 @7.x].
 
@@ -306,7 +306,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 10.14 Since 5.0, the Segment rebuild does not update Campaign membership [code: UPGRADE-5.0.md:55 @7.x].
 
-10.15 The repo states no recommended cron interval. The docs say Segments rebuild "as often as the Segment cron job fires" [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#configuring-segment-filters].
+10.15 The repo states no recommended cron interval. The docs say Segments rebuild "as often as the Segment cron job fires" [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#configuring-segment-filters].
 
 10.16 Other commands [code: app/bundles/LeadBundle/Command/SegmentCountCacheCommand.php:34-49 @7.x] [code: app/bundles/LeadBundle/Command/DeleteLeadListsCommand.php:47-87 @7.x] [code: app/bundles/LeadBundle/Command/SegmentStatCommand.php:32-52 @7.x]:
 - `lead:list:count-cache-update` recounts published Segments that carry a recount marker.
@@ -328,7 +328,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 - The publish toggle, via `RecordCanNotUnpublishException`.
 - The API, which returns 422.
 
-11.5 Deleting such a Segment is refused with dependency errors. Batch delete deletes the rest. A set whose only dependents are inside the set can be deleted [code: app/bundles/LeadBundle/Model/ListModel.php:166-208 @7.x] [code: app/bundles/LeadBundle/Model/ListModel.php:1349-1398 @7.x]. The docs date this check to Mautic 4 [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#deleting-or-deactivating-a-segment].
+11.5 Deleting such a Segment is refused with dependency errors. Batch delete deletes the rest. A set whose only dependents are inside the set can be deleted [code: app/bundles/LeadBundle/Model/ListModel.php:166-208 @7.x] [code: app/bundles/LeadBundle/Model/ListModel.php:1349-1398 @7.x]. The docs date this check to Mautic 4 [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#deleting-or-deactivating-a-segment].
 
 11.6 The detail page lists dependants: emails, campaigns, segments, reports, forms and point triggers [code: app/bundles/LeadBundle/Segment/Stat/SegmentDependencies.php:24-50 @7.x].
 
@@ -368,7 +368,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 13.5 Non-global Segments are visible only to their creator or to users with `viewother`. Preference-centre listing requires both published and `is_preference_center` [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:105-139 @7.x] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:276-290 @7.x].
 
-13.6 Search commands on the Segment list: `is:global`, `is:published`, `is:unpublished`, `is:mine`, `name:`, `category:`, `filters_field:<alias>` and project, plus since 7.3.0 `is:dynamic` and `is:static` (filters empty, serialised `[]` or serialised `null` = static) [PR #18073] and `is:preference` (`is_preference_center`) [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:489-624 @7.x]. The 7.2 docs list only `ids:`, `is:global`, `name:` and `category:` [docs: https://docs.mautic.org/en/7.2/search/search_operators.html#companies-search-filters]; the 7.3 docs add `is:dynamic`, `is:static` and `is:preference` [docs: github.com/mautic/user-documentation/blob/7.3/docs/search/search_operators.rst].
+13.6 Search commands on the Segment list: `is:global`, `is:published`, `is:unpublished`, `is:mine`, `name:`, `category:`, `filters_field:<alias>` and project, plus since 7.3.0 `is:dynamic` and `is:static` (filters empty, serialised `[]` or serialised `null` = static) [PR #18073] and `is:preference` (`is_preference_center`) [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:489-624 @7.x]. The 7.2 docs list only `ids:`, `is:global`, `name:` and `category:` [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/search/search_operators.rst#companies-search-filters]; the 7.3 docs add `is:dynamic`, `is:static` and `is:preference` [docs: https://github.com/mautic/user-documentation/blob/7.3/docs/search/search_operators.rst].
 
 13.7 Permissions are `lead:lists:{viewown,viewother,editown,editother,create,deleteown,deleteother,full}` [code: app/bundles/LeadBundle/Security/Permissions/LeadPermissions.php:11-45 @7.x].
 
@@ -388,7 +388,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 ## 15. REST API
 
-15.1 Endpoints under `/api/segments` [code: app/bundles/LeadBundle/Config/config.php:216-240 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/segments.html]:
+15.1 Endpoints under `/api/segments` [code: app/bundles/LeadBundle/Config/config.php:216-240 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/segments.rst]:
 - `GET /segments` returns `total` plus `lists`, keyed by id.
 - `GET /segments/{id}` returns a `list` object.
 - `POST /segments/new`.
@@ -405,7 +405,7 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 15.4 `GET /contacts/list/segments` returns the Segments available to the user. `GET /contacts/{id}/segments` returns one Contact's Segments [code: app/bundles/LeadBundle/Config/config.php:190-219 @7.x].
 
-15.5 For `inLast`/`inNext`, `properties.filter` is `{interval, unit}` [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/segments.html#in-the-last-and-in-the-next-filter].
+15.5 For `inLast`/`inNext`, `properties.filter` is `{interval, unit}` [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/segments.rst#in-the-last-and-in-the-next-filter].
 
 15.6 An API Platform resource also exists at `/api/segments` with `segment:read/write` groups [code: app/bundles/LeadBundle/Entity/LeadList.php:29-48 @7.x].
 
@@ -423,20 +423,20 @@ Source: `OperatorListTrait` type map, `TypeOperatorSubscriber`, `FilterOperatorS
 
 ## 17. Open questions and doc discrepancies
 
-17.1 Docs operator labels vs keys: the docs' "contains honours %" describes operator `like` (UI "contains"). The docs' "in list" is operator `contains`. Both agree with the code once the labels are mapped [code: app/bundles/LeadBundle/Segment/Decorator/BaseDecorator.php:92-102 @7.x] [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#matching-part-of-a-string].
+17.1 Docs operator labels vs keys: the docs' "contains honours %" describes operator `like` (UI "contains"). The docs' "in list" is operator `contains`. Both agree with the code once the labels are mapped [code: app/bundles/LeadBundle/Segment/Decorator/BaseDecorator.php:92-102 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#matching-part-of-a-string].
 
-17.2 The docs say contains/doesn't contain are not supported on date fields. The code offers them, as string matching on the stored value [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#operators].
+17.2 The docs say contains/doesn't contain are not supported on date fields. The code offers them, as string matching on the stored value [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#operators].
 
-17.3 The REST docs' operator table is incomplete: it lacks `regexp`, `startsWith`, `endsWith`, `contains`, `in_all` and the empty operators. Use §4 [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/segments.html#common-operators-by-field-type].
+17.3 The REST docs' operator table is incomplete: it lacks `regexp`, `startsWith`, `endsWith`, `contains`, `in_all` and the empty operators. Use §4 [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/segments.rst#common-operators-by-field-type].
 
 17.4 The REST docs name the bulk-add key `contactIds`, but the code reads `ids` [code: app/bundles/LeadBundle/Controller/Api/ListApiController.php:186 @7.x].
 
 17.5 The REST docs say `isGlobal` defaults to restricted. The entity default is `true` [code: app/bundles/LeadBundle/Entity/LeadList.php:105 @7.x]. Unresolved.
 
-17.6 The 7.2 docs describe primary-company filters only. `company_all` is new in 7.3.0 ([PR #15800]) and the 7.3 and 8.0 docs describe it [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#configuring-segment-filters] [docs: github.com/mautic/user-documentation/blob/7.3/docs/segments/manage_segments.rst].
+17.6 The 7.2 docs describe primary-company filters only. `company_all` is new in 7.3.0 ([PR #15800]) and the 7.3 and 8.0 docs describe it [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#configuring-segment-filters] [docs: https://github.com/mautic/user-documentation/blob/7.3/docs/segments/manage_segments.rst].
 
 17.7 Named ranges on `datetime` fields in non-UTC installs, and the week ranges' use of local midnight, are untested [code: app/bundles/LeadBundle/Segment/Decorator/Date/Week/DateWeekThis.php:13 @7.x].
 
 17.8 `getLists($user)` composes `(published AND global) OR createdBy = user`. It may return unpublished own lists. This is inferred from the query composition [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:112-121 @7.x].
 
-17.9 Docs date examples: "equal to last week" in the docs reads like "this week". With today = 2022-03-05, "anniversary -1 month" → 02-04 looks off by one [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#date-options]. Code: weeks run Monday to Sunday (§6.4).
+17.9 Docs date examples: "equal to last week" in the docs reads like "this week". With today = 2022-03-05, "anniversary -1 month" → 02-04 looks off by one [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#date-options]. Code: weeks run Monday to Sunday (§6.4).

@@ -131,11 +131,11 @@ Source: [code: app/bundles/CampaignBundle/Config/config.php:8-74 @7.x]. AJAX: `u
 ## 7. REST API
 | Method | Path | Notes | Source |
 |---|---|---|---|
-| GET | `/api/campaigns` | params `search`, `start`, `limit`, `orderBy`, `orderByDir`, `published` (not `publishedOnly`), `minimal`, `withContactCounts` | [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:167 @7.x] [code: app/bundles/CampaignBundle/Controller/Api/CampaignApiController.php:90-91 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/campaigns.html#list-campaigns] |
-| GET | `/api/campaigns/{id}` | campaign with events keyed by id | [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/campaigns.html#get-campaign] |
+| GET | `/api/campaigns` | params `search`, `start`, `limit`, `orderBy`, `orderByDir`, `published` (not `publishedOnly`), `minimal`, `withContactCounts` | [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:167 @7.x] [code: app/bundles/CampaignBundle/Controller/Api/CampaignApiController.php:90-91 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/campaigns.rst#list-campaigns] |
+| GET | `/api/campaigns/{id}` | campaign with events keyed by id | [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/campaigns.rst#get-campaign] |
 | POST | `/api/campaigns/new` | needs `events` and `lists` or `forms` | [code: app/bundles/CampaignBundle/Controller/Api/CampaignApiController.php:180-194 @7.x] |
 | PUT/PATCH | `/api/campaigns/{id}/edit` | PUT deletes missing events/sources; events need `id` | [code: app/bundles/CampaignBundle/Controller/Api/CampaignApiController.php:195-219 @7.x] |
-| DELETE | `/api/campaigns/{id}/delete` | | [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/campaigns.html] |
+| DELETE | `/api/campaigns/{id}/delete` | | [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/campaigns.rst] |
 | GET | `/api/campaigns/{id}/contacts` | memberships | [code: app/bundles/CampaignBundle/Controller/Api/CampaignApiController.php:325 @7.x] |
 | POST | `/api/campaigns/{id}/contact/{leadId}/add` / `remove` | `{"success":1}`; needs Contact edit permission | [code: app/bundles/CampaignBundle/Controller/Api/CampaignApiController.php:124-172 @7.x] |
 | POST | `/api/campaigns/clone/{campaignId}` | | [code: app/bundles/CampaignBundle/Controller/Api/CampaignApiController.php:367-400 @7.x] |
@@ -157,7 +157,7 @@ Campaign and Event are also API Platform resources [code: app/bundles/CampaignBu
 | `mautic:campaigns:summarize` | `--batch-limit/-l` (hours, 1), `--max-hours`, `--rebuild` | moderated | [code: app/bundles/CampaignBundle/Command/SummarizeCommand.php:37-61 @7.x] |
 | `mautic:campaign:delete-event-logs` | arg `campaign_event_ids`, `--campaign-id/-i` | none | [code: app/bundles/CampaignBundle/Command/CampaignDeleteEventLogsCommand.php:49-66 @7.x] |
 | `mautic:campaigns:resume-stuck` | arg `campaign-id`, `--dry-run`, `--min-contact-id`, `--max-contact-id`, `--batch-limit/-l` (100) | none | [code: app/bundles/CampaignBundle/Command/ResumeStuckCampaignCommand.php:57-277 @7.x] |
-| `mautic:entity:export --entity=campaign --id= [--zip-file --path=] [--json-only]`, `mautic:entity:import --entity=campaign --file= --user=` | CoreBundle commands | — | [docs: https://docs.mautic.org/en/7.2/campaigns/exporting_campaigns.html#using-the-command-line] [docs: https://docs.mautic.org/en/7.2/campaigns/importing_campaigns.html#using-the-command-line] |
+| `mautic:entity:export --entity=campaign --id= [--zip-file --path=] [--json-only]`, `mautic:entity:import --entity=campaign --file= --user=` | CoreBundle commands | — | [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/campaigns/exporting_campaigns.rst#using-the-command-line] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/campaigns/importing_campaigns.rst#using-the-command-line] |
 
 Moderated commands add `--bypass-locking`, `--timeout`, `--lock_mode` (`pid`|`flock`|`redis`) [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:56-73 @7.x].
 
@@ -186,6 +186,6 @@ Source: [code: app/bundles/CampaignBundle/Config/config.php:160-179 @7.x]. Env `
 See `test-patterns.md`. Directory `app/bundles/CampaignBundle/Tests/` [code: app/bundles/CampaignBundle/Tests @7.x].
 
 ## 12. Extension hooks
-- `CAMPAIGN_ON_BUILD` / `CampaignBuilderEvent` to register types; registration keys `label`, `batchEventName` | `eventName`, `description`, `formType`, `formTypeOptions`, `formTypeCleanMasks`, `formTheme`, `template`, `timelineTemplate`, `connectionRestrictions`, `channel`, `channelIdField`; duplicate key → `KeyAlreadyRegisteredException` [code: app/bundles/CampaignBundle/Event/CampaignBuilderEvent.php:50-196 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/campaigns.html#campaign-action-definition].
+- `CAMPAIGN_ON_BUILD` / `CampaignBuilderEvent` to register types; registration keys `label`, `batchEventName` | `eventName`, `description`, `formType`, `formTypeOptions`, `formTypeCleanMasks`, `formTheme`, `template`, `timelineTemplate`, `connectionRestrictions`, `channel`, `channelIdField`; duplicate key → `KeyAlreadyRegisteredException` [code: app/bundles/CampaignBundle/Event/CampaignBuilderEvent.php:50-196 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/campaigns.rst#campaign-action-definition].
 - `CAMPAIGN_ON_TRIGGER` veto, membership events, scheduled/executed/failed events, `EventPreview`, `MaxAllowedRecordsReachedInSingleProcessEvent`, `JobExtendTimeEvent` [code: app/bundles/CampaignBundle/CampaignEvents.php:20-248 @7.x].
 - Services are autowired; legacy `mautic.campaign.*` ids are aliases [code: app/bundles/CampaignBundle/Config/services.php:9-72 @7.x].

@@ -17,13 +17,13 @@ flagged inline; the full 8.x guide is [upgrade-to-8.md](upgrade-to-8.md).
 
 UB-A1. Updating is CLI-only on 7.x. `UPGRADE-7.0.md` removed the browser updater; `CoreBundle/Controller/UpdateController.php` exists at tags 4.4.0, 5.0.0 and 6.0.0 and is absent from 7.0.0 [code: UPGRADE-7.0.md:9 @7.x] [code: git ls-tree 6.0.0 / 7.0.0].
 
-UB-A2. There are two supported update methods: the non-Composer CLI updater (`mautic:update:find`, `mautic:update:apply`, `mautic:update:apply --finish`) and Composer (`composer update` of `mautic/*` packages) [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html].
+UB-A2. There are two supported update methods: the non-Composer CLI updater (`mautic:update:find`, `mautic:update:apply`, `mautic:update:apply --finish`) and Composer (`composer update` of `mautic/*` packages) [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_update_mautic.rst].
 
 UB-A3. The Configuration setting "Update Mautic through Composer [BETA]" stores `composer_updates` (default `false`) [code: app/bundles/CoreBundle/Config/config.php:807 @7.x] [code: app/bundles/CoreBundle/Form/Type/ConfigType.php:160-171 @7.x].
 
 UB-A4. When `composer_updates` is `true`, `mautic:update:apply` prints "You have Composer updates enabled. This means that you can only update Mautic through the 'composer update' command…" and returns FAILURE. The check runs before the `--finish` branch, so `--finish` is refused too [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:84-88 @7.x] [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:143 @7.x].
 
-UB-A5. `composer_updates = true` is a prerequisite for installing and updating Plugins through the Marketplace; the Marketplace is not compatible with ZIP installs [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:242 @7.x] [docs: https://docs.mautic.org/en/7.2/getting_started/switching_composer.html].
+UB-A5. `composer_updates = true` is a prerequisite for installing and updating Plugins through the Marketplace; the Marketplace is not compatible with ZIP installs [code: app/bundles/CoreBundle/Translations/en_US/messages.ini:242 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/switching_composer.rst].
 
 UB-A6. Admin users get an in-app "update available" notification. It is checked at most once per session per hour and shown at most once per session per version [code: app/bundles/CoreBundle/Model/NotificationModel.php:168-203 @7.x].
 
@@ -97,7 +97,7 @@ UB-D9. Migration counts per release: 7.0.0 added 33 migrations vs 6.0.0; 7.1.0 a
 
 UB-D10. 8.x has the 7.x migrations up to `Version20261029120000`. The three that 7.3.0 added after the forward merge of 2026-11-16 (`Version20261028145757`, `Version20261113100000`, `Version20261119000000`) are part of 8.x too but not on the 8.x snapshot yet (forward merge pending) [code: git diff --name-status 7.3.0 upstream/8.x -- app/migrations @8.x] [PR #18236]. It adds three of its own: `Version20260814141635` (drops `forms.form_type`), `Version20261109120000` (moves OneSignal settings under `featureSettings['integration']`) and `Version20261111164904` (copies `form_fields.lead_field` into `mapped_field`, then drops it). It also edits many existing migrations for DBAL 4 and typed constants; 8.x CI fails if an existing table changes shape and runs `doctrine:schema:validate` [code: app/migrations/ @7.x vs @8.x] [PR #17082] [PR #18113] [PR #18158] [PR #17407] [PR #17346].
 
-UB-D11. Plugins do not use `app/migrations`. A plugin bundle extending `Mautic\IntegrationsBundle\Bundle\AbstractPluginBundle` gets its `Migrations/` run by `IntegrationsBundle\Migration\Engine` on install/upgrade; each migration's `isApplicable(Schema)` must return false once applied [devdocs: https://devdocs.mautic.org/en/7.2/plugins/database.html#plugin-schema-migrations].
+UB-D11. Plugins do not use `app/migrations`. A plugin bundle extending `Mautic\IntegrationsBundle\Bundle\AbstractPluginBundle` gets its `Migrations/` run by `IntegrationsBundle\Migration\Engine` on install/upgrade; each migration's `isApplicable(Schema)` must return false once applied [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/database.rst#plugin-schema-migrations].
 
 UB-D12. Removing a core migration is a BC note: 7.0 removed `Version20230522141144` (Citrix); admins may drop `plugin_citrix_events` by hand [code: UPGRADE-7.0.md @7.x].
 
@@ -120,17 +120,17 @@ UB-E2. If phase 2 fails in `UpdateSchemaStep`, the files are new and the schema 
 
 UB-E3. If phase 1 succeeded but `--finish` was never run, translations, migrations and finalisation are pending; run `mautic:update:apply --finish` (non-Composer installs) or `doctrine:migrations:migrate` [code: app/bundles/CoreBundle/Update/StepProvider.php:33-60 @7.x].
 
-UB-E4. The documented recovery order is: clear cache (`cache:clear` or `rm -rf var/cache`); `mautic:update:find` / `mautic:update:apply`; `doctrine:migration:status` then `doctrine:migration:migrate`; finally replace files by hand keeping `config/local.php`, `media/files`, `plugins`, `themes`, `translations` [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html#ssh-access-is-available].
+UB-E4. The documented recovery order is: clear cache (`cache:clear` or `rm -rf var/cache`); `mautic:update:find` / `mautic:update:apply`; `doctrine:migration:status` then `doctrine:migration:migrate`; finally replace files by hand keeping `config/local.php`, `media/files`, `plugins`, `themes`, `translations` [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/troubleshooting.rst#ssh-access-is-available].
 
 UB-E5. The KB adds `doctrine:schema:update --force` after migrations, with `--dump-sql` to preview, and `--force --complete` as a last resort that drops custom DB objects and the `migrations` table, after which `doctrine:migrations:migrate` must run [kb: https://kb.mautic.org/article/understanding-migrations-and-schema-update-with-doctrine-in-mautic.html]. Treat `--complete` as destructive.
 
-UB-E6. Run update commands as the web-server user, never root; Doctrine proxy "failed to open stream" errors in `var/cache/prod/doctrine/orm/Proxies` usually mean files were written by a different user [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#running-update-commands-as-the-web-server-user] [docs: https://docs.mautic.org/en/7.2/troubleshooting/file_ownership_permissions.html].
+UB-E6. Run update commands as the web-server user, never root; Doctrine proxy "failed to open stream" errors in `var/cache/prod/doctrine/orm/Proxies` usually mean files were written by a different user [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_update_mautic.rst#running-update-commands-as-the-web-server-user] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/file_ownership_permissions.rst].
 
-UB-E7. Failed updates usually stem from under-resourced hosting; `Allowed memory size … exhausted` needs a higher `memory_limit`; `Class 'ZipArchive' not found` means the zip extension is missing [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html].
+UB-E7. Failed updates usually stem from under-resourced hosting; `Allowed memory size … exhausted` needs a higher `memory_limit`; `Class 'ZipArchive' not found` means the zip extension is missing [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/troubleshooting.rst].
 
 UB-E8. ZIP errors map to specific messages: `archive_zip_corrupt`, `archive_no_such_file`, `archive_not_valid_zip`, `archive_could_not_open`, `archive_file_exists` [code: app/bundles/CoreBundle/Update/Step/InstallNewFilesStep.php:109-140 @7.x].
 
-UB-E9. Always take a tested backup (files and DB, restored in a test environment) before updating [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html].
+UB-E9. Always take a tested backup (files and DB, restored in a test environment) before updating [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_update_mautic.rst].
 
 ## F. Release metadata, versions and plugin gating
 

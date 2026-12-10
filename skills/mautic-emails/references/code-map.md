@@ -25,7 +25,7 @@ All paths are repo-relative at the 7.x snapshot pinned in SOURCES.md. EmailBundl
 | `EmailReply` | `email_stat_replies` | UUID, `stat_id` (CASCADE), `date_replied`, `message_id` | [code: app/bundles/EmailBundle/Entity/EmailReply.php:17-41 @7.x] |
 | `EmailDraft` | `emails_draft` | `email_id` (1:1), `html`, `template`, `public_preview` | [code: app/bundles/EmailBundle/Entity/EmailDraft.php:27-47 @7.x] |
 | (LeadBundle) `DoNotContact` | `lead_donotcontact` | `channel` `email`, `reason` 1 UNSUBSCRIBED / 2 BOUNCED / 3 MANUAL, `channel_id`, `comments` | [code: app/bundles/LeadBundle/Entity/DoNotContact.php:17-91 @7.x] |
-| Other tables used | `message_queue`, `lead_frequencyrules`, `lead_lists_leads`, `lead_categories`, `page_redirects`, `channel_url_trackables`, `page_hits`, `messenger_messages` (Doctrine transport) | | [code: app/bundles/PageBundle/Entity/Hit.php:141-169 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#how-to-enable-the-queuing] |
+| Other tables used | `message_queue`, `lead_frequencyrules`, `lead_lists_leads`, `lead_categories`, `page_redirects`, `channel_url_trackables`, `page_hits`, `messenger_messages` (Doctrine transport) | | [code: app/bundles/PageBundle/Entity/Hit.php:141-169 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#how-to-enable-the-queuing] |
 
 ## 2. Services and models
 

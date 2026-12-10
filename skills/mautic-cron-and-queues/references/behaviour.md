@@ -18,15 +18,15 @@ analysed tree has no `vendor/`. Per-command details (options, exit codes) are in
 A1. Mautic has no built-in scheduler. Segment rebuilds, Campaign membership, Campaign events, Segment Email/SMS
 broadcasts, background imports/exports and queued Webhooks only progress when their console command runs. Without
 cron jobs "nothing will happen in Mautic". [kb: https://kb.mautic.org/article/getting-started-with-mautic.html]
-[docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst]
 
 A2. Cron jobs must be added manually. The docs "HIGHLY" recommend staggering the three required jobs so they do not
 start in the same minute; the example is `0,15,30,45` segments:update, `5,20,35,50` campaigns:update,
-`10,25,40,55` campaigns:trigger. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html]
+`10,25,40,55` campaigns:trigger. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst]
 
 A3. The docs give only these other frequencies: shared hosts often want "every 15 or 30 minutes"; the MaxMind CCPA pair
 "once per week, one after another"; MaxMind updates GeoLite2 "the first Tuesday of the month"; the A/B winner command
-"on a regular interval". [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html]
+"on a regular interval". [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst]
 
 A4. KB guidance (newer article): segments:update, campaigns:update, campaigns:trigger and
 `messenger:consume email --time-limit=240` every 5 minutes; `mautic:maintenance:cleanup --days-old=365` daily.
@@ -37,15 +37,15 @@ A5. Since 5.0, `mautic:segments:update` no longer updates Campaign membership; `
 
 A6. The order segments → campaign membership → campaign trigger matters: a Contact added to a Segment reaches the
 Campaign only after the Campaign rebuild, and its first events only run on the next trigger. The docs stagger example
-uses exactly this order. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs]
+uses exactly this order. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs]
 [code: app/bundles/CampaignBundle/Command/UpdateLeadCampaignsCommand.php:162-234 @7.x]
 
 A7. `mautic:campaigns:trigger` runs kickoff, then scheduled, then inactive phases for each published Campaign; when all
 Campaigns run they are ordered `dateAdded DESC` (newest first, since 5.1). [code: app/bundles/CampaignBundle/Command/TriggerCampaignCommand.php:243-359 @7.x]
-[docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs]
 
 A8. `--exclude` on `mautic:campaigns:trigger`, `mautic:campaigns:rebuild` and `mautic:segments:update` skips the listed
-ids, so parallel jobs can split the work. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#exclude-processed-entities]
+ids, so parallel jobs can split the work. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#exclude-processed-entities]
 [code: app/bundles/LeadBundle/Command/UpdateLeadListsCommand.php:123-133 @7.x]
 
 A9. `--thread-id`/`--max-threads` (campaigns:rebuild, campaigns:trigger, broadcasts:send) and
@@ -54,12 +54,12 @@ A9. `--thread-id`/`--max-threads` (campaigns:rebuild, campaigns:trigger, broadca
 [code: app/bundles/ChannelBundle/Command/SendChannelBroadcastCommand.php:124-130 @7.x]
 
 A10. Run console commands from the Mautic root as the web-server user, not root; the default environment is `prod`.
-[docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#running-update-commands-as-the-web-server-user]
-[docs: https://docs.mautic.org/en/7.2/configuration/command_line_interface.html]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_update_mautic.rst#running-update-commands-as-the-web-server-user]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/command_line_interface.rst]
 
 A11. In cron, pass `--no-interaction --no-ansi` and append output to a log file; on hosts whose `php` drops arguments use
 `php-cli` or `php -d register_argc_argv=On` (symptom: `Invalid argument supplied for foreach()` in ArgvInput.php).
-[docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#tips-troubleshooting]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#tips-troubleshooting]
 
 A12. `mautic:maintenance:cleanup` asks for confirmation unless `--dry-run` or `--no-interaction` is given, and exits 0
 without deleting anything when the answer is "no". It writes an audit-log row as user `system` when it deleted data.
@@ -158,7 +158,7 @@ C2. Routing: `SendEmailMessage` and `TestEmail` → `email`; `PageHitNotificatio
 
 C3. Both business DSNs default to `sync://`; a fresh install handles everything in-process and needs no worker.
 [code: app/bundles/MessengerBundle/Config/config.php:7-8 @7.x]
-[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#mautic-doesn-t-use-queues-by-default]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#mautic-doesn-t-use-queues-by-default]
 
 C4. "Sync vs async" is only the DSN scheme. `sync://` = handled in the dispatching process; anything else
 (`doctrine://default`, `redis://…`, `amqp://…`) = stored and handled by `messenger:consume`. There is no
@@ -168,7 +168,7 @@ C5. `failure_transport` is hard-wired to `failed`. An empty `messenger_dsn_faile
 `messenger-nullable` env processor), so messages that exhaust their retries are discarded.
 [code: app/config/config.php:103,117 @7.x]
 [code: app/bundles/MessengerBundle/DependencyInjection/EnvProcessor/MessengerNullableEnvVarProcessor.php:11-21 @7.x]
-[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#queue-for-failures]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#queue-for-failures]
 
 C6. `sync://` is the only DSN accepted without a host; every other DSN needs `scheme://host`, hence
 `doctrine://default`. [code: app/bundles/CoreBundle/Helper/Dsn/Dsn.php:9-11,44-58 @7.x]
@@ -180,7 +180,7 @@ installed (removed from core dependencies in 7.0). [code: app/bundles/MessengerB
 
 C8. Documented transports: Doctrine (table `messenger_messages`, renameable), Redis (PHP ext ≥ 4.3, Redis ≥ 5.0), AMQP
 (`composer require symfony/amqp-messenger`), Beanstalkd and Amazon SQS (their Composer packages).
-[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#how-to-enable-the-queuing]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#how-to-enable-the-queuing]
 
 C9. The `messenger_messages` table is not created by any Mautic migration; Symfony's Doctrine transport creates it
 (auto-setup, inferred). [code: app/migrations (no reference to messenger_messages) @7.x]
@@ -193,7 +193,7 @@ C10. DSNs stored via the UI escape `%` as `%%`; the `urlencoded-dsn` env process
 unparsable value into `invalid://null`. Values pasted into `local.php` by hand must be URL-encoded.
 [code: app/bundles/ConfigBundle/Form/DataTransformer/DsnTransformer.php:79-80 @7.x]
 [code: app/bundles/EmailBundle/DependencyInjection/EnvProcessor/MailerDsnEnvVarProcessor.php:12-22 @7.x]
-[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#smtp-transport]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#smtp-transport]
 
 C11. A real OS/`.env` variable with the same `MAUTIC_*` name overrides `local.php`.
 [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:88-110 @7.x]
@@ -228,7 +228,7 @@ D3. With `sync://`, the SMTP/API call runs inside the web request or the cron co
 D4. With a queue DSN the request returns once the message is stored; `messenger:consume email` makes the real call.
 Transport failures then happen in the worker, are retried (F1) and then parked in `failed` or discarded.
 [code: app/bundles/EmailBundle/Helper/MailHelper.php:417-422 @7.x]
-[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#queued-delivery]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#queued-delivery]
 
 D5. Emails are counted as sent as soon as they are written to the queue; with a browser-initiated send the progress
 bar only represents queueing. [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html]
@@ -309,7 +309,7 @@ handler, with a queue DSN they run in the `messenger:consume hit` process. [code
 
 F1. Retry for `email` and `hit`: `max_retries=3`, delay 1000 ms, multiplier 2.0, max delay 0 (no cap) → retries after
 about 1 s, 2 s, 4 s, then `failed`. Built once per process. [code: app/bundles/MessengerBundle/Retry/RetryStrategy.php:31-43 @7.x]
-[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#retry-strategy]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#retry-strategy]
 
 F2. Retry decisions ignore the exception type except Symfony's markers: `UnrecoverableExceptionInterface` skips retries;
 `RecoverableMessageHandlingException` forces one (inferred Symfony semantics). [code: app/bundles/MessengerBundle/Retry/RetryStrategy.php:21-29 @7.x]
@@ -317,7 +317,7 @@ F2. Retry decisions ignore the exception type except Symfony's markers: `Unrecov
 F3. The form rejects a multiplier below 1 and negative values for the other three fields (worker crash mautic/mautic#16017).
 [code: app/bundles/MessengerBundle/Form/Type/ConfigType.php:57-124 @7.x]
 
-F4. Max retries `0` disables retries. [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#retry-strategy]
+F4. Max retries `0` disables retries. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#retry-strategy]
 
 F5. `messenger:failed:show|retry|remove` only work with a real failure DSN; with `null://` the transport always returns
 nothing. [code: app/bundles/MessengerBundle/Transport/NullTransport.php:12-28 @7.x]
@@ -335,8 +335,8 @@ backlog. Symfony Messenger worker events have no Mautic listeners. [code: app/bu
 
 F9. If `messenger:consume` runs from cron it needs at least one of `--memory-limit`, `--limit`, `--time-limit`, or each
 run becomes a long-lived process; otherwise keep workers alive with Supervisor or systemd.
-[docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#process-email-queue-cron-job]
-[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#how-to-consume-messages-from-the-queue]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#process-email-queue-cron-job]
+[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#how-to-consume-messages-from-the-queue]
 
 F10. Mautic ships no Supervisor, systemd or cron unit for the worker and no wrapper command.
 [code: app/bundles/MessengerBundle/README.md:80-86 @7.x]
@@ -405,7 +405,7 @@ G16. Every `MauticMysqlTestCase` clears the cache pool in setup. [code: app/bund
 ## H. Legacy QueueBundle and removed commands
 
 H1. Up to 4.x, QueueBundle queued page hits and email opens via RabbitMQ or Beanstalkd (`queue_protocol`) and processed
-them with `mautic:queue:process -i page_hit|email_hit`. [docs: https://docs.mautic.org/en/7.2/queue/queue.html]
+them with `mautic:queue:process -i page_hit|email_hit`. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/queue/queue.rst]
 
 H2. QueueBundle was removed in 5.0 "in favor symfony's messenger"; its events, `QueueService` and
 `QueueRequestHelper` have no replacement; `mautic:queue:process` is replaced by `messenger:consume`.
@@ -419,4 +419,4 @@ H4. Up to 4.x, queued Email went to a filesystem spool (`var/spool`) and was "co
 [kb: https://kb.mautic.org/article/email-sending-doesn-039%3bt-work-here-are-10-things-to-check.html] [code: UPGRADE-5.0.md:16 @7.x]
 
 H5. The `rabbitmq_*`, `beanstalkd_*` and `queue_protocol` parameters documented on the legacy Queue page have no effect
-in 7.x. [docs: https://docs.mautic.org/en/7.2/queue/queue.html] [code: app/bundles/QueueBundle/Config/config.php @7.x]
+in 7.x. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/queue/queue.rst] [code: app/bundles/QueueBundle/Config/config.php @7.x]

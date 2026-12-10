@@ -119,7 +119,7 @@ final class MySearchTest extends \Mautic\CoreBundle\Test\MauticMysqlTestCase
 ## Traps when testing this area
 - `CorePermissions` memoises per string; build a fresh client/container when switching users within a test. [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:210-213 @7.x]
 - `mautic:update:apply` calls `exit()`, so it cannot be run in-process. [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:99 @7.x]
-- In 8.x many core classes are `final`; mocking them needs `DG\BypassFinals`, and `Request`/`InputBag`/`Router` must not be mocked. [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html#final-classes] [PR #17392]
+- In 8.x many core classes are `final`; mocking them needs `DG\BypassFinals`, and `Request`/`InputBag`/`Router` must not be mocked. [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst#final-classes] [PR #17392]
 
 ## Regression tests worth adding
 No test for these regression-catalogue rows was found by grepping `app/bundles/*/Tests` on 7.x.
