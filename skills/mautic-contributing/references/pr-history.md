@@ -111,6 +111,7 @@
 - Removed methods and classes are listed in the UPGRADE file before approval. [PR #14144] [PR #14418]
 - BC breaks carry the `bc-break` label. [PR #9886] [PR #11056] [PR #14219] [code: .github/release.yml @7.x]
 - Removing deprecated API is itself a BC break, even when an earlier removal was promised. [PR #13110] [PR #13837] [PR #14896]
+- The written rule is the handbook's deprecation policy (behaviour.md Q); the decisions below are how it has been applied. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html]
 - Deprecate in a minor with the removal version stated; remove in the next major; removal PRs target `8.x`.
   [PR #2707] [PR #11037] [PR #11632] [PR #13066] [PR #16992] [PR #17031] [PR #16970]
 - A minor may carry its own UPGRADE file for deprecations (`UPGRADE-4.3.md`); 7.1 and 7.2 have none. [code: UPGRADE-4.3.md @7.x]

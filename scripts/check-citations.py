@@ -13,7 +13,7 @@ import os
 import re
 import sys
 
-TAG = re.compile(r"\[(code|docs|devdocs|kb|PR|unverified)\b|\[PR #|\(PR #")
+TAG = re.compile(r"\[(code|docs|devdocs|kb|handbook|PR|unverified)\b|\[PR #|\(PR #")
 STATEMENT = re.compile(r"^\s*(?:[-*]|\d+\.\d+\.?|\d+\.|[A-Z]{1,2}\d+(?:\.\d+)?[.):]?|[A-Z]\d+\s)\s+\S")
 NAV = re.compile(r"^\s*[-*]\s+(?:`?(?:references/[\w-]+\.md|mautic-[\w-]+)`?)\s*(?:[—:-]|$)")
 
