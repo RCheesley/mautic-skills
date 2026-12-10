@@ -87,7 +87,7 @@ Sources: [code: app/bundles/CoreBundle/ @7.x] [code: app/release_metadata.json @
 - Every schema change needs both the entity mapping (fresh installs) and an idempotent migration (upgrades) [code: app/bundles/InstallBundle/Install/InstallService.php:531-550 @7.x]. Migration rules are in mautic-contributing.
 - BC breaks go to the next-major branch (`8.x`) with an `UPGRADE-8.0.md` entry and the `bc-break` label [code: .github/PULL_REQUEST_TEMPLATE.md @7.x] [code: .github/release.yml @7.x].
 - In new 7.x code, avoid everything 8.x removes: string event keys, `ON_CAMPAIGN_TRIGGER_ACTION`, `CacheStorageHelper`, `FormController`, `definePermissions()`, `config.php` `services`, string service ids, `Request::get()` (full list in references/upgrade-to-8.md §15) [code: UPGRADE-8.0.md @8.x].
-- For code that must run on 7.x and 8.x: subscribe with both the class key and the guarded constant key; use `batchEventName` + `PendingEvent`; add native types to every override now (references/upgrade-to-8.md §12) [code: UPGRADE-8.0.md @8.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst].
+- For code that must run on 7.x and 8.x: subscribe with both the class key and the guarded constant key; use `batchEventName` + `PendingEvent`; add native types to every override now (references/upgrade-to-8.md §12) [code: UPGRADE-8.0.md @8.x] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html].
 
 ## How to test it
 
@@ -101,7 +101,7 @@ Sources: [code: app/bundles/CoreBundle/ @7.x] [code: app/release_metadata.json @
 ## Version notes
 
 - 3.0: `bin/console`, `release_metadata.json`, GitHub-releases updater, `{contactfield=}` tokens [code: UPGRADE-3.0.md @7.x].
-- 4.0: PHP 7.4, Symfony 4, OAuth1 removed; browser updater deprecated in 4.2 [code: UPGRADE-4.0.md @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_update_mautic.rst#updating-in-the-browser].
+- 4.0: PHP 7.4, Symfony 4, OAuth1 removed; browser updater deprecated in 4.2 [code: UPGRADE-4.0.md @7.x] [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#updating-in-the-browser].
 - 5.0: PHP 8.0/8.1, Symfony 5, Symfony Mailer (DSN), Messenger, `config/local.php`, Twig-only templates, Composer default [code: UPGRADE-5.0.md @7.x].
 - 6.0: Symfony 6, legacy builder and Froala removed, `MauticFactory` getters removed, `PluginDatabase` [code: UPGRADE-6.0.md @7.x].
 - 5.0: all 4.x migrations were deleted (upgrade from ≥ 4.4.10); one deleted by mistake was restored in 5.0.1 [PR #12441] [PR #13183]. 5.2 rewrote `Migration.template` around `skipAssertion()`, `getPrefixedTableName()` and an optional `down()` [PR #13823].
@@ -113,13 +113,13 @@ Sources: [code: app/bundles/CoreBundle/ @7.x] [code: app/release_metadata.json @
 
 ## Pitfalls
 
-- Docs tell Composer users to run `mautic:update:apply --finish`; with `composer_updates` on, it fails. Run `doctrine:migrations:migrate --no-interaction` and `cache:clear` instead [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:84-88 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_update_mautic.rst#updating-mautic-composer-based-installs].
-- Docs still describe a browser updater "removed in 5.0" and a `/s/update/schema` tool; both existed until 6.0.x and are gone in 7.x [code: git ls-tree 6.0.0 / 7.0.0] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/troubleshooting.rst#checking-for-schema-updates].
-- Install docs still say PHP 7.4 and `recommended-project:^5` [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_install_mautic.rst#how-can-you-specify-a-php-version].
+- Docs tell Composer users to run `mautic:update:apply --finish`; with `composer_updates` on, it fails. Run `doctrine:migrations:migrate --no-interaction` and `cache:clear` instead [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:84-88 @7.x] [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#updating-mautic-composer-based-installs].
+- Docs still describe a browser updater "removed in 5.0" and a `/s/update/schema` tool; both existed until 6.0.x and are gone in 7.x [code: git ls-tree 6.0.0 / 7.0.0] [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html#checking-for-schema-updates].
+- Install docs still say PHP 7.4 and `recommended-project:^5` [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_install_mautic.html#how-can-you-specify-a-php-version].
 - Skipping phase 2 leaves new code on an old schema; errors look like random SQL failures [code: app/bundles/CoreBundle/Update/StepProvider.php @7.x].
 - `mautic:update:find` exit code 0 does not mean the check succeeded [code: app/bundles/CoreBundle/Command/FindUpdatesCommand.php @7.x].
 - `doctrine:schema:update --force --complete` (KB last resort) drops custom DB objects and the `migrations` table [kb: https://kb.mautic.org/article/understanding-migrations-and-schema-update-with-doctrine-in-mautic.html].
-- Running updates as root breaks cache ownership (Doctrine proxy "failed to open stream") [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/file_ownership_permissions.rst].
+- Running updates as root breaks cache ownership (Doctrine proxy "failed to open stream") [docs: https://docs.mautic.org/en/7.2/troubleshooting/file_ownership_permissions.html].
 - On 8.x a listener on a kept constant (`FormEvents::FORM_ON_SUBMIT`, `LeadEvents::LEAD_POST_SAVE` (now the generic `EntityPostSave`), `EmailEvents::EMAIL_ON_SEND`, `PageEvents::PAGE_ON_HIT`, the `ReportEvents` builder names, the five non-CRUD `ChannelEvents`) never fires and nothing logs it [code: UPGRADE-8.0.md "Changed code" @8.x] [code: app/bundles/*/*Events.php @7.x vs @8.x].
 - 7.x reached 8.x as a squash merge, so `git rev-list 8.x..7.x` still lists 7.x commits that are on 8.x; compare trees (`git diff 7.x 8.x -- <path>`) to see what the snapshot holds. A 7.x change that the tree comparison does not find on 8.x is waiting for the pending forward merge; it is not an 8.x removal [PR #18236].
 - `app/release_metadata.json@8.x` says 7.2.2, although 7.3.0 is out; do not read the version from it [code: app/release_metadata.json:2 @8.x].
@@ -133,7 +133,7 @@ Sources: [code: app/bundles/CoreBundle/ @7.x] [code: app/release_metadata.json @
 - `release_metadata.json` `stability` must match the release type and `version` must equal the milestone name, or pre-releases reach production instances or the release workflow fails [PR #11172] [PR #14507].
 - `FinalizeUpdateStep` prints a session `post_upgrade_message` that nothing sets [code: app/bundles/CoreBundle/Update/Step/FinalizeUpdateStep.php:34-56 @7.x].
 - Open question: UPGRADE-3.0 lists PHP 7.2–7.4 while `release_metadata.json@3.0.0` caps PHP at 7.3.99 (later 3.x may have raised it) [code: UPGRADE-3.0.md:4 @7.x] [code: app/release_metadata.json @3.0.0].
-- The devdocs 8.0 porting page is now only a pointer to `UPGRADE-8.0.md`. The 8.0 developer docs already document the 7.3.0 gauge and progress bar components; their code reaches 8.x with the pending forward merge and is not on the 8.x snapshot yet [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/update_m7_to_m8.rst] [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/design_templates/gauge.rst] [code: app/bundles/CoreBundle/Resources/views/Components/ @8.x, no `gauge.html.twig`].
+- The devdocs 8.0 porting page is now only a pointer to `UPGRADE-8.0.md`. The 8.0 developer docs already document the 7.3.0 gauge and progress bar components; their code reaches 8.x with the pending forward merge and is not on the 8.x snapshot yet [devdocs: https://devdocs.mautic.org/en/8.0/plugins/update_m7_to_m8.html] [devdocs: github.com/mautic/developer-documentation-new/blob/8.0/docs/design_templates/gauge.rst] [code: app/bundles/CoreBundle/Resources/views/Components/ @8.x, no `gauge.html.twig`].
 
 ## Related skills
 

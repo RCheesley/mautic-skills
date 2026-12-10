@@ -41,10 +41,10 @@ Version labels: "fixed in 7.2.3" and "fixed in 7.2.4" are patch releases on the 
 - Old paths: logs were in `app/logs` on 2.x and are in `var/logs` since 3.0. [kb: https://kb.mautic.org/article/troubleshooting-the-site-is-currently-offline-due-to-encountering-an-error-in-mautic.html]
 - Then read the web-server (Apache or NGINX) error log. [kb: https://kb.mautic.org/article/troubleshooting-the-site-is-currently-offline-due-to-encountering-an-error-in-mautic.html]
 - Mautic has no internal scheduler. Segments, Campaign membership, Campaign events, Segment Emails/SMS, background
-  imports/exports and queued Webhooks only progress when their command runs. [kb: https://kb.mautic.org/article/getting-started-with-mautic.html] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst]
-- Capture cron output: add `--no-interaction --no-ansi` and `>>var/logs/cron.log 2>&1` to each line. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#tips-troubleshooting]
+  imports/exports and queued Webhooks only progress when their command runs. [kb: https://kb.mautic.org/article/getting-started-with-mautic.html] [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html]
+- Capture cron output: add `--no-interaction --no-ansi` and `>>var/logs/cron.log 2>&1` to each line. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#tips-troubleshooting]
 - On some hosts `php` drops console arguments (symptom `Invalid argument supplied for foreach()` in ArgvInput.php);
-  use `php-cli` or `php -d register_argc_argv=On`. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#tips-troubleshooting]
+  use `php-cli` or `php -d register_argc_argv=On`. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#tips-troubleshooting]
 - A locked command prints `Script in progress. Can force execution by using --bypass-locking.` and exits 0.
   Lock files are `var/run/sf.<key>.<sha256>.lock`. [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:113-117 @7.x] [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:137-212 @7.x]
 - Messenger transports `email` and `hit` default to `sync://` (no worker). Any other DSN queues messages until
@@ -65,7 +65,7 @@ Forms, Points or the API. **DNC** (Do Not Contact) is a `lead_donotcontact` row;
 1. **The broadcast cron is not running.** A Segment Email is sent only by `mautic:broadcasts:send` or the UI/API
    "send". [code: app/bundles/EmailBundle/Entity/EmailRepository.php:924-952 @7.x]
    - Confirm: `php bin/console mautic:broadcasts:send --channel=email --id=<emailId>` by hand; watch the output.
-   - Fix: add the cron line. No source gives a frequency. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#send-scheduled-broadcasts-segment-emails-cron-job]
+   - Fix: add the cron line. No source gives a frequency. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#send-scheduled-broadcasts-segment-emails-cron-job]
 2. **The Email is not eligible.** The cron picks Emails that are published, have `publishUp <= now` (not null) and
    `publishDown` null or in the future. [code: app/bundles/EmailBundle/Entity/EmailRepository.php:924-952 @7.x]
    New in 7.3.0: a translation child is never picked on its own; the parent's broadcast sends it to Contacts
@@ -78,7 +78,7 @@ Forms, Points or the API. **DNC** (Do Not Contact) is a `lead_donotcontact` row;
    whose Segment membership `date_added` is before `publishUp` are sent. [code: app/bundles/EmailBundle/Model/EmailModel.php:1049 @7.x] [code: app/bundles/EmailBundle/Entity/EmailRepository.php:1130-1133 @7.x]
    - Confirm: `SELECT date_added FROM lead_lists_leads WHERE lead_id=<id> AND leadlist_id=<segmentId>;` and compare
      with the Email's publish-up. [code: app/bundles/LeadBundle/Entity/ListLead.php:49-68 @7.x]
-   - Fix: turn Continue sending on. The cron docs describe the opposite default; code wins. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#send-scheduled-broadcasts-segment-emails-cron-job]
+   - Fix: turn Continue sending on. The cron docs describe the opposite default; code wins. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#send-scheduled-broadcasts-segment-emails-cron-job]
 4. **The Contact is excluded by the pending rules.** A Contact is pending only if it is in an included Segment (not
    manually removed), has no email DNC of any reason, has no stat for the Email or its variants/translations, has no
    unsent `message_queue` row for it, is not in an excluded Segment, has not opted out of its Category, and has an
@@ -151,7 +151,7 @@ Detail: mautic-emails, mautic-cron-and-queues.
    - A link that opts out with that attribute but shares a prefix with a tracked link (`https://example.com/` and
      `https://example.com/contact/`) is rewritten anyway, into a broken redirect, on 7.2.x. Fixed in 7.3.0:
      the replacement pass skips URLs on the do-not-track list. [code: app/bundles/PageBundle/Model/TrackableModel.php:324-343 @7.x] [PR #16354]
-   - The 7.2 user docs spell the attribute `mautic:disable:tracking`; code checks `mautic:disable-tracking`. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/channels/emails.rst#tracking-links-in-emails] [code: app/bundles/PageBundle/Model/TrackableModel.php:764 @7.x]
+   - The 7.2 user docs spell the attribute `mautic:disable:tracking`; code checks `mautic:disable-tracking`. [docs: https://docs.mautic.org/en/7.2/channels/emails.html#tracking-links-in-emails] [code: app/bundles/PageBundle/Model/TrackableModel.php:764 @7.x]
    - With SendGrid, turn off SendGrid's own click and open tracking. [kb: https://kb.mautic.org/article/how-to-use-the-sendgrid-api-in-mautic-5-with-symfony-mailer.html]
 6. **Gmail or Outlook plugin opens are never recorded.** On 7.2.0–7.2.2, `/plugin/Gmail/tracking.gif` (and Outlook once
    migrated) returns HTTP 500 `Call to undefined method ...GmailIntegration::getDecryptedApiKeys()`, so no open and no
@@ -209,7 +209,7 @@ Detail: mautic-segments.
    (alias `mautic:campaigns:update`) and `mautic:campaigns:trigger`. Since 5.0 the Segment rebuild no longer updates
    Campaign membership. [code: UPGRADE-5.0.md:55 @7.x] [code: app/bundles/CampaignBundle/Command/UpdateLeadCampaignsCommand.php:25 @7.x]
    A Contact added to a Segment reaches a Campaign only after the Campaign rebuild, and its first event runs on the
-   next trigger. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#campaign-cron-jobs]
+   next trigger. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#campaign-cron-jobs]
    - Confirm: run `mautic:campaigns:rebuild --campaign-id=<id>` then `mautic:campaigns:trigger --campaign-id=<id>` by hand.
 2. **Something is unpublished.** Only published Segments feed membership. Unpublished, "pending" (future publish-up)
    and "expired" Campaigns are skipped. [code: app/bundles/CampaignBundle/Entity/LeadRepository.php:509-531 @7.x] [code: app/bundles/CoreBundle/Entity/FormEntity.php:233-251 @7.x]
@@ -225,7 +225,7 @@ Detail: mautic-segments.
 5. **A decision never fires.** The "yes" path runs in real time for the tracked, identified Contact, never from cron.
    [code: app/bundles/CampaignBundle/Executioner/EventExecutioner.php:258-263 @7.x] Anonymous Contacts never fire
    decisions. [code: app/bundles/CampaignBundle/Executioner/RealTimeExecutioner.php:168-176 @7.x]
-   - Testing while logged in to Mautic does not trigger page-visit decisions; use a private window. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/campaigns/troubleshooting_campaigns.rst#page-visits-aren-t-recognized]
+   - Testing while logged in to Mautic does not trigger page-visit decisions; use a private window. [docs: https://docs.mautic.org/en/7.2/campaigns/troubleshooting_campaigns.html#page-visits-aren-t-recognized]
    - A decision fires once per rotation. [code: app/bundles/CampaignBundle/Entity/EventRepository.php:56-129 @7.x]
    - "Visits a page" URL patterns also match as substrings. [code: app/bundles/EmailBundle/Helper/UrlMatcher.php:10-64 @7.x]
    - With an async `hit` transport, decisions run only after `messenger:consume` runs. [code: app/bundles/PageBundle/Model/PageModel.php:471-513 @7.x]
@@ -286,7 +286,7 @@ Detail: mautic-campaigns, mautic-cron-and-queues.
 - A tracking hit with publicly-updatable unique-identifier fields in the query merges the anonymous Contact into the
   identified one. [code: app/bundles/LeadBundle/Helper/ContactRequestHelper.php:45-200 @7.x]
 - API PATCH with identifiers matching another Contact merges that Contact into the URL Contact. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:616-628 @7.x]
-- The default duplicate operator is OR across unique identifiers (docs say AND). [code: app/bundles/LeadBundle/Config/config.php:356-357 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/manage_contacts.rst#managing-duplicates]
+- The default duplicate operator is OR across unique identifiers (docs say AND). [code: app/bundles/LeadBundle/Config/config.php:356-357 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#managing-duplicates]
 - Merged values come from the most recently modified Contact, not the winner. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:137-190 @7.x]
 - The loser's id resolves to the winner forever, including through the API. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:56-96,316-330 @7.x]
 - "The Contact lost its Stage after a merge": on 7.2.0–7.2.2 the merge did not carry the Stage, so merging a staged
@@ -330,7 +330,7 @@ Detail: mautic-pages-and-tracking, mautic-contacts.
 11. **The visitor is not sent back after submitting (7.2.2 and later).** The `return` URL, or the Referer, is used only
    when it is relative, same-origin with `site_url`, or matches a CORS Valid Domains entry; otherwise it is dropped,
    so "Return to page" and error redirects do nothing. [code: app/bundles/FormBundle/Controller/PublicController.php:106-178,276-286,532-560 @7.x] [PR #16507]
-   - Fix: add the embedding site to Configuration > System Settings > CORS Valid Domains. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst]
+   - Fix: add the embedding site to Configuration > System Settings > CORS Valid Domains. [docs: https://docs.mautic.org/en/7.2/configuration/settings.html]
 
 12. **"Submissions recorded" and the number of results differ (7.3.0).** The Form page shows a separate recorded
    total that only grows: deleting results does not lower it, a submission from the Preview button in Mautic is not
@@ -413,14 +413,14 @@ or database issues. Check the Mautic log first, then the web-server log. [kb: ht
 
 1. **Read the exception.** `var/logs/mautic_prod-<date>.php` holds it. [code: app/bundles/CoreBundle/Monolog/Handler/FileLogHandler.php:12-25 @7.x]
 2. **File ownership.** Doctrine proxy `failed to open stream` errors in `var/cache/prod/doctrine/orm/Proxies` usually
-   mean files owned by a user other than the web-server user. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/file_ownership_permissions.rst]
+   mean files owned by a user other than the web-server user. [docs: https://docs.mautic.org/en/7.2/troubleshooting/file_ownership_permissions.html]
    - Fix: reset permissions (files 644, dirs 755, group-writable `var/cache`, `var/logs`, config, `media/files`,
      `media/images`, `translations`), `rm -rf var/cache/*`, then `chown -R` to the web-server user.
-     [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/file_ownership_permissions.rst]
+     [docs: https://docs.mautic.org/en/7.2/troubleshooting/file_ownership_permissions.html]
 3. **PHP version.** Web requests on PHP outside 8.2.0–8.5.99 get an HTTP 500 before the kernel boots. [code: app/middlewares/VersionCheckMiddleware.php:46-59 @7.x]
 4. **Resources.** `Allowed memory size … exhausted` → raise `memory_limit`; `Class 'ZipArchive' not found` → install
-   the zip extension. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/troubleshooting.rst#there-is-a-php-error-when-running-a-command]
-   Find php.ini via System Info > PHP Info or `php -i | grep .ini`. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/working_with_resource_limits.rst]
+   the zip extension. [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html#there-is-a-php-error-when-running-a-command]
+   Find php.ini via System Info > PHP Info or `php -i | grep .ini`. [docs: https://docs.mautic.org/en/7.2/troubleshooting/working_with_resource_limits.html]
 5. **Document root.** On Composer installs the DocumentRoot must be `docroot`, else 404 or "autoload.php" errors.
    [kb: https://kb.mautic.org/article/troubleshooting-the-site-is-currently-offline-due-to-encountering-an-error-in-mautic.html]
 6. **Stale or half-built cache after an update.** See §10 and §11.
@@ -447,21 +447,21 @@ Detail: mautic-configuration, mautic-architecture, mautic-dev-environment.
 
 ## 10. Update or migration failure
 
-1. **Under-resourced hosting** is the usual cause. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/troubleshooting.rst]
-2. **Check the schema.** The schema check tool is at `/s/update/schema`. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/troubleshooting.rst#checking-for-schema-updates]
+1. **Under-resourced hosting** is the usual cause. [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html]
+2. **Check the schema.** The schema check tool is at `/s/update/schema`. [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html#checking-for-schema-updates]
    - `php bin/console doctrine:migrations:status` shows Executed, Available, New and "Executed Unavailable"; applied
      migrations are recorded in the `migrations` table. [kb: https://kb.mautic.org/article/understanding-migrations-and-schema-update-with-doctrine-in-mautic.html]
 3. **Recovery order (docs):** clear the cache (`cache:clear` or `rm -rf var/cache`), `mautic:update:find`/`apply`,
    `doctrine:migrations:status` then `migrate`, then manual file replacement keeping `config/local.php`, `media/files`,
-   `plugins`, `themes` and `translations`. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/troubleshooting.rst#ssh-access-is-available]
-   Without SSH, a PHP troubleshooting script can do most steps. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/troubleshooting.rst#ssh-access-isn-t-available]
+   `plugins`, `themes` and `translations`. [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html#ssh-access-is-available]
+   Without SSH, a PHP troubleshooting script can do most steps. [docs: https://docs.mautic.org/en/7.2/troubleshooting/troubleshooting.html#ssh-access-isn-t-available]
 4. **KB last resort:** `doctrine:schema:update --force` (preview with `--dump-sql`); `--complete` drops custom DB
    objects and the `migrations` table. Most Mautic migrations have no `down()`. [kb: https://kb.mautic.org/article/understanding-migrations-and-schema-update-with-doctrine-in-mautic.html]
 5. **Wrong updater for the install type.** `mautic:update:apply` refuses when `composer_updates` is true and ends phase 1
    with a hard `exit()`. [code: app/bundles/CoreBundle/Command/ApplyUpdatesCommand.php:74-144 @7.x] Composer installs
    bump `mautic/*`, `composer update --with-dependencies`, then `cache:clear`, `mautic:update:apply --finish`,
-   `doctrine:migration:migrate --no-interaction`, `cache:clear`. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_update_mautic.rst#updating-mautic-composer-based-installs]
-6. **Ran as root.** Run update commands as the web-server user. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/getting_started/how_to_update_mautic.rst#running-update-commands-as-the-web-server-user]
+   `doctrine:migration:migrate --no-interaction`, `cache:clear`. [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#updating-mautic-composer-based-installs]
+6. **Ran as root.** Run update commands as the web-server user. [docs: https://docs.mautic.org/en/7.2/getting_started/how_to_update_mautic.html#running-update-commands-as-the-web-server-user]
 7. **A migration re-ran or skipped unexpectedly.** `preUp()` skips only when every assertion is true. [code: app/bundles/CoreBundle/Doctrine/PreUpAssertionMigration.php:26-45 @7.x]
    Green functional tests do not prove a migration works. [code: app/bundles/CoreBundle/Test/AbstractMauticTestCase.php:149 @7.x]
 8. **Plugin schema did not update.** Plugin migrations run only when the plugin `version` was bumped. See §12. [code: app/bundles/PluginBundle/Helper/ReloadHelper.php:67-95 @7.x]
@@ -488,7 +488,7 @@ Detail: mautic-upgrades-and-versions, mautic-contributing.
    rebuilds `var/cache` and also clears that pool. [code: app/bundles/CacheBundle/Command/ClearCacheCommand.php:28-31 @7.x] [code: app/bundles/CacheBundle/EventListener/CacheClearSubscriber.php:26-42 @7.x]
 2. **Compile-time settings.** `cookie_secure` from the `site_url` scheme, `db_host_ro`, `cache_path`/`log_path` and
    https route forcing need `bin/console cache:clear` after a manual edit. [code: app/config/config.php:35-44 @7.x] [code: app/AppKernel.php:328-346 @7.x]
-3. **`cache:clear` itself fails** with class-not-found errors: delete `var/cache/<env>`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/cache.rst]
+3. **`cache:clear` itself fails** with class-not-found errors: delete `var/cache/<env>`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/cache.html]
 4. **CSS/JS missing.** `composer generate-assets` fails when `node_modules/` or the CKEditor bundle is missing.
    [code: app/bundles/CoreBundle/Command/GenerateProductionAssetsCommand.php:51-64 @7.x] Generated assets are
    gitignored, so a git-only deploy lacks them. [code: .gitignore:66-105 @7.x]
@@ -501,7 +501,7 @@ Detail: mautic-upgrades-and-versions, mautic-contributing.
      (for example an entity-encoded quote inside an inline `style`) was swallowed. Fixed in 7.2.3: the error is shown
      and the saved Email is not overwritten. [PR #17608]
 6. **Requests hang.** Delete a stale `media/generation_in_progress.txt`. [code: app/bundles/CoreBundle/Helper/AssetGenerationHelper.php:121-123 @7.x]
-7. **Proxy or permission errors.** Files written by a different user; see §9.2. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/troubleshooting/file_ownership_permissions.rst]
+7. **Proxy or permission errors.** Files written by a different user; see §9.2. [docs: https://docs.mautic.org/en/7.2/troubleshooting/file_ownership_permissions.html]
 8. **Dashboards, Forms or Focus break with Redis.** `cache_adapter_tag_aware` must name a tag-aware adapter. [code: app/bundles/CacheBundle/Cache/CacheProviderTagAware.php:11-17 @7.x]
 9. **Theme CSS change not visible on iframe forms.** Clear the cache after editing theme files. [kb: https://kb.mautic.org/article/guide-make-a-mautic-form-show-in-two-columns-works-for-landing-pages-and-embeds.html]
 10. **Workers run old config.** A running Messenger worker keeps the DSNs it booted with; restart it. [code: app/config/config.php:106,112,117 @7.x]
@@ -519,7 +519,7 @@ Detail: mautic-dev-environment, mautic-cron-and-queues, mautic-theme-development
 1. **Directory and namespace do not match.** The kernel loads `plugins/<Dir>/<File>Bundle.php` only if class
    `\MauticPlugin\<Dir>\<File>Bundle` exists. [code: app/AppKernel.php:158-187 @7.x]
 2. **`MINIMUM_MAUTIC_VERSION` too high.** The bundle is silently not registered. [code: app/AppKernel.php:188-193 @7.x]
-3. **Cache not cleared.** Config, translation and service changes need a cache clear. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/cache.rst]
+3. **Cache not cleared.** Config, translation and service changes need a cache clear. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/cache.html]
 4. **Not reloaded.** Run `mautic:plugins:reload` (or Install/Upgrade Plugins). [code: app/bundles/PluginBundle/Facade/ReloadFacade.php:24-49 @7.x]
    - Confirm: `SELECT bundle, version, is_missing FROM plugins;` [code: app/bundles/PluginBundle/Entity/Plugin.php:72-103 @7.x]
 5. **Services missing.** A `Config/services.php` without `DependencyInjection/<Name>Extension.php` registers nothing.
@@ -554,7 +554,7 @@ Detail: mautic-plugin-development, mautic-integrations.
 5. **File too large.** Over 5 MB it is zipped; if still too large, the email carries a link to `csv_reports/report_<id>.zip`,
    deleted after 7 days. [code: app/bundles/ReportBundle/Scheduler/Model/FileHandler.php:30-107 @7.x]
 6. **Sent twice.** The command has no lock and appends to the CSV, so overlapping runs duplicate rows and emails.
-   [code: app/bundles/ReportBundle/Model/ExportHandler.php:33 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#preventing-duplicate-report-emails]
+   [code: app/bundles/ReportBundle/Model/ExportHandler.php:33 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#preventing-duplicate-report-emails]
 
 Detail: mautic-reports-and-dashboard.
 
@@ -563,7 +563,7 @@ Detail: mautic-reports-and-dashboard.
 ## 14. Messenger queue backing up
 
 1. **No worker, or a worker that exits at once.** A cron-run `messenger:consume` needs `--limit`, `--time-limit` or
-   `--memory-limit`; otherwise run it under Supervisor or systemd. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/cron_jobs.rst#process-email-queue-cron-job]
+   `--memory-limit`; otherwise run it under Supervisor or systemd. [docs: https://docs.mautic.org/en/7.2/configuration/cron_jobs.html#process-email-queue-cron-job]
    KB example: every 10 min, `--limit=60 --time-limit=480 --memory-limit=128M`. [kb: https://kb.mautic.org/article/configuring-doctrine-for-email-queue-management-in-mautic-with-cron-jobs.html]
    - Confirm (Doctrine transport): `SELECT COUNT(*) FROM messenger_messages;` The table name comes from Symfony and
      could not be verified in the analysed tree [unverified].
@@ -631,7 +631,7 @@ Detail: mautic-users-and-permissions.
 ## 17. 8.x: an event listener silently never fires
 
 - On 8.x almost every core event dispatches by event class. A subscriber keyed on a removed constant fatals; one keyed
-  on a kept constant or raw string silently receives nothing. [code: UPGRADE-8.0.md:1040-1065 @8.x] [code: app/bundles/ReportBundle/Model/ReportModel.php:162-163 @8.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/event_listeners.rst#mautic-8-class-name-event-dispatch]
+  on a kept constant or raw string silently receives nothing. [code: UPGRADE-8.0.md:1040-1065 @8.x] [code: app/bundles/ReportBundle/Model/ReportModel.php:162-163 @8.x] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html#mautic-8-class-name-event-dispatch]
 - Examples of kept constants that load fine and never fire: `FormEvents::FORM_ON_BUILD`, `PointEvents::POINT_ON_BUILD`,
   `ReportEvents::REPORT_ON_BUILD`, `LeadEvents::TIMELINE_ON_GENERATE`. [code: app/bundles/FormBundle/Model/FormModel.php:596-598 @8.x] [code: app/bundles/PointBundle/Model/PointModel.php:118-119 @8.x] [code: app/bundles/ReportBundle/ReportEvents.php:18 @8.x] [code: app/bundles/LeadBundle/Model/LeadModel.php:2023-2025 @8.x]
 - Docs vs code: `UPGRADE-8.0.md` lists `TIMELINE_ON_GENERATE` among the constants that are "unchanged", but the 8.x
@@ -641,7 +641,7 @@ Detail: mautic-users-and-permissions.
   `FormModel::dispatchEvent()` dispatches `EntityPreSave`, `EntityPostSave`, `EntityPreDelete` and `EntityPostDelete`
   (`Mautic\CoreBundle\Event`) by class, for Contacts, custom fields, Emails, Assets, Categories and more. Subscribe
   to the generic event and return early unless `getEntity()` is the entity you handle; the listener is called for
-  every entity saved through that default. [code: app/bundles/CoreBundle/Model/FormModel.php:393-420 @8.x] [code: UPGRADE-8.0.md:524,736,756,767 @8.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/event_listeners.rst#entity-save-and-delete-events] [PR #17824] [PR #18346] [PR #18347] [PR #18416]
+  every entity saved through that default. [code: app/bundles/CoreBundle/Model/FormModel.php:393-420 @8.x] [code: UPGRADE-8.0.md:524,736,756,767 @8.x] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html#entity-save-and-delete-events] [PR #17824] [PR #18346] [PR #18347] [PR #18416]
 - `LeadEvents::LEAD_POST_SAVE` and `LEAD_POST_DELETE` still exist on 8.x, but only as Webhook event type identifiers;
   nothing is dispatched under those names, so a subscriber keyed on them loads and never fires. [code: app/bundles/LeadBundle/LeadEvents.php:12-16,56 @8.x] [code: app/bundles/LeadBundle/Tracker/ContactTracker.php:283-288 @8.x]
 - A model that still overrides `dispatchEvent()` with its own event class, such as `CompanyModel`, dispatches only that

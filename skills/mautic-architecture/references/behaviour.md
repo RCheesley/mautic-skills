@@ -35,7 +35,7 @@ A4. Composer installer paths: `type:mautic-plugin` → `plugins/{$name}`, `type:
 
 A5. Root files such as `index.php`, `bin/console`, `.htaccess` and `importmap.php` are scaffolded from `app/assets/scaffold/files/`; CI diffs every mapped pair, so changing a root scaffolded file requires the same change in the scaffold copy. [code: app/composer.json:134-160 @7.x] [code: .github/workflows/tests.yml:265-277 @7.x]
 
-A6. Middlewares in `app/middlewares` run before Symfony boots (for example `Dev/IpRestrictMiddleware`, which limits the dev environment to `dev_hosts` IPs or DDEV). [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/mautic_vs_symfony.rst#middlewares] [code: app/middlewares/Dev/IpRestrictMiddleware.php:33-51 @7.x] Devdocs still describe this as restricting `index_dev.php`, which was removed in 5.0 [PR #12206].
+A6. Middlewares in `app/middlewares` run before Symfony boots (for example `Dev/IpRestrictMiddleware`, which limits the dev environment to `dev_hosts` IPs or DDEV). [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mautic_vs_symfony.html#middlewares] [code: app/middlewares/Dev/IpRestrictMiddleware.php:33-51 @7.x] Devdocs still describe this as restricting `index_dev.php`, which was removed in 5.0 [PR #12206].
 
 ## B. Bundles, configuration and dependency injection
 
@@ -53,7 +53,7 @@ B6. `ServicePass` (priority 1000) converts `config.php` `services` groups into d
 
 B7. Registering one legacy service name twice throws `InvalidArgumentException("<name> is already registered")`; non-array entries in `services` become container parameters. [code: app/bundles/CoreBundle/DependencyInjection/Compiler/ServicePass.php:66-75 @7.x]
 
-B8. Legacy argument syntax: `%param%` is a parameter, `"string"` (quoted) a literal, `@=expr` an expression, `@service` or a bare string a service reference. [code: app/bundles/CoreBundle/DependencyInjection/Compiler/ServicePass.php:277-312 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/config.rst#service-definitions]
+B8. Legacy argument syntax: `%param%` is a parameter, `"string"` (quoted) a literal, `@=expr` an expression, `@service` or a bare string a service reference. [code: app/bundles/CoreBundle/DependencyInjection/Compiler/ServicePass.php:277-312 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugins/config.html#service-definitions]
 
 B9. `ModelPass` collects every `mautic.model`-tagged service (and aliases) into the locator used by `ModelFactory`. [code: app/bundles/CoreBundle/DependencyInjection/Compiler/ModelPass.php:17-38 @7.x]
 
@@ -75,13 +75,13 @@ B17. An unreadable `plugins/` root or plugin directory used to make `AppKernel::
 
 ## C. Events
 
-C1. 7.x dispatches most events by a string name defined as a constant in the bundle's `*Events.php`; to find who dispatches, grep the constant (and its string value); to find listeners, grep `getSubscribedEvents()` for the constant. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/event_listeners.rst#available-events] [code: app/bundles/CoreBundle/CoreEvents.php @7.x]
+C1. 7.x dispatches most events by a string name defined as a constant in the bundle's `*Events.php`; to find who dispatches, grep the constant (and its string value); to find listeners, grep `getSubscribedEvents()` for the constant. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/event_listeners.html#available-events] [code: app/bundles/CoreBundle/CoreEvents.php @7.x]
 
 C2. Some core events are dispatched by class name with no constant: `EntityExportEvent`, `EntityImportEvent`, `EntityImportUndoEvent`, `EntityValidateEvent`, `JobExtendTimeEvent`, `IconEvent`. [code: app/bundles/CoreBundle/Command/EntityExportCommand.php:85-87 @7.x] [code: app/bundles/CoreBundle/Validator/EntityEventValidator.php:30 @7.x] [code: app/bundles/CoreBundle/EventListener/DashboardSubscriber.php:99-100 @7.x]
 
 C3. `CoreEvents::BUILD_MENU` (`mautic.build_menu`): `CoreSubscriber` (priority 9999) merges every bundle's `config['menu'][<type>]` with default priority 9999. [code: app/bundles/CoreBundle/Menu/MenuBuilder.php:84 @7.x] [code: app/bundles/CoreBundle/EventListener/CoreSubscriber.php:97-112 @7.x]
 
-C4. `CoreEvents::BUILD_ROUTE` is dispatched once per route group (public, main/secure, api, catchall) while routes compile. [code: app/bundles/CoreBundle/Loader/RouteLoader.php:31-77 @7.x] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/config.rst#advanced-routing]
+C4. `CoreEvents::BUILD_ROUTE` is dispatched once per route group (public, main/secure, api, catchall) while routes compile. [code: app/bundles/CoreBundle/Loader/RouteLoader.php:31-77 @7.x] [devdocs: https://devdocs.mautic.org/en/7.2/plugins/config.html#advanced-routing]
 
 C5. `CoreEvents::GLOBAL_SEARCH` collects results from each bundle's `SearchSubscriber`; each model contributes at most `GlobalSearchEvent::RESULTS_LIMIT` (3) rows plus a "show more" row. [code: app/bundles/CoreBundle/Controller/AjaxController.php:145-146 @7.x] [code: app/bundles/CoreBundle/Service/GlobalSearch.php:52-58 @7.x] [code: app/bundles/CoreBundle/Event/GlobalSearchEvent.php:10 @7.x]
 
@@ -97,7 +97,7 @@ C10. `CoreEvents::PRE_UPGRADE` and `POST_UPGRADE` have no dispatcher in core or 
 
 C11. `CommonEvent::setFailed()` is the generic veto used by events derived from `CommonEvent`. [code: app/bundles/CoreBundle/Event/CommonEvent.php:56 @7.x]
 
-C12. In 8.x events are dispatched with a single argument so the class name is the event name; constant classes `CoreEvents`, `ApiEvents`, `ConfigEvents`, `DashboardEvents`, `IntegrationEvents`, `StatEvents`, `UserEvents` are deleted, and constants that remain but are no longer dispatched (e.g. `ChannelEvents::ADD_CHANNEL`, `FormEvents::FORM_ON_SUBMIT`) leave old listeners silently unused. [PR #17157] [PR #17183] [PR #17625] [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/event_listeners.rst#mautic-8-class-name-event-dispatch]
+C12. In 8.x events are dispatched with a single argument so the class name is the event name; constant classes `CoreEvents`, `ApiEvents`, `ConfigEvents`, `DashboardEvents`, `IntegrationEvents`, `StatEvents`, `UserEvents` are deleted, and constants that remain but are no longer dispatched (e.g. `ChannelEvents::ADD_CHANNEL`, `FormEvents::FORM_ON_SUBMIT`) leave old listeners silently unused. [PR #17157] [PR #17183] [PR #17625] [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html#mautic-8-class-name-event-dispatch]
 
 C13. `SearchHelpEvent` is deprecated (to be removed in 8.0) and nothing dispatches it on 7.x: list toolbars no longer show search help, so listeners for it are never called; plugins pass quick filters (legacy arrays or grouped filters) through the toolbar `quickFilters` option. New in 7.3.0. [code: UPGRADE-7.0.md:71 @7.x] [code: app/bundles/CoreBundle/Event/SearchHelpEvent.php:10 @7.x] [PR #18069]
 
@@ -305,7 +305,7 @@ J7. `hasEntityAccess($own, $other, $ownerId)`: guests get false; owner 0 → oth
 
 J9. `core:file_manager` has a single `full` bit (1024); `ElFinderSubscriber` throws `AccessDeniedHttpException` (403) for any `ElFinderController` request without `core:file_manager:full`. Migration `Version20261015121426` grants it to non-admin roles that can create or edit Emails, Landing Pages, Assets or Dynamic Content, and does its backfill in `up()` so a dry run writes nothing. New in 7.3.0. [code: app/bundles/CoreBundle/Security/Permissions/SystemPermissions.php:14-29 @7.x] [code: app/bundles/CoreBundle/EventListener/ElFinderSubscriber.php:30-50 @7.x] [PR #17870]
 
-J8. Mautic's permission system is bitwise and does not use Symfony voters. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/mautic_vs_symfony.rst#firewalls-and-user-access-management]
+J8. Mautic's permission system is bitwise and does not use Symfony voters. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mautic_vs_symfony.html#firewalls-and-user-access-management]
 
 ## K. Translations
 
@@ -387,7 +387,7 @@ O9. The admin `<head>` loads `importmap('app')` (Symfony AssetMapper entry `app/
 
 O11. Since 7.3.0 core markup uses Bootstrap 5 names (`data-bs-toggle`, `form-label`, `form-text`, `float-end`, `visually-hidden`, …) and core JS calls the native `bootstrap.Modal`/`Tooltip`/`Tab`/`Collapse` APIs instead of jQuery plugin calls; Mautic markers such as `data-toggle="ajax"` keep their names. `1.bootstrap-compatibility.js` still routes legacy jQuery plugin calls to Bootstrap 5 and mirrors legacy `data-*` attributes through a `MutationObserver`, so BS3-style plugin markup keeps working until Mautic 8. Charts use Chart.js ^4.6.1. [code: app/bundles/CoreBundle/Assets/js/1.bootstrap-compatibility.js:1150-1185 @7.x] [code: app/bundles/CoreBundle/Assets/js/9.modals.js:19-34 @7.x] [code: package.json:53 @7.x] [PR #17826] [PR #17827] [PR #17829] [PR #17830] [PR #17917]
 
-O10. Flash messages: PHP `addFlashMessage($key, $params, $type)` with keys in `flashes.ini`; JS `Mautic.addInfoFlashMessage`/`addErrorFlashMessage` + `Mautic.setFlashes`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/design/flash_messages.rst]
+O10. Flash messages: PHP `addFlashMessage($key, $params, $type)` with keys in `flashes.ini`; JS `Mautic.addInfoFlashMessage`/`addErrorFlashMessage` + `Mautic.setFlashes`. [devdocs: https://devdocs.mautic.org/en/7.2/design/flash_messages.html]
 
 O12. Since 7.3.0 the list search box (`@MauticCore/Helper/search.html.twig`) renders the `search-input` component: no visible search button, a clear control inside the field, and a placeholder taken from the optional `searchPlaceholder` variable that `list_toolbar.html.twig` passes through (default `mautic.core.forms.field.search`). Typing still filters live. The old `#btn-filter` button is still in the markup but `hidden`, and clicking it from custom code still runs the search; `Mautic.updateLiveSearchButton()` is kept as a no-op. Both are deprecated for removal in Mautic 8.0. [code: app/bundles/CoreBundle/Resources/views/Helper/search.html.twig:22-41 @7.x] [code: app/bundles/CoreBundle/Resources/views/Helper/list_toolbar.html.twig:34 @7.x] [code: app/bundles/CoreBundle/Assets/js/1a.content.js:1992-1996 @7.x] [code: app/bundles/CoreBundle/Assets/js/1a.content.js:2838-2841 @7.x] [code: UPGRADE-7.0.md:66-67 @7.x] [PR #17916]
 
@@ -424,14 +424,14 @@ P13. `IpLookupHelper::isRequestCountable()` (new in 7.3.0) says whether a reques
 ## Q. Contradictions and open questions
 
 Resolved in favour of code (docs are wrong or stale):
-- Autowiring docs say `config.php` service definitions stop working in Mautic 6; 7.3.0 still processes them via `ServicePass`; removal happens in 8.x. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/autowiring.rst] [code: app/bundles/CoreBundle/DependencyInjection/Compiler/ServicePass.php:33-75 @7.x] [PR #17470]
-- "Mautic doesn't auto-wire native services other than commands and controllers" contradicts the autowiring page; code autowires every non-excluded class in `Config/services.php`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/mautic_vs_symfony.rst#autowired-services] [code: app/bundles/CoreBundle/Config/services.php:23-53 @7.x]
-- Config file location: docs say `app/config/local.php`; the loader reads `config/local.php`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/mautic_vs_symfony.rst#custom-configuration] [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:195-216 @7.x]
-- `trans()` docs say a missing key returns an empty string; the decorator delegates to Symfony, which returns the key. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_services/translator.rst#using-the-translator-service] [code: app/bundles/CoreBundle/Translation/Translator.php:42-49 @7.x]
-- Permission bit list in docs skips 256; code uses 256 for `publishown`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/permissions.rst#how-permissions-work] [code: app/bundles/CoreBundle/Security/Permissions/AbstractPermissions.php:455-477 @7.x]
-- Docs say `standard_entity` registers 5 methods; code registers 10 named endpoints. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/config.rst#route-definitions] [code: app/bundles/CoreBundle/EventListener/CoreSubscriber.php:123-201 @7.x]
-- MVC docs describe PHP templates (`$view['slots']`, `.html.php`); live templates are Twig under `Resources/views/`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/mvc.rst#template-helpers] [code: app/bundles/CoreBundle/Resources/views/Default/content.html.twig:1-27 @7.x]
-- 7.2 docs show `dispatch($eventName, $event)`; Symfony's signature is `dispatch($event, $eventName)`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/event_listeners.rst#custom-events]
+- Autowiring docs say `config.php` service definitions stop working in Mautic 6; 7.3.0 still processes them via `ServicePass`; removal happens in 8.x. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/autowiring.html] [code: app/bundles/CoreBundle/DependencyInjection/Compiler/ServicePass.php:33-75 @7.x] [PR #17470]
+- "Mautic doesn't auto-wire native services other than commands and controllers" contradicts the autowiring page; code autowires every non-excluded class in `Config/services.php`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mautic_vs_symfony.html#autowired-services] [code: app/bundles/CoreBundle/Config/services.php:23-53 @7.x]
+- Config file location: docs say `app/config/local.php`; the loader reads `config/local.php`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mautic_vs_symfony.html#custom-configuration] [code: app/bundles/CoreBundle/Loader/ParameterLoader.php:195-216 @7.x]
+- `trans()` docs say a missing key returns an empty string; the decorator delegates to Symfony, which returns the key. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_services/translator.html#using-the-translator-service] [code: app/bundles/CoreBundle/Translation/Translator.php:42-49 @7.x]
+- Permission bit list in docs skips 256; code uses 256 for `publishown`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/permissions.html#how-permissions-work] [code: app/bundles/CoreBundle/Security/Permissions/AbstractPermissions.php:455-477 @7.x]
+- Docs say `standard_entity` registers 5 methods; code registers 10 named endpoints. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/config.html#route-definitions] [code: app/bundles/CoreBundle/EventListener/CoreSubscriber.php:123-201 @7.x]
+- MVC docs describe PHP templates (`$view['slots']`, `.html.php`); live templates are Twig under `Resources/views/`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mvc.html#template-helpers] [code: app/bundles/CoreBundle/Resources/views/Default/content.html.twig:1-27 @7.x]
+- 7.2 docs show `dispatch($eventName, $event)`; Symfony's signature is `dispatch($event, $eventName)`. [devdocs: https://devdocs.mautic.org/en/7.2/plugins/event_listeners.html#custom-events]
 
 Open (code alone does not settle intent):
 - `FormModel::setModifiedData()` leaves an existing `dateModified` untouched (D8). Intended or a bug? [code: app/bundles/CoreBundle/Model/FormModel.php:278-293 @7.x]

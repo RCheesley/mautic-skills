@@ -2,7 +2,7 @@
 
 ## History (5.x / 6.x)
 - 5.0: `mautic:segments:update` no longer updates Campaign members. Schedule `mautic:campaigns:update` as well [code: UPGRADE-5.0.md:55 @7.x].
-- Since Mautic 4, deleting or deactivating a Segment checks whether another Segment uses it as a filter [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/segments/manage_segments.rst#deleting-or-deactivating-a-segment].
+- Since Mautic 4, deleting or deactivating a Segment checks whether another Segment uses it as a filter [docs: https://docs.mautic.org/en/7.2/segments/manage_segments.html#deleting-or-deactivating-a-segment].
 - 5.0:
   - `mautic:segments:update -i` exits non-zero when that Segment fails or does not exist. A failure in one Segment does not stop a full run [PR #11439].
   - `last_built_time` is stored and a slow-build warning uses `segment_build_time_warning` (default 30 s) [PR #11917].
@@ -45,7 +45,7 @@
   - 7.3.0 (tagged 2026-12-09): a Campaign add sets `manually_added = 1` even after an automatic add [PR #16474].
   - 7.3.0, merged 2026-11: detail stat cards loaded by `segmentStats` (Total, Active, Manually added, Filter added) [PR #16350]; Active excludes only email DNC [PR #18059]; Contacts tab and `mautic_segment_contacts` route removed [PR #18216]; `is:dynamic`, `is:static`, `is:preference` Segment-list search [PR #18073] [PR #18071] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:607-624 @7.x].
   - 7.3.0, merged 2026-11-25 to 2026-12-06: a fifth stat card, Manually removed contacts, with the contact search `segment_source:manually_removed` [PR #18214] and a fix for that search combined with email terms or an OR group [PR #18215] [code: app/bundles/LeadBundle/Entity/LeadListRepository.php:369-380 @7.x]; a sortable Category column on the Segment list [PR #18273] [code: app/bundles/LeadBundle/Resources/views/List/_list.html.twig:23-28 @7.x]; Campaign share shown as gauges, loaded when the tab opens, sorted by share, zero shares hidden [PR #18231] [code: app/bundles/LeadBundle/Assets/js/lead.js:1765-1837 @7.x]; "Search segments" search box with a clear control [PR #17916].
-- The 7.2 user docs still describe primary company only. The 7.3 and 8.0 docs describe both groups [docs: https://github.com/mautic/user-documentation/blob/8.0/docs/segments/manage_segments.rst#configuring-segment-filters] [docs: https://github.com/mautic/user-documentation/blob/7.3/docs/segments/manage_segments.rst].
+- The 7.2 user docs still describe primary company only. The 7.3 and 8.0 docs describe both groups [docs: https://docs.mautic.org/en/8.0/segments/manage_segments.html#configuring-segment-filters] [docs: github.com/mautic/user-documentation/blob/7.3/docs/segments/manage_segments.rst].
 - Deprecated in 7.x [code: app/bundles/LeadBundle/Segment/OperatorOptions.php:33-41 @7.x] [code: app/bundles/LeadBundle/Entity/OperatorListTrait.php:128-140 @7.x] [code: app/bundles/CoreBundle/Command/ModeratedCommand.php:24-27 @7.x]:
   - `OperatorOptions::IN`/`NOT_IN`;
   - `OperatorListTrait::getFilterExpressionFunctions()`;

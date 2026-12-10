@@ -10,8 +10,8 @@ exact snapshots the content was derived from, so the repository can be regenerat
 | `[code: path:line @7.x]` | A file in mautic/mautic at the 7.x snapshot below. Line numbers are for that snapshot. |
 | `[code: path @7.2.0]`, `@6.0.0` etc. | A file at that release tag, used for version history. |
 | `[code: path:line @8.x]` | A file in the 8.x development branch snapshot below. |
-| `[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/...rst]` | End-user documentation source in mautic/user-documentation, on the branch named in the path (7.2, 7.3 or 8.0); docs.mautic.org is built from it. |
-| `[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/...rst]` | Developer documentation source in mautic/developer-documentation-new, on the branch named in the path; devdocs.mautic.org is built from it. |
+| `[docs: https://docs.mautic.org/en/7.2/...]` | End-user documentation (built from mautic/user-documentation). |
+| `[devdocs: https://devdocs.mautic.org/en/7.2/...]` | Developer documentation (built from mautic/developer-documentation-new). |
 | `[kb: https://kb.mautic.org/article/...]` | Knowledge base article. |
 | `[PR #NNNN]` | A merged pull request on github.com/mautic/mautic. Add `(vX.Y)` for the release it landed in. |
 

@@ -32,7 +32,7 @@ All paths relative to the Mautic repository root. 8.x notes marked `@8.x`.
 | Route loader | `app/bundles/CoreBundle/Loader/RouteLoader.php:28-84` | firewalls public, main (`/s`), api (`/api`), catchall [code: app/bundles/CoreBundle/Loader/RouteLoader.php:28-84 @7.x] |
 | Route event | `CoreEvents::BUILD_ROUTE` (`app/bundles/CoreBundle/CoreEvents.php:25`), `RouteEvent` | [code: app/bundles/CoreBundle/CoreEvents.php:25 @7.x] |
 | Menu structure | `app/bundles/CoreBundle/Menu/MenuHelper.php:32-177` | default priority 9999 [code: app/bundles/CoreBundle/Menu/MenuHelper.php:32,142,177 @7.x] |
-| Base controllers | `Mautic\CoreBundle\Controller\CommonController`, `FormController` (removed @8.x), `AbstractFormController`, `AbstractStandardFormController`, `AjaxController`; API `Mautic\ApiBundle\Controller\CommonApiController` | [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/mvc.rst] [code: UPGRADE-8.0.md:249 @8.x] [PR #17481] |
+| Base controllers | `Mautic\CoreBundle\Controller\CommonController`, `FormController` (removed @8.x), `AbstractFormController`, `AbstractStandardFormController`, `AjaxController`; API `Mautic\ApiBundle\Controller\CommonApiController` | [devdocs: https://devdocs.mautic.org/en/7.2/plugins/mvc.html] [code: UPGRADE-8.0.md:249 @8.x] [PR #17481] |
 | Asset discovery | `app/bundles/CoreBundle/Helper/AssetGenerationHelper.php:155-157` | [code: app/bundles/CoreBundle/Helper/AssetGenerationHelper.php:155-157 @7.x] |
 
 ## 4. Permissions
@@ -70,9 +70,9 @@ All paths relative to the Mautic repository root. 8.x notes marked `@8.x`.
 | Command | Purpose | Source |
 |---|---|---|
 | `bin/console mautic:plugins:reload` | install/update/flag plugins | [code: app/bundles/PluginBundle/Command/ReloadCommand.php:13-35 @7.x] |
-| `bin/console cache:clear --env=<env>` / `mautic:cache:clear` | rebuild container / clear Mautic cache | [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/cache.rst] |
-| `bin/console debug:router`, `debug:event-dispatcher` | verify routes and subscribers | [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/event_listeners.rst#available-events] |
-| `bin/console lint:twig plugins/<Bundle>` | Twig syntax | [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/update_m4_to_m5.rst#rendering-views] |
+| `bin/console cache:clear --env=<env>` / `mautic:cache:clear` | rebuild container / clear Mautic cache | [devdocs: https://devdocs.mautic.org/en/7.2/plugins/cache.html] |
+| `bin/console debug:router`, `debug:event-dispatcher` | verify routes and subscribers | [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html#available-events] |
+| `bin/console lint:twig plugins/<Bundle>` | Twig syntax | [devdocs: https://devdocs.mautic.org/en/7.2/plugins/update_m4_to_m5.html#rendering-views] |
 | `bin/console mautic:marketplace:install|remove|list` | Marketplace via CLI | [code: app/bundles/MarketplaceBundle/Command/InstallCommand.php @7.x] [code: app/bundles/MarketplaceBundle/Command/RemoveCommand.php @7.x] [code: app/bundles/MarketplaceBundle/Command/ListCommand.php @7.x] |
 
 ## 8. Configuration parameters touching plugins

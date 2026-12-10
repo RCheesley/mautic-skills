@@ -99,7 +99,7 @@ Custom fields and import
 - A good regression test asserts the stored outcome: surviving ids, field values, DNC reason and channel, 200 versus 201, and the timeline or audit entry. Full detail: references/test-patterns.md.
 
 ## Version notes
-- 5.0 locked default values of identifying fields; 5.1 added `mautic:fields:analyse` and custom country/region lists. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/custom_fields.rst#custom-fields]
+- 5.0 locked default values of identifying fields; 5.1 added `mautic:fields:analyse` and custom country/region lists. [docs: https://docs.mautic.org/en/7.2/contacts/custom_fields.html#custom-fields]
 - 7.2 deprecated `AjaxController::addLeadUtmTagsAction`. [code: app/bundles/LeadBundle/Controller/AjaxController.php:655 @7.x]
 - New in 7.3.0 (tagged 2026-12-09), not in 7.2.x: `POST /api/companies/batch/addcontacts` [PR #16512], "Any associated company" filters [PR #15800] and Quick Add "Save & New" [PR #16849]; they are also on the 8.x branch. [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:121-153 @7.x] [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:133 @8.x]
 - Also new in 7.3.0: email opens are not recorded for contacts who turned tracking off, and the preference centre lets a contact make that choice (`{trackingpreference}` token on landing-page preference centres); untracked form submitters store no IP or device, and `form_track_submitters` = No (written by the installer for new installs) treats every form that way; `is:unsegmented` and `segment_source:` contact searches (`manually_added`, `filter_added`, `manually_removed`), custom-field Origin quick filters, a `leadIds` timeline filter, plugin-defined primary-identifier order, company view hooks, and a "Data" label on the Contacts and Companies options menu. [PR #18006] [PR #18009] [PR #17847] [PR #17868] [PR #17908] [PR #18076] [PR #16350] [PR #18214] [PR #18072] [PR #18182] [PR #17687] [PR #18106] [PR #15915]
@@ -118,9 +118,9 @@ Custom fields and import
 Full detail: references/version-notes.md.
 
 ## Pitfalls
-- The docs say the default duplicate operator is AND; the code default is OR for contacts and companies. [code: app/bundles/LeadBundle/Config/config.php:356-357 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/manage_contacts.rst#managing-duplicates]
-- The docs say merging only fills empty fields; the code takes the most recently modified contact's non-empty values. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:137-190 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/manage_contacts.rst#merge-two-contacts]
-- The docs say the most recently attached company becomes primary after a company delete; the code takes the first row of an unordered query. [code: app/bundles/LeadBundle/Entity/CompanyLeadRepository.php:54-76 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/companies/companies_overview.rst#deleting-companies]
+- The docs say the default duplicate operator is AND; the code default is OR for contacts and companies. [code: app/bundles/LeadBundle/Config/config.php:356-357 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#managing-duplicates]
+- The docs say merging only fills empty fields; the code takes the most recently modified contact's non-empty values. [code: app/bundles/LeadBundle/Deduplicate/ContactMerger.php:137-190 @7.x] [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#merge-two-contacts]
+- The docs say the most recently attached company becomes primary after a company delete; the code takes the first row of an unordered query. [code: app/bundles/LeadBundle/Entity/CompanyLeadRepository.php:54-76 @7.x] [docs: https://docs.mautic.org/en/7.2/companies/companies_overview.html#deleting-companies]
 - "Own" differs: entity access uses owner or creator, the UI `is:mine` list uses owner only, the API list uses owner or (no owner and creator). [code: app/bundles/LeadBundle/Entity/Lead.php:667-670 @7.x] [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:137-164 @7.x]
 - Setting `owner` through the API does not check permissions on the target user. [code: app/bundles/LeadBundle/Controller/Api/LeadApiController.php:645-649 @7.x]
 - Maintenance cleanup deletes anonymous contacts with raw SQL; no delete events, webhooks or audit entries. [code: app/bundles/LeadBundle/EventListener/MaintenanceSubscriber.php:26-83 @7.x]
@@ -135,8 +135,8 @@ Full detail: references/version-notes.md.
 - `{leadfield=…}` no longer renders; only `{contactfield=…}` and `{companyfield=…}` match. [code: app/bundles/LeadBundle/Helper/TokenHelper.php:11 @7.x] [PR #1893]
 - "Identify visitor by tracking URL" was removed in 7.0; clickthrough identification runs through `ON_CLICKTHROUGH_IDENTIFICATION` subscribers, although the 7.2 docs still describe the setting. [PR #14974]
 - Time fields are stored and shown as entered with no timezone conversion, so the server must run in UTC. [PR #11040]
-- Open question: one docs page says UTM tags are recorded only by the "Record UTM Tags" form action, while the UTM pages say page visits record them too. [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/contacts/manage_contacts.rst#utm-code] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/utm_tags/utm_tags_landing_pages.rst]
-- Open question: the docs say companies are matched strictly by name, city and country/state; the code matches on the configured company unique identifiers. [code: app/bundles/LeadBundle/Helper/IdentifyCompanyHelper.php:11-60 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/companies/companies_overview.rst#identifying-companies]
+- Open question: one docs page says UTM tags are recorded only by the "Record UTM Tags" form action, while the UTM pages say page visits record them too. [docs: https://docs.mautic.org/en/7.2/contacts/manage_contacts.html#utm-code] [docs: https://docs.mautic.org/en/7.2/utm_tags/utm_tags_landing_pages.html]
+- Open question: the docs say companies are matched strictly by name, city and country/state; the code matches on the configured company unique identifiers. [code: app/bundles/LeadBundle/Helper/IdentifyCompanyHelper.php:11-60 @7.x] [docs: https://docs.mautic.org/en/7.2/companies/companies_overview.html#identifying-companies]
 
 ## Related skills
 - mautic-segments: segment filters, membership, `mautic:segments:update`, manual add/remove flags.

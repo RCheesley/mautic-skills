@@ -52,7 +52,7 @@ Messenger [code: app/bundles/PointBundle, app/bundles/UserBundle, app/bundles/Pa
 | `delete_segment_in_background` | false | `mautic:segment:delete` | [code: app/bundles/LeadBundle/Config/config.php:336 @7.x] |
 | `update_company_mapping_data_in_background` | false | `mautic:company:delete_company_leads`, `mautic:company:update_lead_company` | [code: app/bundles/LeadBundle/Config/config.php:369 @7.x] |
 | `contact_export_in_background` | **true** | `mautic:contacts:scheduled_export` | [code: app/bundles/LeadBundle/Config/config.php:360 @7.x] |
-| `background_import_if_more_rows_than` | 0 (docs: 0 = always background) | `mautic:import` | [code: app/bundles/LeadBundle/Config/config.php:334 @7.x] [docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#import-settings] |
+| `background_import_if_more_rows_than` | 0 (docs: 0 = always background) | `mautic:import` | [code: app/bundles/LeadBundle/Config/config.php:334 @7.x] [docs: https://docs.mautic.org/en/7.2/configuration/settings.html#import-settings] |
 | `delete_campaign_event_log_in_background` | false | `mautic:campaign:delete-event-logs` | [code: app/bundles/CampaignBundle/Config/config.php:164 @7.x] |
 | `clean_webhook_logs_in_background` | false | `mautic:webhooks:delete_logs` | [code: app/bundles/WebhookBundle/Config/config.php:51 @7.x] |
 | `queue_mode` | `immediate_process` | `mautic:webhooks:process` when `command_process` | [code: app/bundles/WebhookBundle/Config/config.php:54 @7.x] |
@@ -102,7 +102,7 @@ Messenger parameters and env vars:
 Tables: `messenger_messages` for `doctrine://` (created by Symfony, not by a Mautic migration; name configurable via
 `table_name`); `page_hits`, `email_stats`, `email_stats_devices`, `lead_devices` written by the handlers
 [code: app/bundles/MessengerBundle/MessageHandler/PageHitNotificationHandler.php:38-94 @7.x]
-[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#how-to-enable-the-queuing].
+[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#how-to-enable-the-queuing].
 
 Events: no Mautic event constants; `EmailEvents::EMAIL_ON_OPEN` and `PageEvents::PAGE_ON_HIT` are dispatched inside the
 handlers; no listener for Symfony `WorkerMessageFailedEvent` exists [code: app/bundles/EmailBundle/Model/EmailModel.php:505-508 @7.x]

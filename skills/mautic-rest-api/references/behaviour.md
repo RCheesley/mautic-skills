@@ -34,8 +34,8 @@ editor, and the "API Credentials" menu item is hidden.
 [code: app/bundles/ApiBundle/Security/Permissions/ApiPermissions.php:50-63 @7.x] [code: app/bundles/ApiBundle/Config/config.php:43-60 @7.x]
 
 R4. Turn the API on in Configuration > API Settings or with `'api_enabled' => 1` in `config/local.php`
-(`app/config/local.php` before Mautic 5). [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst]
-[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#api-settings]
+(`app/config/local.php` before Mautic 5). [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html]
+[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#api-settings]
 
 R5. `api_enable_basic_auth` defaults to `false`. A request whose `Authorization` header starts with `Basic` while it is
 false gets 403 `{"errors":[{"message":"Basic Auth disabled. ...","code":403,"type":"access_denied"}]}`. The value is cast
@@ -60,8 +60,8 @@ R8. The v2 `v2api` firewall (`^/api/v2`) has the same authenticators but is not 
 context, so a logged-in UI session cookie authenticates v2 calls. [code: app/config/security.php:62-70 @7.x]
 
 R9. Basic Auth uses a Mautic User's own username and password, base64-encoded as `user:password`. Mautic recommends
-OAuth2 and Basic Auth only over HTTPS. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/authentication.rst#basic-authentication]
-[docs: https://github.com/mautic/user-documentation/blob/7.2/docs/configuration/settings.rst#api-settings]
+OAuth2 and Basic Auth only over HTTPS. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#basic-authentication]
+[docs: https://docs.mautic.org/en/7.2/configuration/settings.html#api-settings]
 
 R10. The token endpoint is `/oauth/v2/token`, accepts GET or POST, and sits behind a firewall with `security: false`.
 [code: app/bundles/ApiBundle/Config/config.php:9-13 @7.x] [code: app/config/security.php:49-52 @7.x]
@@ -75,10 +75,10 @@ builds a transient User carrying the client's stored role, named `"<client name>
 role's, and audit-log and `createdByUser` entries show that name.
 [code: app/bundles/ApiBundle/Entity/oAuth2/AccessToken.php:14-47 @7.x]
 [code: app/bundles/UserBundle/Security/Authentication/Token/Permissions/TokenPermissions.php:43-46,68-95 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/authentication.rst#oauth2]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#oauth2]
 
 R13. A client-credentials token response contains no refresh token.
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/authentication.rst#client-credentials-flow]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#client-credentials-flow]
 
 R14. Authorization-code flow: `/oauth/v2/authorize` needs an authenticated session; unauthenticated GET or POST redirects
 (302) to `/oauth/v2/authorize_login`. [code: app/bundles/ApiBundle/Controller/oAuth2/AuthorizeController.php:46-54 @7.x]
@@ -89,7 +89,7 @@ authorized list skips the consent screen; after consent the User is added to `oa
 [code: app/bundles/ApiBundle/EventListener/PreAuthorizationEventListener.php:38-66 @7.x]
 
 R16. With the authorization-code flow, actions are recorded as the authorizing User.
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/authentication.rst#oauth2]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#oauth2]
 
 R17. Access tokens live `api_oauth2_access_token_lifetime` minutes (default 60) and refresh tokens
 `api_oauth2_refresh_token_lifetime` days (default 14). The values are converted to seconds in the env vars
@@ -102,7 +102,7 @@ R18. The configuration form shows a legacy stored value of 3600 (access) as 60, 
 
 R19. A refresh inside the refresh-token lifetime returns a new access token and a new refresh token. When the refresh
 token has expired the token endpoint returns 400 and the app must restart authorization.
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/authentication.rst#refreshing-tokens]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#refreshing-tokens]
 
 R20. Redirect URIs are mandatory for a client and each must match `~^[0-9a-z].*://(.*?)(:[0-9]+)?(/?|/\S+)$~ixu`; the
 form field takes a comma-separated string. [code: app/bundles/ApiBundle/Entity/oAuth2/Client.php:44-45 @7.x]
@@ -122,7 +122,7 @@ creation. [code: app/bundles/ApiBundle/EventListener/ClientSubscriber.php:32-65 
 [code: app/bundles/ApiBundle/Controller/ClientController.php:212-225 @7.x]
 
 Send tokens as `Authorization: Bearer <token>`. The alternative is `access_token` in a form-encoded POST body. Do not put
-tokens in query strings. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/authentication.rst#authenticating-the-api-request]
+tokens in query strings. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#authenticating-the-api-request]
 
 ## 3. Routing conventions
 
@@ -164,13 +164,13 @@ no limit. No maximum is enforced. [code: app/bundles/ApiBundle/Controller/FetchC
 
 R33. `search` takes a Mautic search string, for example `is:published`, or a search command.
 [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:163-232 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/companies.rst#query-parameters]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/companies.html#query-parameters]
 
 R34. `orderBy` takes a comma list of columns; a column without a dot is prefixed with the repository alias. `orderByDir`
 defaults to `ASC` and is sanitised. Use database column names (snake_case), not property names.
 [code: app/bundles/CoreBundle/Entity/CommonRepository.php:1381-1406 @7.x]
 [code: app/bundles/ApiBundle/Tests/Controller/CommonApiControllerTest.php:28-62 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/segments.rst#list-segments]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/segments.html#list-segments]
 
 R35. `order[n][col]` / `order[n][dir]` override `orderBy`/`orderByDir` when present; otherwise `orderBy` applies;
 otherwise the repository's default order. [code: app/bundles/CoreBundle/Entity/CommonRepository.php:1381-1420 @7.x]
@@ -178,15 +178,15 @@ otherwise the repository's default order. [code: app/bundles/CoreBundle/Entity/C
 R36. The published filter is read from the query parameter `published`. A truthy value adds `isPublished = true`.
 `publishedOnly` (the name in most docs pages and in the PHP library) is not read by the base controller.
 [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:167,184 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/campaigns.rst#list-campaigns]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/campaigns.html#list-campaigns]
 
 R37. A truthy `minimal` swaps the first serializer group from `*Details` to `*List`, which drops nested lists.
 [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:163-232 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/assets.rst#list-assets]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/assets.html#list-assets]
 
 R38. `select[]` selects specific columns and turns off null serialisation, so null values are omitted. On Contacts,
 `id` is mandatory in `select`. [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:163-232 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/contacts.rst#list-contacts]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/contacts.html#list-contacts]
 
 R39. `where[n][col]`, `where[n][expr]`, `where[n][val]` filter the list (`column`/`value` are accepted aliases). Allowed
 `expr`: `eq, neq, lt, lte, gt, gte, like, notLike, in, notIn, between, notBetween` (take a value), `isNull, isNotNull,
@@ -225,7 +225,7 @@ validation sees every property. [code: app/bundles/ApiBundle/Controller/CommonAp
 
 R47. `category` may be passed as a Category id and is resolved to the entity. An unknown id raises
 `UnexpectedValueException`, which surfaces as a 500. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:641-652 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/categories.rst#assign-a-category]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/categories.html#assign-a-category]
 
 R48. PUT and PATCH both target `/{id}/edit` and both need `<base>:editown`/`editother` on an existing entity.
 [code: app/bundles/ApiBundle/Controller/CommonApiController.php:243-267 @7.x]
@@ -236,7 +236,7 @@ keep their values. [code: app/bundles/ApiBundle/Controller/CommonApiController.p
 R50. PUT submits with `clearMissing = true`: omitted fields are reset to the form's empty value. If `{id}` does not
 exist, PUT creates a new entity (needs `<base>:create`) and returns 201; the new entity gets a new auto-increment id, not
 `{id}`. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:243-267,561 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/companies.rst#edit-company]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/companies.html#edit-company]
 
 R51. `isPublished`, `publishUp` and `publishDown` are silently dropped when the caller lacks publish permission for the
 entity; on create the entity is forced to unpublished. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:527-544 @7.x]
@@ -253,7 +253,7 @@ after saving. A listener that throws aborts the request with the exception's mes
 
 R54. A successful edit returns 200 `{"<entityNameOne>": {...}}`; a PUT that created returns 201.
 [code: app/bundles/ApiBundle/Controller/CommonApiController.php:243-267 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/companies.rst#edit-company]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/companies.html#edit-company]
 
 R55. Summary (owned by mautic-contacts): for Contacts and Companies, PUT overwrites custom fields including blanks; POST
 and PATCH ignore blank values unless the body has a truthy `overwriteWithBlank`; `POST /contacts/new` deduplicates on
@@ -271,7 +271,7 @@ R57. `POST /batch/new` takes a list or map of entity payloads. `<base>:create` i
 processed like a POST, except when `getNewEntity()` resolves an existing entity (Contacts and Companies deduplicate on
 unique fields): then the item is treated as PATCH, needs edit access, and its status is 200.
 [code: app/bundles/ApiBundle/Controller/CommonApiController.php:274-331,412-456 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/companies.rst#create-batch-companies]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/companies.html#create-batch-companies]
 
 R58. Batch create returns 201 with `{"<multi>": [...], "statusCodes": [...], "errors": {<index>: {...}}}`; items keep the
 keys of the request; `errors` appears only when an item failed. A batch with failed items still returns 201.
@@ -332,7 +332,7 @@ deleting so the response still carries their ids, then deletes; 404, 403 and dep
 [code: app/bundles/ApiBundle/Controller/CommonApiController.php:78-128 @7.x]
 
 R65. Summary (owned by mautic-contacts): deleting a custom field used by a Segment filter returns 409.
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/fields.rst#delete-field]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/fields.html#delete-field]
 
 ## 8. Errors and status codes
 
@@ -373,7 +373,7 @@ serializer errors to 400, returned as `application/problem+json`, JSON-LD or JSO
 
 R74. The devdocs "Error handling" section shows `{"error":{"message","code"}}` for system errors; the framework actually
 returns the `errors` array (R66), except for the SMS case in R71.
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst#error-handling]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#error-handling]
 
 ## 9. Serialization and response shape
 
@@ -409,7 +409,7 @@ R81. Response keys are the controller's `entityNameOne`/`entityNameMulti`; sever
 
 R82. `GET /api/users/self` returns the current User (for client-credentials tokens, the pseudo user) unwrapped, not
 under a `user` key. [code: app/bundles/UserBundle/Controller/Api/UserApiController.php:64-70 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/users.rst#get-current-user]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#get-current-user]
 
 ## 10. Locking
 
@@ -421,7 +421,7 @@ R84. When such an entity is checked out by another User and the lock is younger 
 return 409 with message "%name% is currently checked out by %user% (on %date% at %time%)" and `details`
 `{checkedOutBy, checkedOut: "Y-m-d H:i:s T"}`. [code: app/bundles/ApiBundle/Controller/CommonApiController.php:495-524 @7.x]
 [code: app/bundles/CoreBundle/Model/FormModel.php:47-73 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/api.rst#error-message]
+[devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html#error-message]
 
 R85. In batch edits a locked item gets code 409 in `statusCodes`/`errors`; the rest of the batch proceeds.
 [code: app/bundles/ApiBundle/Tests/Functional/Controller/CommonApiControllerTest.php:81-116 @7.x]
@@ -434,14 +434,14 @@ R86. Contacts (and every other non-opted-in entity) stay editable through the AP
 R87. No rate limiter exists on 7.x: no `RateLimiter` or `rate_limit` code in `app/` or `plugins/`. The only throttling
 is `login_throttling` on the UI firewall, which does not apply to `/api`.
 [code: app/config/security.php:118-121 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst#api-rate-limiter-cache]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#api-rate-limiter-cache]
 
 R88. The `api_rate_limiter_cache` setting used before Mautic 7 is gone.
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst#api-rate-limiter-cache]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#api-rate-limiter-cache]
 
 R89. Every v1 response carries `Mautic-Version: <app version>` (since 2.4.0); dev builds add a suffix such as `-dev`.
 [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:742-752 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/getting_started.rst#mautic-version-verification]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html#mautic-version-verification]
 
 R90. OAuth2 scopes are not used: `supported_scopes` is commented out in the server configuration.
 [code: app/config/security_api.php:12 @7.x]
@@ -451,7 +451,7 @@ R90. OAuth2 scopes are not used: `supported_scopes` is commented out in the serv
 R91. v2 routes are imported with the prefix `/api/v2/`. Resources are declared with `#[ApiResource]` on entities.
 OpenAPI, Swagger UI and ReDoc are enabled; `/api/v2/docs` exists and opening `/api/v2` while logged in shows interactive
 docs. [code: app/config/routing.php:10-12 @7.x] [code: app/config/config.php:410-421 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/api_v2.rst]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/api_v2.html]
 
 R92. Formats: `jsonld` (`application/ld+json`), `json`, `jsonapi`, `html`. PATCH needs `application/merge-patch+json` or
 `application/vnd.api+json`. Collections in JSON-LD contain `member`.
@@ -472,7 +472,7 @@ Owner resolution prefers `getPermissionUser()`, then `getCreatedBy()`, then `get
 R96. `API_PLATFORM_PERMISSION_CONTEXT` is dispatched before the voter decides; listeners may rewrite the permission and
 the subject. On the voter path `getRequest()` is null and `getAttributes()` is empty.
 [code: app/bundles/ApiBundle/Security/Voter/ApiPermissionVoter.php:30-38 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/api.rst#api-permission-context-event]
+[devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html#api-permission-context-event]
 
 R97. Collections whose operation security is `is_granted('<x>:<y>:<z>own')` are ownership-scoped: own-only callers see
 rows with `owner = me` or (`owner IS NULL AND createdBy = me`) for entities with an `owner` field (Lead, Company), else
@@ -509,49 +509,49 @@ R104. The same User-bound bearer token works on v1 and v2 (`/api/users` and `/ap
 ## 13. Docs-versus-code discrepancies
 
 D1. `publishedOnly` vs `published`: most devdocs pages and the PHP library name the list filter `publishedOnly`; the
-controller reads `published` (R36). [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/assets.rst#list-assets]
+controller reads `published` (R36). [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/assets.html#list-assets]
 
 D2. `searchFilter` appears in the Companies, Forms, Segments, Stages, Users and Webhooks docs; it is the PHP library
-argument name and the HTTP parameter is `search`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/companies.rst#query-parameters]
+argument name and the HTTP parameter is `search`. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/companies.html#query-parameters]
 [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:163-232 @7.x]
 
 D3. Error envelope: devdocs show `{"error":{...}}` (R74).
 
 D4. `where`/`order`/`select` are documented only for Contacts; the base controller accepts them on every list endpoint
-(R39). [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/contacts.rst#advanced-filtering]
+(R39). [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/contacts.html#advanced-filtering]
 
 D5. `api_batch_max_limit` is documented only for the 8.0 batch add-contacts endpoint; it caps every batch endpoint on
-7.x (R56). [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/rest_api/companies.rst#batch-add-contacts-to-companies]
+7.x (R56). [devdocs: https://devdocs.mautic.org/en/8.0/rest_api/companies.html#batch-add-contacts-to-companies]
 
 D6. `POST /api/companies/batch/addcontacts` is new in 7.3.0 ([PR #16512]); it is documented in the 8.0 docs and
 on the 7.3 docs branch, not in the 7.2 docs.
 [code: app/bundles/LeadBundle/Controller/Api/CompanyApiController.php:122-124 @7.x]
 
 D7. The authentication docs say only the refresh-token lifetime is configurable; the access-token lifetime is also
-configurable (R17). [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/authentication.rst#refreshing-tokens]
+configurable (R17). [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/authentication.html#refreshing-tokens]
 
 D8. `DELETE /users/ID` (docs) does not exist; use `DELETE /api/users/{id}/delete`.
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/users.rst#delete-user] [code: app/bundles/UserBundle/Config/config.php:79-84 @7.x]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/users.html#delete-user] [code: app/bundles/UserBundle/Config/config.php:79-84 @7.x]
 
-D9. Campaign export is GET, not POST. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/campaigns.rst#exporting-via-api]
+D9. Campaign export is GET, not POST. [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/campaigns.html#exporting-via-api]
 [code: app/bundles/CampaignBundle/Config/config.php:132-134 @7.x]
 
 D10. Stats `limit` default is 100 in code, 30 in the docs.
 [code: app/bundles/CoreBundle/Controller/Api/StatsApiController.php:25-32 @7.x]
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/stats.rst#get-stats-from-a-table]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/stats.html#get-stats-from-a-table]
 
 D11. The plugin-extension docs say the permission-context event fires from `MauticDenyAccessListener` and the voter;
 `MauticDenyAccessListener` is not registered as a listener anywhere, so only the voter path runs.
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/api.rst#api-permission-context-event]
+[devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/api.html#api-permission-context-event]
 [code: app/bundles/ApiBundle/ApiPlatform/EventListener/MauticDenyAccessListener.php:35-80 @7.x]
 
 D12. Several devdocs REST pages (data, dynamic_content, files, focus, messages, pages, point_actions, point_triggers)
 are stubs, and others carry a "legacy, potentially inaccurate" banner; use code and this inventory for those. The Roles
 page was a stub until the December 2026 docs snapshot and is now a full reference (D15).
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/data.rst] [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/pages.rst]
+[devdocs: https://devdocs.mautic.org/en/7.2/rest_api/data.html] [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/pages.html]
 
 D13. The 7.3 docs branch Projects page lists the permissions as `project:projects:view|create|edit|delete`; the code
-permission base is `project:project` (standard set). [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.3/docs/rest_api/projects.rst]
+permission base is `project:project` (standard set). [docs: github.com/mautic/developer-documentation-new/blob/7.3/docs/rest_api/projects.rst]
 [code: app/bundles/ProjectBundle/Model/ProjectModel.php:82-85 @7.x]
 
 D14. The KB article "What is Mautic's API?" says the API needs OAuth 1a or 2 and links the retired developer.mautic.org
@@ -562,7 +562,7 @@ D15. The rewritten Roles page (7.2, 7.3 and 8.0 branches) agrees with the code o
 filter is `published`, not the library's `publishedOnly` (D1); deleting a Role that still has Users returns 428; and an
 edit without `rawPermissions` strips the Role's permission rows while the response still shows the old `rawPermissions`.
 Its statements that a `PUT` without `isAdmin` and batch calls mixing existing and missing ids fail with 500 were not
-re-checked here [unverified]. [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/rest_api/roles.rst]
+re-checked here [unverified]. [devdocs: https://devdocs.mautic.org/en/7.2/rest_api/roles.html]
 [code: app/bundles/ApiBundle/Controller/FetchCommonApiController.php:167 @7.x]
 [code: app/bundles/UserBundle/Model/RoleModel.php:56-70,98-110 @7.x]
 [code: app/bundles/UserBundle/Controller/Api/RoleApiController.php:60-65 @7.x]

@@ -36,7 +36,7 @@ Paths are repo-relative. `@7.x` = the upstream 7.x snapshot pinned in SOURCES.md
 Bundle internals follow a fixed layout: `Config/{config.php,services.php}`, `Controller/` (+`Api/`), `Entity/`,
 `EventListener/`, `Event/`, `<Bundle>Events.php`, `Form/Type/`, `Model/`, `Security/Permissions/`,
 `Translations/en_US/*.ini`, `Resources/views/`, `Assets/{css,js,images}`, `Tests/{Unit,Functional}/`, `Migrations/`
-(plugins). [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/structure.rst]
+(plugins). [devdocs: https://devdocs.mautic.org/en/7.2/plugins/structure.html]
 
 ## 2. Dependency injection machinery
 
@@ -114,7 +114,7 @@ Model string hooks (converted to bundle events by each model's `dispatchEvent()`
 `post_batch_save`, `pre_delete`, `post_delete`, `pre_unpublish`, `on_toggle_publish`. [code: app/bundles/CoreBundle/Model/FormModel.php:110-343 @7.x]
 
 How to find dispatchers and listeners: grep the constant name and its string value across `app/bundles` and `plugins`;
-in 8.x run `bin/console debug:event-dispatcher <class>`. [devdocs: https://github.com/mautic/developer-documentation-new/blob/8.0/docs/plugins/event_listeners.rst#available-events]
+in 8.x run `bin/console debug:event-dispatcher <class>`. [devdocs: https://devdocs.mautic.org/en/8.0/plugins/event_listeners.html#available-events]
 
 ## 5. Request lifecycle and Doctrine listeners
 
@@ -149,7 +149,7 @@ in 8.x run `bin/console debug:event-dispatcher <class>`. [devdocs: https://githu
 [code: app/bundles/CoreBundle/Config/config.php:6-110 @7.x]
 
 Route groups in `config.php`: `main` (`/s`, user login), `public` (no auth), `api` (`/api`, OAuth/basic), `catchall`
-(compiled last; Landing Page custom URLs). [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/config.rst#routing-firewalls] [code: app/bundles/CoreBundle/Loader/RouteLoader.php:28-85 @7.x]
+(compiled last; Landing Page custom URLs). [devdocs: https://devdocs.mautic.org/en/7.2/plugins/config.html#routing-firewalls] [code: app/bundles/CoreBundle/Loader/RouteLoader.php:28-85 @7.x]
 
 ## 7. Key parameters (`app/bundles/CoreBundle/Config/config.php` `parameters`, 249-812)
 
@@ -239,8 +239,8 @@ and registered with `#[AsCommand]`. Scheduling and locking: mautic-cron-and-queu
 | Add an entity type with CRUD | `FormEntity` + `CommonRepository` + `FormModel` + `AbstractStandardFormController` + `AbstractFormStandardType` [code: app/bundles/CoreBundle/Controller/AbstractStandardFormController.php:64 @7.x] |
 | Add an AJAX endpoint | `fooAction()` on your `AjaxController`, `action=bundle:foo` [code: app/bundles/CoreBundle/Controller/AjaxController.php:78-137 @7.x] |
 | Inject UI into core screens | `VIEW_INJECT_CUSTOM_TEMPLATE/CONTENT/BUTTONS/ASSETS` [code: app/bundles/CoreBundle/CoreEvents.php @7.x] |
-| Add menu items | `config.php` `menu` (`main`, `admin`, `profile`, `extra`) or `BUILD_MENU` [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/config.rst#menu-config-items] |
-| Add routes | `config.php` `routes` or `BUILD_ROUTE` [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/config.rst#advanced-routing] |
+| Add menu items | `config.php` `menu` (`main`, `admin`, `profile`, `extra`) or `BUILD_MENU` [devdocs: https://devdocs.mautic.org/en/7.2/plugins/config.html#menu-config-items] |
+| Add routes | `config.php` `routes` or `BUILD_ROUTE` [devdocs: https://devdocs.mautic.org/en/7.2/plugins/config.html#advanced-routing] |
 | Add tracking JS | `BUILD_MAUTIC_JS` with `appendJsForScope()` [code: app/bundles/CoreBundle/Event/BuildJsEvent.php:38-51 @7.x] |
 | Global search / search commands | `GlobalSearchInterface` + `GLOBAL_SEARCH` / `BUILD_COMMAND_LIST` |
 | Maintenance cleanup | `MAINTENANCE_CLEANUP_DATA`, respect `isDryRun()`/`isGdpr()` |

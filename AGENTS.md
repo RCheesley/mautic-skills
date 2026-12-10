@@ -29,7 +29,7 @@ Every statement carries a source tag. SOURCES.md defines the tags and the pinned
 
 - `[code: path:line @7.x]` and `@8.x` point into mautic/mautic at the snapshots pinned in SOURCES.md. A commit tag such
   as `@419a08a9b35` means the claim was checked at that older commit and has not been re-checked since.
-- `[docs: …]` and `[devdocs: …]` point at the source files in the GitHub repositories mautic/user-documentation and mautic/developer-documentation-new, on the branch named in the path; `[kb: …]` is a kb.mautic.org URL.
+- `[docs: …]`, `[devdocs: …]` and `[kb: …]` are docs.mautic.org, devdocs.mautic.org and kb.mautic.org URLs.
 - `[PR #N]` is a merged pull request on github.com/mautic/mautic.
 
 When the code and the documentation disagree about current behaviour, the skills follow the code and record the

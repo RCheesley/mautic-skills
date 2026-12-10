@@ -2,9 +2,9 @@
 
 ## 1. Where plugin tests run
 - Core's PHPUnit config includes `plugins/*Bundle/Tests` in the test suite and excludes test/config/translation/view directories from coverage [code: app/phpunit.xml.dist:23-35,53 @7.x].
-- A plugin living in core's `plugins/` directory is therefore run by the normal core test command; a standalone plugin repository installs Mautic in CI and runs PHPUnit with `KERNEL_CLASS=AppTestKernel`, `KERNEL_DIR=app` [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/continuous_integration.rst#adding-the-phpunit-xml-file].
-- CI should install Mautic (`mautic:install --force http://localhost`) and the plugin (`mautic:plugins:install`) before tests; `PLUGIN_DIR` matches `extra.install-directory-name` [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/continuous_integration.rst].
-- Quick wiring check after container-affecting changes: `rm -rf var/cache && bin/console` [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugins/update_m4_to_m5.rst#autowiring].
+- A plugin living in core's `plugins/` directory is therefore run by the normal core test command; a standalone plugin repository installs Mautic in CI and runs PHPUnit with `KERNEL_CLASS=AppTestKernel`, `KERNEL_DIR=app` [devdocs: https://devdocs.mautic.org/en/7.2/plugins/continuous_integration.html#adding-the-phpunit-xml-file].
+- CI should install Mautic (`mautic:install --force http://localhost`) and the plugin (`mautic:plugins:install`) before tests; `PLUGIN_DIR` matches `extra.install-directory-name` [devdocs: https://devdocs.mautic.org/en/7.2/plugins/continuous_integration.html].
+- Quick wiring check after container-affecting changes: `rm -rf var/cache && bin/console` [devdocs: https://devdocs.mautic.org/en/7.2/plugins/update_m4_to_m5.html#autowiring].
 
 ## 2. Base classes
 | Base | Use for | Source |
@@ -27,7 +27,7 @@
 
 ## 4. What a good plugin regression test asserts
 - Route + permission: a User with the permission gets 200; a User without gets 403; anonymous `main` access redirects to login [code: app/bundles/CoreBundle/Security/Permissions/CorePermissions.php:219-247 @7.x].
-- Extension registration: after dispatching the builder event the plugin's key is present (`CampaignBuilderEvent::getActions()`, `FormBuilderEvent`, `ReportBuilderEvent`) [devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/campaigns.rst#registering-campaign-events].
+- Extension registration: after dispatching the builder event the plugin's key is present (`CampaignBuilderEvent::getActions()`, `FormBuilderEvent`, `ReportBuilderEvent`) [devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/campaigns.html#registering-campaign-events].
 - Action execution: every `LeadEventLog` passed to a `PendingEvent` ends up in `getSuccessful()` or `getFailures()` [code: app/bundles/CampaignBundle/Event/PendingEvent.php:217-225 @7.x].
 - Subscriber keys: `getSubscribedEvents()` contains the 8.x class key (and the 7.x constant when defined) [code: UPGRADE-8.0.md:823 @8.x]. Core dropped these assertions for its own listeners before moving them to `#[AsEventListener]` [PR #18003].
 - Migration idempotence: `isApplicable()` true before, `up()` SQL valid, `isApplicable()` false after; no core test covers the engine [code: app/bundles/IntegrationsBundle/Migration/AbstractMigration.php:23-45 @7.x].
@@ -57,7 +57,7 @@ public function testRegistersCampaignAction(): void
     $this->assertArrayHasKey(CampaignBuilderEvent::class, CampaignSubscriber::getSubscribedEvents());
 }
 ```
-[devdocs: https://github.com/mautic/developer-documentation-new/blob/7.2/docs/plugin_extensions/campaigns.rst#registering-campaign-events] [code: UPGRADE-8.0.md:491 @8.x]
+[devdocs: https://devdocs.mautic.org/en/7.2/plugin_extensions/campaigns.html#registering-campaign-events] [code: UPGRADE-8.0.md:491 @8.x]
 
 Functional route test:
 ```php
