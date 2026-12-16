@@ -37,11 +37,11 @@ Branches at the snapshot:
 
 | Branch | Role | State on 2026-12-09 | Source |
 |---|---|---|---|
-| `7.x` | Feature branch | Head is the 7.3.0 tag (`5e4837c2c`); nothing unreleased. 233 first-parent PRs since 7.2.2 ([7.3.0-prs.md](7.3.0-prs.md)) | [code: git log --first-parent 7.2.2..7.3.0 @7.x] [PR #18557] |
+| `7.x` | Feature branch until 7.3.0; takes no new features since 7.3 was the last 7.x minor [code: .github/PULL_REQUEST_TEMPLATE.md:1-12 @0de7d594029] | Head is the 7.3.0 tag (`5e4837c2c`); nothing unreleased. 233 first-parent PRs since 7.2.2 ([7.3.0-prs.md](7.3.0-prs.md)) | [code: git log --first-parent 7.2.2..7.3.0 @7.x] [PR #18557] |
 | `7.3` | Bug fixes for 7.3.x | Same commit as the 7.3.0 tag | [code: git rev-parse upstream/7.3 7.3.0 @7.x] |
 | `7.2` | Bug fixes for 7.2.x | Head is the 7.2.4 tag; 7.2.3 and 7.2.4 are merged into `7.x` | [code: git log --first-parent 7.2.2..upstream/7.2 @7.2.4] [PR #18382] [PR #18559] |
 | `7.0`, `7.1` | Former bug-fix branches | "not supported" in the bug template | [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:24-41 @7.x] |
-| `8.x` | Next major, BC breaks | Unreleased; the snapshot has 7.x up to the forward merge of 2026-11-16 and the rest of 7.3.0 is pending; see section 5 | [code: app/release_metadata.json @8.x] [PR #18236] |
+| `8.x` | Next major: features, enhancements, deprecations and BC breaks | Unreleased; the snapshot has 7.x up to the forward merge of 2026-11-16 and the rest of 7.3.0 is pending; see section 5 | [code: app/release_metadata.json @8.x] [PR #18236] |
 
 
 ## 2. Upgrade paths between majors

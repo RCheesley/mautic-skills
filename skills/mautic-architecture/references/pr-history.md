@@ -439,8 +439,8 @@ BC policy
 - Exception: the 7.2.0 `final` sweep landed in a minor without deprecation notices, weeks after [PR #16323] asked to keep typing changes off classes "meant to be extended". "No children" was judged against core only. [PR #16754] [PR #16883] [PR #16894] [PR #16898] [PR #16885] [PR #16821] The working policy is to extend through events, interfaces and decoration (VirtualPermissions [PR #14016], `EntityValidateEvent` [PR #13812], batch-save events [PR #14503]), not inheritance.
 
 Branches
-- Bug fixes target the oldest maintained patch branch `a.b` (for example `7.2`); features and enhancements target `a.x` (for example `7.x`); BC breaks target the next major (`8.x`). [PR #10589] [PR #12835] [PR #13921] [PR #16104] [PR #17300] [PR #17680] [code: .github/PULL_REQUEST_TEMPLATE.md:9-11 @7.x]
-- After 7.2.0, `7.2` takes patches and `7.x` takes 7.3 work; when a patch line ends, retarget to `7.x`. [PR #16487] [PR #16877]
+- Bug fixes target the oldest maintained patch branch `a.b` (now `7.3`). Features, enhancements, deprecations and BC breaks target the next major `c.x` (now `8.x`): 7.3 was the last 7.x minor, so `7.x` takes no new features. Do not ask a contributor why a feature targets `8.x`. [code: .github/PULL_REQUEST_TEMPLATE.md:1-12 @0de7d594029] Until 7.3.0, features went to `a.x` (`7.x`) and the `7.x` copy of the template still says so. [PR #10589] [PR #12835] [PR #13921] [PR #16104] [PR #17300] [PR #17680] [code: .github/PULL_REQUEST_TEMPLATE.md:9-11 @7.x]
+- After 7.2.0, `7.2` took patches and `7.x` took 7.3 work; when a patch line ended, PRs were retargeted to `7.x`. After 7.3.0, `7.3` takes patches and `8.x` takes features. [PR #16487] [PR #16877] [code: .github/PULL_REQUEST_TEMPLATE.md:9-12 @0de7d594029]
 - Once a major enters beta or RC it is closed to features. [PR #14657] [PR #14745]
 - Release tags are merged forward into `x` without moving dependencies backwards. [PR #15263] [PR #16486] [PR #17516] 7.x is forward-merged into 8.x. [PR #17281] [PR #16155]
 

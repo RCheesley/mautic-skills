@@ -22,23 +22,29 @@
   every other skill's `pr-history.md`, the architecture PR digests and the docs/community chunk notes. [PR #17459]
 - Versions are inferred from base branch and merge date; "(~x.y)" means the release that first carried the PR. Dates
   in section 13 are merge-commit dates in the 7.x history. [PR #876] [code: git log @7.x]
-- For a current rule, the 7.x PR template, `.github/CONTRIBUTING.md` and behaviour.md win; this file explains why and
-  when the rule arose. [code: .github/PULL_REQUEST_TEMPLATE.md @7.x] [code: .github/CONTRIBUTING.md @7.x]
+- For a current rule, the 8.x PR template, `.github/CONTRIBUTING.md` and behaviour.md win; this file explains why and
+  when the rule arose. The 7.x copy of the template is stale on branch targets (see "Which branch").
+  [code: .github/PULL_REQUEST_TEMPLATE.md @0de7d594029] [code: .github/PULL_REQUEST_TEMPLATE.md @7.x] [code: .github/CONTRIBUTING.md @7.x]
 
 ## 2. Branch and release policy
 
 ### Which branch
-- Current rule: bug fixes go to the patch branch `a.b` (`7.2` until 7.3.0 was tagged on 2026-12-09, `7.3` since),
-  features and enhancements to `a.x` (now `7.x`), BC breaks to the next major `c.x` (now `8.x`). [code: .github/PULL_REQUEST_TEMPLATE.md:1-11,21-24 @7.x]
-  The template rule dates from late 2021. [PR #10589] [PR #10722] [PR #10802] [PR #12242] [PR #13989]
+- Current rule: bug fixes go to the patch branch `a.b` (`7.2` until 7.3.0 was tagged on 2026-12-09, `7.3` since).
+  Features, enhancements, deprecations and BC breaks go to the next major `c.x` (now `8.x`): 7.3 was the last minor of
+  the 7.x series, so features no longer go to `a.x` (`7.x`). The 8.x template says so since 2026-12-10.
+  [code: .github/PULL_REQUEST_TEMPLATE.md:1-12,22-25,36 @0de7d594029] Do not ask a contributor to move a feature to `7.x`
+  or why a feature targets `8.x`. [code: .github/PULL_REQUEST_TEMPLATE.md:10-12 @0de7d594029]
+- Until 7.3.0, features and enhancements went to `a.x` (`7.x`) and only BC breaks to `c.x` (`8.x`); the `7.x` copy of
+  the template still says this. [code: .github/PULL_REQUEST_TEMPLATE.md:1-11,21-24 @7.x]
+  The a.b / a.x / c.x template rule dates from late 2021. [PR #10589] [PR #10722] [PR #10802] [PR #12242] [PR #13989]
   It is applied in every area. [PR #12835] [PR #13921] [PR #16104] [PR #17300] [PR #17680] [PR #12922] [PR #13478]
   [PR #16476] [PR #7432] [PR #14909] [PR #17129] [PR #9096] [PR #14361]
 - Fix against the oldest maintained patch branch where the bug applies (5.0, 5.1, 5.2, 7.0, 7.1, 7.2 in turn).
   [PR #13182] [PR #13877] [PR #14333] [PR #14397] [PR #14372] [PR #15600] [code: .github/PULL_REQUEST_TEMPLATE.md:33-34 @7.x]
 - A fix to a feature that landed in a minor targets that same minor's branch. [PR #13105]
-- Rector and refactor PRs (final classes, autowiring) go to the next minor, not the patch branch. [PR #16157] [PR #16800] [PR #16897]
+- Rector and refactor PRs (final classes, autowiring) go to the feature branch (the next 7.x minor until 7.3, now `8.x`), not the patch branch. [PR #16157] [PR #16800] [PR #16897]
 - After `x.y.0` ships, `x.y` takes patches and `x.x` takes the next minor; when a patch line ends (7.1 after 7.1.3),
-  retarget open PRs to `7.x`. [PR #16487] [PR #16877] For 7.2 a maintainer said on 2026-11-26 that no further patch
+  retarget open PRs to `7.x` (bug fixes now go to `7.3` and features to `8.x`). [PR #16487] [PR #16877] For 7.2 a maintainer said on 2026-11-26 that no further patch
   would be released because 7.3 was due, but 7.2.4 still shipped on 2026-12-09 with a dependency lock update and CI
   fixes; whether the `7.2` line is now closed is not stated. [PR #18394] [PR #18556] [unverified]
 - Once a major enters beta or RC it is closed to features; they move to the next line (6.0 → 7.x). [PR #14657] [PR #14668] [PR #14745]
@@ -360,7 +366,9 @@
 | 7.2.3 | README "Contributing Code" and troubleshooting links fixed; CodeRabbit Codeception instructions | [PR #18246] [PR #18063] |
 | 7.3.0 | CodeRabbit reviews the value of added tests; `upload-release-asset.yml` | [PR #18463] [PR #18563] |
 | 8.x (unreleased) | Bug form lists the 7.3.x series and marks 7.2.x not supported; README analytics image for 8.x | [PR #18565] [PR #18567] |
-- The template's hidden comment still says features go to "4.x"; the table above it is current. [code: .github/PULL_REQUEST_TEMPLATE.md:30-36 @7.x]
+| 8.x (2026-12-10, direct commits) | Template sends features, enhancements and deprecations to `c.x` (`8.x`); 7.3 was the last 7.x minor | [code: .github/PULL_REQUEST_TEMPLATE.md:1-12,23,36 @0de7d594029] |
+- On `7.x` the template still sends features to `a.x` and its hidden comment says "4.x"; both are stale. On `8.x` the
+  hidden comment says "8.x". [code: .github/PULL_REQUEST_TEMPLATE.md:30-36 @7.x] [code: .github/PULL_REQUEST_TEMPLATE.md:36 @0de7d594029]
 
 ## 13. Conflicts: norms that changed over time
 - **Back-merges versus a PR per branch.** 1.x–2.x: everything went to `staging`, released through `Release x.y.z` PRs
