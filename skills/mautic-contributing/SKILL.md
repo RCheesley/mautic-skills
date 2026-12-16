@@ -1,6 +1,6 @@
 ---
 name: mautic-contributing
-description: "How to contribute to Mautic core (mautic/mautic): which branch to target (features to 7.x, bug fixes to 7.3, BC breaks to 8.x), what belongs in a patch, minor or major release, the pull request template and its Q/A rows, the pre-PR checklist (PHPUnit, PHPStan, php-cs-fixer, Rector, Twig lint), coding standards, schema-change rules (entity metadata plus migration), en_US translation keys, documentation PRs, security reporting, and official terminology and writing style (Contact not Lead, Segment not list, Landing Page). Use whenever a task says contribute, open, prepare or review a PR, write a pull request description, choose a branch, backport, bug fix vs feature, BC break, deprecation, UPGRADE-*.md, changelog, composer test/phpstan/fixcs, CI failure, phpstan-baseline, new migration, Transifex, docs PR, style guide, terminology, or touches .github/, phpstan.neon, rector.php, app/migrations/ or */Translations/en_US/."
+description: "How to contribute to Mautic core (mautic/mautic): which branch to target (bug fixes to 7.3, features, enhancements, deprecations and BC breaks to 8.x; 7.x takes no new features after 7.3), what belongs in a patch, minor or major release, the pull request template and its Q/A rows, the pre-PR checklist (PHPUnit, PHPStan, php-cs-fixer, Rector, Twig lint), coding standards, schema-change rules (entity metadata plus migration), en_US translation keys, documentation PRs, security reporting, and official terminology and writing style (Contact not Lead, Segment not list, Landing Page). Use whenever a task says contribute, open, prepare or review a PR, write a pull request description, choose a branch, backport, bug fix vs feature, BC break, deprecation, UPGRADE-*.md, changelog, composer test/phpstan/fixcs, CI failure, phpstan-baseline, new migration, Transifex, docs PR, style guide, terminology, or touches .github/, phpstan.neon, rector.php, app/migrations/ or */Translations/en_US/."
 ---
 # Contributing to Mautic core
 
@@ -16,15 +16,23 @@ Terms used here: a *Contact* is a person record (code name `Lead`); a *Segment* 
 
 ## Expected behaviour (essentials)
 Branches and releases
-- Target `a.x` (now `7.x`) for features and enhancements, `a.b` for bug fixes, `c.x` (now `8.x`) for BC breaks. The
-  template is unchanged at the 7.x snapshot. [code: .github/PULL_REQUEST_TEMPLATE.md:1-11,19-24 @7.x]
-- 7.3.0 was tagged on 2026-12-09 and a `7.3` branch now exists at the same commit as `7.x`, so `a.b` is `7.3` for new
-  bug fixes. [code: git tag @7.x] [code: git branch -r @7.x] [code: app/release_metadata.json:2-3 @7.x] No PR had been
-  merged with base `7.3` by 2026-12-09, and which minor `7.x` builds next is not stated in the repository. [unverified]
+- **Rule for reviewers and review agents:** a feature, enhancement, deprecation or BC break that targets `8.x` is on
+  the right branch. Do not ask the contributor to move it to `7.x`, and do not ask why it targets `8.x` rather than
+  `7.x`. 7.3 was the last minor of the 7.x series, so `7.x` takes no new features. Only question the base branch
+  when a bug fix targets `8.x` but also applies to `7.3`, or when a feature targets `7.x` or `7.3`.
+  [code: .github/PULL_REQUEST_TEMPLATE.md:1-12 @0de7d594029]
+- Current targets: `a.b` (now `7.3`) for bug fixes, and `c.x` (now `8.x`) for features, enhancements, deprecations
+  and BC breaks. The template on `8.x` was changed to say this on 2026-12-10, in direct commits with no pull request.
+  [code: .github/PULL_REQUEST_TEMPLATE.md:1-12,22-25,34-36 @0de7d594029] [code: .github/PULL_REQUEST_TEMPLATE.md @a7e9108baf8]
+- The copy of the template on `7.x` and in the 7.3.0 tag still says features go to `a.x` (`7.x`). That copy is
+  stale: follow the `8.x` template. [code: .github/PULL_REQUEST_TEMPLATE.md:1-11,19-24 @7.x]
+- 7.3.0 was tagged on 2026-12-09 and published as a GitHub release on 2026-12-10; 7.2.4 was tagged and released on
+  2026-12-09. The `7.3` branch is the `a.b` branch for new bug fixes. [code: git tag @7.x] [code: git branch -r @7.x]
+  [code: app/release_metadata.json:2-3 @7.x] No PR had been merged with base `7.3` by 2026-12-09. [unverified]
 - The `7.2` branch shipped 7.2.3 (2026-11-25) and 7.2.4 (2026-12-09); both are merged into 7.3.0. Fixes there carried
-  milestone 7.2.3 or 7.2.4, features on `7.x` 7.3.0, BC breaks on `8.x` 8.0.0-alpha. Whether `7.2` gets another patch
-  is not stated: a maintainer wrote on 2026-11-26 that no more 7.2 patches would be released, yet 7.2.4 followed.
-  [PR #18345] [PR #18556] [PR #18557] [PR #18382] [PR #18559] [PR #18394] [PR #18565]
+  milestone 7.2.3 or 7.2.4, features on `7.x` milestone 7.3.0, BC breaks on `8.x` milestone 8.0.0-alpha. Whether `7.2`
+  gets another patch is not stated: a maintainer wrote on 2026-11-26 that no more 7.2 patches would be released, yet
+  7.2.4 followed. [PR #18345] [PR #18556] [PR #18557] [PR #18382] [PR #18559] [PR #18394] [PR #18565]
 - Submit a bug fix against the lowest maintained branch where it applies; lower branches are merged upward.
   [code: .github/PULL_REQUEST_TEMPLATE.md:33-34 @7.x]
 - The bug form in the 7.3.0 tag still lists only 7.2.x as supported and has no 7.3.x entry; the 8.x form lists
@@ -48,9 +56,9 @@ Branches and releases
 
 Pull request content
 - The description must keep the template's Q/A table: "Bug fix? (use the a.b branch)", "New feature/enhancement? (use the
-  a.x branch)", "Deprecations?", "BC breaks? (use the c.x branch)", "Automated tests included?", "Related user
+  c.x branch)" (the `7.x` copy still says "a.x"), "Deprecations?", "BC breaks? (use the c.x branch)", "Automated tests included?", "Related user
   documentation PR URL", "Related developer documentation PR URL", "Issue(s) addressed" (`Fixes #...`).
-  [code: .github/PULL_REQUEST_TEMPLATE.md:19-28 @7.x]
+  [code: .github/PULL_REQUEST_TEMPLATE.md:20-29 @0de7d594029] [code: .github/PULL_REQUEST_TEMPLATE.md:19-28 @7.x]
 - All PRs must maintain or improve code coverage; always add tests. [code: .github/PULL_REQUEST_TEMPLATE.md:25,32 @7.x]
 - A user-docs PR is required for new features; a dev-docs PR for developer-facing changes. Promptless drafts one after
   the PR opens; the author reviews it. [code: .github/PULL_REQUEST_TEMPLATE.md:13-17,26-27 @7.x]
@@ -206,8 +214,10 @@ Details: references/version-notes.md.
   removal version and 44 are past the removal version they promise. Write new ones to the handbook format and add the
   runtime notice, which only seven places in 7.3.0 raise. [handbook: https://contribute.mautic.org/en/latest/governance/deprecation_policy.html#resources]
   [code: grep -rn "@deprecated" app plugins --include=*.php @7.x]
-- The PR template's hidden comment says features go to "4.x" and gives "(e.g. 7.x)" as the c.x example; both are stale.
-  Features go to 7.x, BC breaks to 8.x. [code: .github/PULL_REQUEST_TEMPLATE.md:11,35 @7.x]
+- The PR template on `7.x` (and in the 7.3.0 tag) still says features go to `a.x`, and its hidden comment says "4.x"
+  and gives "(e.g. 7.x)" as the c.x example. All of that is stale. Features, enhancements, deprecations and BC breaks
+  go to `8.x`, bug fixes to `7.3`, as the `8.x` template says. [code: .github/PULL_REQUEST_TEMPLATE.md:11,35 @7.x]
+  [code: .github/PULL_REQUEST_TEMPLATE.md:1-12,36 @0de7d594029]
 - `AGENTS.md` says bundle services live in `config.php`; PHPStan `NoServicesInBundleConfigRule` rejects that. Use
   `Config/services.php`. [code: AGENTS.md:70 @7.x] [code: phpstan.neon:279-299 @7.x]
 - CI's CS check covers only changed files and never runs ECS, so `composer cs` locally can report old violations; fix

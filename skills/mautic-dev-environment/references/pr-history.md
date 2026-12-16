@@ -116,7 +116,7 @@ Current behaviour lives in behaviour.md (code-verified); this file explains why 
 - PHP 7.2 was dropped in minor 3.3 after a warning in 3.2.x [PR #9451] (~v3.3), and PHP 8.0 in minor 5.2 for security reasons; both were called a grey area [PR #13972] (~v5.2).
 - Mautic 7 requires MySQL 8.4+ or MariaDB 10.11+, and the installer refuses older versions [PR #14836] (~v7.0). Behaviour 1.6 confirms this.
 - Mautic 8 requires PHP 8.4, a prerequisite for Symfony 8 [PR #16993] (8.x).
-- Branch policy: features and fixes go to 7.x; 8.x takes only BC breaks and is not the default branch [PR #16993].
+- Branch policy at the time of [PR #16993]: features and fixes went to 7.x, and 8.x took only BC breaks and was not the default branch [PR #16993]. Since 7.3, the last 7.x minor, features go to 8.x and bug fixes to 7.3 [code: .github/PULL_REQUEST_TEMPLATE.md:1-12 @0de7d594029].
 
 ### Release packaging
 - Packaging excludes by listing what to leave out, so new root files ship automatically [PR #393] (~v1.1).

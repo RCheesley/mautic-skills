@@ -115,7 +115,7 @@
 
 ### 2.10 Branch, release and deprecation policy
 
-- Bug fixes target the patch branch (`a.b`), features `a.x`, BC breaks the next major `c.x` [PR #10407] (v4.0.1) [PR #10931] [PR #13915] [PR #14824]. When `a.x` is locked for a release, fixes go to `a.b` [PR #14824] (v6.0.1).
+- Bug fixes target the patch branch (`a.b`), features `a.x`, BC breaks the next major `c.x` [PR #10407] (v4.0.1) [PR #10931] [PR #13915] [PR #14824]. When `a.x` is locked for a release, fixes go to `a.b` [PR #14824] (v6.0.1). After 7.3, the last 7.x minor, features go to `c.x` (`8.x`) instead of `a.x` [code: .github/PULL_REQUEST_TEMPLATE.md:1-12 @0de7d594029].
 - A PR merged to the wrong branch is reverted and re-opened on the right one [PR #10843] [PR #10844] (v4.2).
 - Once a major's last minor is out, its `.x` branch gets no more feature releases; fixes there ship only in the next major [PR #11371] (v5.0).
 - After a patch release the patch branch is merged up into the feature branch ("Merging X to Y.x") [PR #13194] [PR #9334]. 7.2.1 and 7.2.2 reached 7.x through "Merge 7.2.x into 7.x" PRs a day after tagging [PR #17516] [PR #17953]; 7.2.3 the day after its tag and 7.2.4 on the day of its tag, hours before 7.3.0 was tagged, so the minor contains the final patch release [PR #18382] [PR #18559] [code: git merge-base --is-ancestor 7.2.4 7.3.0 @7.x].

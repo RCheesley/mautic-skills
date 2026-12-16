@@ -39,7 +39,7 @@ treat the others as unverified until read.
 ## 3. Procedures
 
 **Open a core PR.**
-1. Pick the branch (features `7.x`, bug fixes `7.2`, BC breaks `8.x`). [code: .github/PULL_REQUEST_TEMPLATE.md:1-11 @7.x]
+1. Pick the branch (bug fixes `7.3`; features, enhancements, deprecations and BC breaks `8.x`). [code: .github/PULL_REQUEST_TEMPLATE.md:1-12 @0de7d594029]
 2. Rebase on the upstream branch. [kb: https://kb.mautic.org/article/how-to-rebase-branch-and-sync-forked-repository-with-upstream-using-git.html]
 3. Run the checklist in SKILL.md. [code: AGENTS.md:119-128 @7.x]
 4. Fill the template (Q/A table, Description, Steps to test, deprecations/BC list). [code: .github/PULL_REQUEST_TEMPLATE.md:19-64 @7.x]

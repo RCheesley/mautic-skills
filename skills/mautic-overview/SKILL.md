@@ -124,7 +124,7 @@ To find the owner of a table, route, permission or event, follow "How to find th
 - Identify the area from the routing table below, open that skill, and read its "Expected behaviour" and "Pitfalls" before editing.
 - For any new subscriber, entity, model or controller, also open mautic-architecture for the framework conventions.
 - For code that must run on 7.x and 8.x, open mautic-upgrades-and-versions (`references/event-map-7-to-8.md`) before choosing event names.
-- For a change to core, open mautic-contributing for branch targeting (features to 7.x, fixes to 7.2, BC breaks to 8.x) and the schema-change rule (entity metadata and a migration together).
+- For a change to core, open mautic-contributing for branch targeting (fixes to 7.3; features, enhancements, deprecations and BC breaks to 8.x, because 7.3 was the last 7.x minor) and the schema-change rule (entity metadata and a migration together).
 - For an extension outside core, start in mautic-plugin-development; its extension-point catalogue names the feature skill for each hook.
 - Common multi-skill tasks are listed under Related skills; 40+ more are in [references/task-routing.md](references/task-routing.md).
 

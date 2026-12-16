@@ -26,15 +26,24 @@ Authoritative for Mautic 7.x (the upstream `7.x` snapshot pinned in SOURCES.md).
 
 ## A. Branches, versions and what goes where
 
-A.1 Branch roles. `a` is the current major, `b` the current minor, `c` the future major. `a.x` takes features and
-enhancements, `a.b` takes bug fixes, `c.x` takes changes with backward-compatibility (BC) breaks.
+A.1 Branch roles. `a` is the current major, `b` the current minor, `c` the future major. `a.b` takes bug fixes; `c.x`
+takes features, enhancements, deprecations and changes with backward-compatibility (BC) breaks. 7.3 was the last minor
+of the 7.x series, so features no longer go to `a.x` (`7.x`). The `8.x` template says this since 2026-12-10.
+[code: .github/PULL_REQUEST_TEMPLATE.md:1-12 @0de7d594029] Until then the template sent features and enhancements to
+`a.x`, and the copy on `7.x` and in the 7.3.0 tag still does; that copy is stale.
 [code: .github/PULL_REQUEST_TEMPLATE.md:1-11 @7.x]
 
-A.2 Current mapping (2026-12): `7.x` is the default branch and takes features for the next 7.x minor; 7.3.0 was tagged
-from it on 2026-12-09, and a `7.3` branch now exists at the same commit as `7.x` and the tag, so `7.3` is the `a.b`
+A.1a Reviewers, including review agents, must not ask a contributor to move a feature, enhancement, deprecation or BC
+break from `8.x` to `7.x`, or ask why it targets `8.x`. That is the correct branch. Question the base branch only when
+a bug fix that also applies to `7.3` targets `8.x`, or when a feature targets `7.x` or `7.3`.
+[code: .github/PULL_REQUEST_TEMPLATE.md:9-12,22-25,36 @0de7d594029]
+
+A.2 Current mapping (2026-12): `7.x` no longer takes features; 7.3.0 was tagged from it on 2026-12-09 and published
+as a GitHub release on 2026-12-10, and a `7.3` branch now exists at the same commit as `7.x` and the tag, so `7.3` is the `a.b`
 branch for bug fixes to 7.3. The `7.2` branch shipped 7.2.3 (2026-11-25) and 7.2.4 (2026-12-09), both merged into
-7.3.0; older `7.1`, `7.0`, `6.0`, `5.2` branches also exist. `8.x` is the next major and takes BC breaks. The PR
-template did not change between the snapshots. Milestones seen on merged PRs: 7.2.3 and 7.2.4 on `7.2`, 7.3.0 on
+7.3.0; older `7.1`, `7.0`, `6.0`, `5.2` branches also exist. `8.x` is the next major and takes features, enhancements,
+deprecations and BC breaks (A.1). The PR template on `7.x` did not change between the snapshots; the one on `8.x`
+changed on 2026-12-10. Milestones seen on merged PRs: 7.2.3 and 7.2.4 on `7.2`, 7.3.0 on
 `7.x`, 8.0.0-alpha on `8.x`. [PR #17934] [PR #18010] [PR #18069] [PR #18345] [PR #18556] [PR #18557]
 [code: git tag @7.x] [code: git branch -r @7.x] [code: app/release_metadata.json:2-3 @7.x]
 
@@ -43,8 +52,8 @@ are plans and they move): patch milestones 7.3.1 (due 2027-03-22), 7.3.2 (2027-0
 (2027-07-26), 7.3.5 (2027-10-18), 7.3.6 (2028-01-31) and 7.3.7 (2028-04-24) are open and empty; 8.0.0-alpha (due
 2027-01-25) is open with 511 closed and 15 open items; 8.0.0-beta (2027-04-19), 8.0.0-rc (2027-07-26), 8.0.0
 (2027-10-18) and 8.1.0 (2028-01-31) are open and empty. There is no milestone for a 7.4 minor. No PR had been merged
-with base `7.3` by 2026-12-09, and what `7.x` builds next is not stated in the git refs, the PR template or the docs.
-[unverified] Whether `7.2` receives another patch is also unstated: on 2026-11-26 a maintainer
+with base `7.3` by 2026-12-09. [unverified] The `8.x` template states that 7.3 was the last 7.x minor, which matches
+the absence of a 7.4 milestone. [code: .github/PULL_REQUEST_TEMPLATE.md:12 @0de7d594029] Whether `7.2` receives another patch is also unstated: on 2026-11-26 a maintainer
 wrote that no new 7.2 patch versions would be released because 7.3 was due the next week, but 7.2.4 was tagged on
 2026-12-09 with a Symfony 7.4.24 lock update, two product fixes and two workflow fixes. [PR #18394] [PR #17954]
 [PR #18461] [PR #18551] [PR #18562] [PR #18556]
@@ -79,11 +88,11 @@ A.8 What may go where (synthesis of A.1-A.7):
 | Change | Branch | Release type |
 |---|---|---|
 | Bug fix, regression fix, no new behaviour, no schema change | lowest maintained `a.b` (`7.3` since 7.3.0; see A.2a for `7.2`) | patch `a.b.Z` |
-| Feature, enhancement, new option, new event, additive schema change (new column/table/index) | `a.x` (now `7.x`) | minor `a.Y.0` |
-| Deprecation (old API kept working, alternative added) | `a.x` | minor |
+| Feature, enhancement, new option, new event, additive schema change (new column/table/index) | `c.x` (now `8.x`; `a.x` until 7.3, the last 7.x minor) | next major, then minors of it |
+| Deprecation (old API kept working, alternative added) | `c.x` (now `8.x`) | next major, then minors of it |
 | Removal of deprecated code, signature change, renamed/removed service, event constant, route, column or config key, platform bump | `c.x` (now `8.x`) | major |
 
-[code: .github/PULL_REQUEST_TEMPLATE.md:9-11,22-24 @7.x]
+[code: .github/PULL_REQUEST_TEMPLATE.md:9-12,22-25 @0de7d594029] [code: .github/PULL_REQUEST_TEMPLATE.md:9-11,22-24 @7.x]
 [kb: https://kb.mautic.org/article/understanding-migrations-and-schema-update-with-doctrine-in-mautic.html]
 The project's definition of a BC break is linked from the in-repo agent skill as
 https://contribute.mautic.org/en/latest/contributing/developer.html#backward-compatibility-breaks (not digested here).
@@ -119,7 +128,7 @@ the 7.x change to 8.x structure (route attributes, `#[AsEventListener]`, class d
 the next forward merge, so maintainers open `[8.x]` "Backport of #N" PRs for fixes 8.x needs sooner. [PR #18135] [PR #18136]
 [code: git log --first-parent @8.x]
 
-A.14 Keep a fork in sync by rebasing on `upstream/7.x` (or the branch you target) and force-pushing your branch;
+A.14 Keep a fork in sync by rebasing on the branch you target (`upstream/8.x` for features, `upstream/7.3` for bug fixes) and force-pushing your branch;
 resolve conflicts with `git add` and `git rebase --continue`.
 [kb: https://kb.mautic.org/article/how-to-rebase-branch-and-sync-forked-repository-with-upstream-using-git.html]
 
@@ -132,13 +141,13 @@ into `7.x` before 7.3.0: 7.2.3 on 2026-11-26 [PR #18382] and 7.2.4 on 2026-12-09
 ## B. Pull request content (the template)
 
 B.1 The PR description must contain this Q/A table, verbatim rows, answered with ✔️ or ❌:
-[code: .github/PULL_REQUEST_TEMPLATE.md:19-28 @7.x]
+[code: .github/PULL_REQUEST_TEMPLATE.md:20-29 @0de7d594029] (the `7.x` copy reads "use the a.x branch" in the feature row) [code: .github/PULL_REQUEST_TEMPLATE.md:19-28 @7.x]
 
 ```
 | Q                                      | A
 | -------------------------------------- | ---
 | Bug fix? (use the a.b branch)          | ✔️❌
-| New feature/enhancement? (use the a.x branch)      | ✔️❌
+| New feature/enhancement? (use the c.x branch)      | ✔️❌
 | Deprecations?                          | ✔️❌
 | BC breaks? (use the c.x branch)        | ✔️❌
 | Automated tests included?              | ✔️❌ <!-- All PRs must maintain or improve code coverage -->
@@ -563,9 +572,10 @@ PHPUnit 11 runs with `failOnWarning="true"`. [code: .github/prompts/write-test.p
 
 ## P. Contradictions and open questions
 
-P.1 The PR template's hidden comment says "Features and deprecations must be submitted against the "4.x" branch" and its
-c.x example reads "(e.g. 7.x)"; both are stale. Follow the a.x/a.b/c.x table: features to 7.x, BC breaks to 8.x.
-[code: .github/PULL_REQUEST_TEMPLATE.md:11,35 @7.x]
+P.1 The PR template on `7.x` says features go to `a.x`, its hidden comment says "Features and deprecations must be
+submitted against the "4.x" branch" and its c.x example reads "(e.g. 7.x)"; all of that is stale.
+[code: .github/PULL_REQUEST_TEMPLATE.md:11,35 @7.x] The `8.x` template, corrected on 2026-12-10, is current: bug fixes
+to `7.3`, features, enhancements, deprecations and BC breaks to `8.x`. [code: .github/PULL_REQUEST_TEMPLATE.md:1-12,36 @0de7d594029]
 
 P.2 `AGENTS.md` describes `Config/` as "Bundle config (services in config.php)", but PHPStan `NoServicesInBundleConfigRule`
 fails when `config.php` defines services. Code wins: use `Config/services.php`. [code: AGENTS.md:70 @7.x]

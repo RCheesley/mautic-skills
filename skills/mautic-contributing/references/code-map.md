@@ -6,7 +6,7 @@ Paths are relative to the root of `mautic/mautic` at the 7.x snapshot (release 7
 
 | File | What it holds | Tag |
 |---|---|---|
-| `.github/PULL_REQUEST_TEMPLATE.md` | Branch rules (a.x / a.b / c.x), Q/A table, Description, Steps to test, Promptless docs note | [code: .github/PULL_REQUEST_TEMPLATE.md:1-64 @7.x] |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Branch rules (a.b for bug fixes, c.x for features, deprecations and BC breaks on `8.x` since 2026-12-10; the `7.x` copy still says a.x for features), Q/A table, Description, Steps to test, Promptless docs note | [code: .github/PULL_REQUEST_TEMPLATE.md:1-12 @0de7d594029] [code: .github/PULL_REQUEST_TEMPLATE.md:1-64 @7.x] |
 | `.github/ISSUE_TEMPLATE/BUG-REPORT.yml` | Bug form: supported series (still only 7.2.x at the 7.3.0 tag; 8.x lists 7.3.x [PR #18565]), version, install method, PHP, reproduction, CoC | [code: .github/ISSUE_TEMPLATE/BUG-REPORT.yml:24-111 @7.x] |
 | `.github/ISSUE_TEMPLATE/config.yml` | `blank_issues_enabled: false`; support → forum c/support, ideas → forum c/ideas | [code: .github/ISSUE_TEMPLATE/config.yml @7.x] |
 | `.github/CONTRIBUTING.md` | Open contribution via PRs; Community Handbook link; dev docs repo; security reporting link | [code: .github/CONTRIBUTING.md:1-15 @7.x] |
